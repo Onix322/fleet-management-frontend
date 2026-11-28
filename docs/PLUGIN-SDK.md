@@ -1,0 +1,329 @@
+# Plugin SDK — the contract for writing a plugin
+
+> Part of the docs: [Index](./README.md) · [Architecture](./ARCHITECTURE.md) ·
+> [Development](./DEVELOPMENT.md). The source of truth is
+> `src/app/plugin-sdk/index.ts`.
+
+A plugin is a `FleetPlugin` object that describes pages, capabilities,
+dashboard widgets, settings and the nav pill entry. Plugins use **only** the
+exports from `src/app/plugin-sdk/index.ts` and communicate with each other
+exclusively through capabilities and events.
+
+## Contract
+
+```ts
+import {
+  definePlugin,
+  SDK_VERSION,
+  SUMMARY_CAPABILITY,
+} from '../../plugin-sdk';
+
+export const myPlugin = definePlugin({
+  id: 'my-plugin',
+  name: 'My Plugin',
+  version: '1.0.0',
+  sdk: SDK_VERSION,
+  description: 'What the plugin does.',
+
+  // How it participates in the dashboard summary area:
+  // 'custom' = publishes SUMMARY_CAPABILITY (required, validated in dev)
+  // 'auto'   = publishes a summary, or the SDK builds a minimal card from the nav
+  // 'none'   = does not appear on the dashboard (explicit opt-out)
+  dashboardSummary: 'custom',
+
+  // Capabilities it consumes. Validated at startup in dev mode.
+  requires: [SUMMARY_CAPABILITY],
+
+  // Capabilities it publishes for the other plugins.
+  // `use` runs lazily, inside the platform injector, on first consumption.
+  provides: [
+    {
+      ref: SUMMARY_CAPABILITY,
+      use: () => createMySummaryProvider(),
+    },
+  ],
+
+  // Runs exactly once when the platform starts: event subscriptions.
+  activate: (context) => {
+    context.bus.on('fleet:open-vehicle', ({ vehicleId }) => {
+      void context.navigate(`/plugins/my-plugin/detail/${vehicleId}`);
+    });
+  },
+
+  // One or more pages. The first one is the plugin's home page.
+  pages: [
+    {
+      id: 'overview',
+      title: 'My Plugin',
+      component: MyPluginPageComponent,
+      // The presence of `nav` adds the page to the nav pill.
+      nav: { label: 'My Plugin', icon: 'assets/img/icon.png', order: 40 },
+    },
+  ],
+
+  // The plugin's own dashboard section. `order` decides its position among
+  // sections. The component brings its own header and content; the SDK only
+  // places it in the workspace, full-width, with the spacing between sections.
+  dashboard: [
+    {
+      id: 'my-plugin-section',
+      order: 40,
+      component: MyPluginDashboardSectionComponent,
+    },
+  ],
+
+  // Settings shown automatically on the Settings page.
+  settings: {
+    title: 'My Plugin',
+    description: 'The plugin settings.',
+    fields: [
+      {
+        key: 'enabled',
+        label: 'Enabled',
+        type: 'toggle',
+        defaultValue: true,
+      },
+    ],
+  },
+});
+```
+
+## Registration
+
+```ts
+// src/app/app.config.ts
+providers: [
+  provideFleetPlugins([reportsPlugin, alertsPlugin, fleetPlugin, myPlugin]),
+];
+```
+
+## Pages
+
+A page is a standalone Angular component that imports components from the SDK.
+The application shell (topbar, logo, user pill, nav pill, workspace) already
+wraps it, so the plugin does not recreate it.
+
+```ts
+@Component({
+  selector: 'app-my-plugin-page',
+  imports: [PageHeaderComponent, SectionHeaderComponent, StatItemComponent],
+  templateUrl: './my-plugin-page.component.html',
+})
+export class MyPluginPageComponent {}
+```
+
+Page components offered by the SDK:
+
+- `PageHeaderComponent` – hero-style header for the plugin page
+- `SectionHeaderComponent` – section title + optional internal link
+- `CapsuleComponent`, `StatItemComponent`
+- `AlertRowComponent`, `FleetRowComponent`, `ReportRowComponent`
+- `NavPillComponent`
+
+## Dashboard sections
+
+The dashboard is a composition of full-width sections, each owned by a plugin:
+Alerts, Reports Overview, Fleet Overview. The plugin delivers its section as its
+own component, and the SDK places it in `order` order and guarantees only the
+slot and the spacing between sections.
+
+```ts
+@Component({
+  selector: 'app-my-plugin-dashboard-section',
+  imports: [SectionHeaderComponent, SkeletonRowComponent],
+  templateUrl: './my-plugin-dashboard-section.component.html',
+})
+export class MyPluginDashboardSectionComponent {
+  private readonly data = inject(MyDataService);
+
+  readonly loading = this.data.loading;
+  readonly items = this.data.items;
+
+  constructor() {
+    this.data.ensureLoaded();
+  }
+}
+```
+
+```html
+<section class="dashboard-section">
+  <app-section-header
+    title="My Plugin"
+    linkText="See more >"
+    linkHref="/plugins/my-plugin"
+  />
+  <div class="list" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <app-skeleton-row />
+    } @else {
+      @for (item of items(); track item.id) {
+        ...
+      }
+    }
+  </div>
+</section>
+```
+
+The section is responsible for its own content and its own states. If a plugin
+has no section of its own, it can participate through `dashboardSummary` and
+receives the SDK's compact cards (`PluginSummaryGridComponent`).
+
+## KPIs in the hero
+
+The hero receives a list of `KpiItem` and does not know where the values come
+from:
+
+```ts
+interface KpiItem {
+  label: string;
+  value: number | string;
+  unit?: string;
+  decimals?: number;
+}
+```
+
+The dashboard keeps a catalog of metrics, indexed by the keys published through
+`SUMMARY_CAPABILITY`, plus the ordered list of displayed keys. To change a KPI,
+change the key; to add one, add an entry. Beyond 3 KPIs, the hero automatically
+wraps to the next row, keeping the proportions of the first three columns.
+`decimals` controls how many decimals are shown, and a missing metric appears as
+`'—'`.
+
+For now the selection lives in the Dashboard plugin's code. Once there is a real
+user and persistence, it moves into a settings section without changing
+`HeroComponent` or the data contract.
+
+## Communication between plugins
+
+There are two mechanisms, with different roles:
+
+| Need | Mechanism | Direction |
+| --- | --- | --- |
+| "Show me your summary" | capability (`SUMMARY_CAPABILITY`) | pull, `Signal` |
+| "X happened, react" | event bus (`PlatformBusService`) | push, no business data |
+
+### Capabilities
+
+A capability is a contract defined in the SDK. The consumer sees only the
+contract; it does not import the provider's service, store or components.
+
+```ts
+// The provider projects its data into the contract.
+function createMySummaryProvider(): SummaryProvider {
+  const data = inject(MyDataService);
+
+  return {
+    loading: data.loading,
+    version: data.version,
+    summary: computed(() => (data.hasData() ? {
+      title: 'My Plugin',
+      icon: 'assets/img/icon.png',
+      route: '/plugins/my-plugin',
+      updatedAt: Date.now(),
+      metrics: [
+        { key: 'my-plugin.total', label: 'Items', value: data.items().length },
+      ],
+    } : null)),
+    ensureLoaded: () => data.ensureLoaded(),
+    refresh: () => data.refresh(),
+  };
+}
+```
+
+```ts
+// The consumer does not know who provides the summary.
+readonly summaries = inject(CapabilityRegistryService).all(SUMMARY_CAPABILITY);
+readonly total = computed(() => findSummaryMetric(this.summaries, 'my-plugin.total')?.value);
+```
+
+`PluginSummaryGridComponent` is used as a fallback for plugins that participate
+through `dashboardSummary` but have no section of their own.
+
+### Dashboard policy
+
+A plugin without a summary must not disappear silently from the dashboard.
+`dashboardSummary` makes the choice explicit:
+
+| Value | Behavior |
+| --- | --- |
+| `custom` | uses `SUMMARY_CAPABILITY`; if missing, a dev error and the plugin does not appear |
+| `auto` | uses the summary if it exists; otherwise the SDK builds a minimal card from the plugin's name, icon and route (only if the plugin has no section of its own) |
+| `none` | does not appear on the dashboard, even if it publishes a summary |
+
+If a plugin is in the nav and does not declare the policy, you get a dev warning
+and `'none'` is applied. The hero shows `'—'` for a missing metric, so "no data"
+does not look like `0`.
+
+### Events
+
+Events carry intents and identifiers, never data. The sender does not know the
+receiver's routes or services.
+
+```ts
+// Alerts publishes the intent.
+bus.publish('fleet:open-vehicle', { vehicleId: alert.vehicleId });
+
+// Fleet, in `activate`, reacts and knows its own route.
+context.bus.on('fleet:open-vehicle', ({ vehicleId }) => {
+  void context.navigate(`/plugins/fleet/vehicle/${vehicleId}`);
+});
+```
+
+## Context and activation
+
+`activate` receives a `PluginContext` and runs exactly once, at startup:
+
+- `capabilities` – `all` / `consume` / `has`
+- `bus` – `publish` / `last` / `on`
+- `settings` – settings isolated per plugin
+- `navigate(route)` – navigation without importing from the shell
+- `permissions` – `Signal<ReadonlySet<string>>`
+- `sdkVersion` – the contract version
+
+## Boundaries
+
+`plugin-boundaries.spec.ts` automatically verifies that a plugin imports only
+its own files and the SDK. `CapabilityRegistryService` validates unsatisfied
+requirements and duplicate providers in dev mode, and a provider that throws
+during initialization is reported once and ignored, without blocking the
+dashboard.
+
+## Data, cache and loading
+
+Plugins can use `LazyDataStore` for lazy fetch + cache:
+
+```ts
+private readonly store = new LazyDataStore<Item[]>(() => fetchItems(), {
+  cacheKey: 'fleet.plugin.my-plugin',
+});
+
+readonly loading = this.store.initialLoading; // skeleton only on the first fetch
+readonly items = computed(() => this.store.data() ?? []);
+
+ensureLoaded() {
+  this.store.ensureLoaded(); // called when entering the page / when the widget appears
+}
+
+// For updates coming from an observer / websocket:
+this.store.set(nextItems); // bumps version -> animations replay
+```
+
+- data is kept in memory and in `sessionStorage`
+- `initialLoading` is `false` if cache already exists, so the skeleton does not
+  appear again on revisit
+- stale data is shown immediately and refreshed in the background
+- `AnimateOnChangeDirective` (`[appAnimateOnChange]="version()"`) replays the
+  animation on every update
+- `AnimatedNumberComponent` transitions numbers when values change
+
+## Settings
+
+Settings declared in `settings.fields` appear automatically on the Settings
+page. The plugin can read the values through `PluginSettingsService`:
+
+```ts
+private readonly settings = inject(PluginSettingsService);
+const enabled = this.settings.get('my-plugin', 'enabled', true);
+```
+
+Values are persisted in `localStorage`.

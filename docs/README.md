@@ -4,6 +4,29 @@ Fleet-management's web frontend.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
 
+## Documentation
+
+All documentation lives in [``](docs/README.md). Start with the index:
+
+- [`docs/README.md`](docs/README.md) — **Documentation index** (captions and
+  reading order for every document).
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — **Architecture — how
+  everything works**: shell, plugins, routes, dashboard, capabilities, event
+  bus, data/cache, settings.
+- [`PLUGIN-SDK.md`](PLUGIN-SDK.md) — **Plugin SDK — the contract for
+  writing a plugin.**
+- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — **Development — run, build,
+  test and debug.**
+
+## Architecture at a glance
+
+The app is a **shell** (topbar + sidebar + workspace) plus **plugins** registered
+in `app/app.config.ts` through `provideFleetPlugins([...])`. The shell does
+not know the plugins: it discovers pages, navigation, dashboard sections and
+settings from their definitions. Plugins communicate exclusively through
+**capabilities** (pull) and the **event bus** (push), without importing each
+other.
+
 ## Development server
 
 To start a local development server, run:
@@ -36,7 +59,7 @@ To build the project run:
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+This will compile your project and store the build artifacts in the `../dist` directory. By default, the production build optimizes your application for performance and speed.
 
 ## Running unit tests
 
