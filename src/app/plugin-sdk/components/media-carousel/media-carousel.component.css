@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.gallery {
+  --tile-width: clamp(200px, calc(273 * var(--u)), 273px);
+  --tile-gap: clamp(16px, calc(31 * var(--u)), 31px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.viewport {
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  display: flex;
+  gap: var(--tile-gap);
+  width: max-content;
+}
+
+.tile {
+  flex: 0 0 var(--tile-width);
+  width: var(--tile-width);
+  aspect-ratio: 273 / 222;
+  background: var(--color-thumb-bg);
+  border-radius: var(--radius-thumb);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.tile img {
+  width: 40%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.gallery-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: var(--transition-control);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-btn:hover {
+    transform: scale(1.12);
+  }
+}
+
+.gallery-btn:active {
+  transform: scale(0.92);
+}
+
+.gallery-btn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.gallery-btn img {
+  width: clamp(14px, calc(23 * var(--u)), 23px);
+  height: clamp(28px, calc(50 * var(--u)), 50px);
+  object-fit: contain;
+}
+
+.gallery-btn.prev img {
+  transform: rotate(-90deg);
+}
+
+.gallery-btn.next img {
+  transform: rotate(90deg);
+}
+
+/* On touch the gallery scrolls natively; the arrows are not needed. */
+@media (pointer: coarse) {
+  .gallery {
+    display: block;
+  }
+
+  .gallery-btn {
+    display: none;
+  }
+}

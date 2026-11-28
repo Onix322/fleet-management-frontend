@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: calc(5 * var(--u));
+  min-width: 0;
+}
+.stat-label {
+  font-size: var(--text-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  white-space: nowrap;
+}
+p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-stat);
+  white-space: nowrap;
+}
+.unit {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Compact layouts need room for longer labels. */
+@media (max-width: 1279px) {
+  .stat-label {
+    white-space: normal;
+  }
+}

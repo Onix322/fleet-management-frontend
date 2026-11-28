@@ -1,0 +1,14 @@
+<div class="sections">
+  @for (section of sections(); track section.id) {
+    <ng-container
+      [ngComponentOutlet]="section.component"
+      [ngComponentOutletInputs]="section.inputs ?? {}"
+    />
+  }
+</div>
+
+@if (summaries().length > 0) {
+  <div class="fallback-summaries">
+    <app-plugin-summary-grid [summaries]="summaries()" />
+  </div>
+}

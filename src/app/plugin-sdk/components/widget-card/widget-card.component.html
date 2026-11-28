@@ -1,0 +1,13 @@
+<div class="widget-card">
+  <app-section-header
+    [title]="title()"
+    [linkText]="linkText()"
+    [linkHref]="linkHref()"
+  />
+  @if (subtitle()) {
+    <p class="subtitle">{{ subtitle() }}</p>
+  }
+  <div class="content">
+    <ng-content />
+  </div>
+</div>

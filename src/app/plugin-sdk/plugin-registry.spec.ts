@@ -1,0 +1,112 @@
+import { TestBed } from '@angular/core/testing';
+import { computed, signal } from '@angular/core';
+import type { FleetPlugin, PluginPage } from './plugin.models';
+import { PluginRegistryService } from './plugin-registry.service';
+import { provideFleetPlugins } from './provide-plugins';
+import { SUMMARY_CAPABILITY, SummaryProvider } from './summary';
+
+class StubPage {}
+
+const page: PluginPage = {
+  id: 'overview',
+  title: 'Overview',
+  component: StubPage,
+  nav: { label: 'Stub', icon: 'assets/img/icon.png', order: 1 },
+};
+
+function plugin(definition: Partial<FleetPlugin> & Pick<FleetPlugin, 'id'>): FleetPlugin {
+  return {
+    name: definition.id,
+    version: '1.0.0',
+    sdk: '1.0.0',
+    pages: [page],
+    ...definition,
+  };
+}
+
+function staticProvider(summaryTitle: string): SummaryProvider {
+  return {
+    loading: signal(false).asReadonly(),
+    version: signal(1).asReadonly(),
+    summary: computed(() => ({
+      title: summaryTitle,
+      icon: 'assets/img/icon.png',
+      route: '/plugins/stub',
+      metrics: [{ key: 'stub.total', label: 'Items', value: 3 }],
+      updatedAt: 1,
+    })),
+    ensureLoaded: () => undefined,
+    refresh: () => Promise.resolve(),
+  };
+}
+
+function registryWith(plugins: FleetPlugin[]): PluginRegistryService {
+  TestBed.configureTestingModule({
+    providers: [provideFleetPlugins(plugins)],
+  });
+
+  return TestBed.inject(PluginRegistryService);
+}
+
+describe('PluginRegistryService dashboard summaries', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+  });
+
+  it('skips plugins that opt out', () => {
+    const registry = registryWith([plugin({ id: 'hidden', dashboardSummary: 'none' })]);
+
+    expect(registry.dashboardSummaries()).toEqual([]);
+  });
+
+  it('builds a minimal card for auto plugins without a published summary', () => {
+    const registry = registryWith([plugin({ id: 'auto', dashboardSummary: 'auto' })]);
+    const [entry] = registry.dashboardSummaries();
+
+    expect(entry.pluginId).toBe('auto');
+    expect(entry.auto).toBe(true);
+    expect(entry.value.summary()?.route).toBe('/plugins/auto');
+    expect(entry.value.summary()?.metrics).toEqual([]);
+    expect(entry.value.summary()?.note).toBeTruthy();
+    expect(entry.value.loading()).toBe(false);
+  });
+
+  it('uses the published summary for custom plugins', () => {
+    const capability = SUMMARY_CAPABILITY;
+
+    const registry = registryWith([
+      plugin({
+        id: 'custom',
+        dashboardSummary: 'custom',
+        provides: [{ ref: capability, use: () => staticProvider('Custom') }],
+      }),
+    ]);
+
+    const [entry] = registry.dashboardSummaries();
+
+    expect(entry.auto).toBe(false);
+    expect(entry.value.summary()?.title).toBe('Custom');
+    expect(entry.value.summary()?.metrics[0].value).toBe(3);
+  });
+
+  it('omits custom plugins that forgot to publish a summary', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const registry = registryWith([plugin({ id: 'broken', dashboardSummary: 'custom' })]);
+
+    expect(registry.dashboardSummaries()).toEqual([]);
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('warns when a nav plugin does not declare a policy', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const registry = registryWith([plugin({ id: 'undeclared' })]);
+    registry.dashboardSummaries();
+
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('does not declare dashboardSummary'),
+    );
+  });
+});

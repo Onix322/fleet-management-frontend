@@ -1,0 +1,40 @@
+<app-page-header
+  title="Fleet Overview"
+  subtitle="All vehicles, their status, mileage and ownership."
+>
+  @if (loading()) {
+    <div class="stats">
+      @for (stat of statSkeletons; track stat) {
+        <div class="stat-skeleton">
+          <app-skeleton width="90px" height="13px" />
+          <app-skeleton width="130px" height="30px" />
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="stats" [appAnimateOnChange]="dataVersion()">
+      <app-stat-item label="Fleet Total" [value]="vehicles().length" unit="Vehicles" />
+      <app-stat-item label="Active" [value]="active()" unit="Vehicles" />
+      <app-stat-item label="In Workshop" [value]="workshop()" unit="Vehicles" />
+    </div>
+  }
+</app-page-header>
+
+<section class="section">
+  <app-section-header title="All vehicles" />
+  <div class="list" [attr.aria-busy]="loading()" [appAnimateOnChange]="dataVersion()">
+    @if (loading()) {
+      @for (row of skeletonRows; track row) {
+        <app-skeleton-row />
+      }
+    } @else {
+      @for (vehicle of vehicles(); track vehicle.id) {
+        <app-fleet-row
+          [vehicle]="vehicle"
+          [interactive]="true"
+          (rowClick)="openVehicle($event)"
+        />
+      }
+    }
+  </div>
+</section>

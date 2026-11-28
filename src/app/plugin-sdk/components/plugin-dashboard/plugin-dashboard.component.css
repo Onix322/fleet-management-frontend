@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: calc(47 * var(--u));
+}
+
+.fallback-summaries {
+  margin-top: calc(47 * var(--u));
+}
+
+@media (max-width: 1279px) {
+  .sections {
+    gap: 32px;
+  }
+
+  .fallback-summaries {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .sections {
+    gap: 24px;
+  }
+
+  .fallback-summaries {
+    margin-top: 24px;
+  }
+}

@@ -1,0 +1,27 @@
+<div class="summary-grid">
+  @for (card of cards(); track card.pluginId) {
+    @if (card.loading) {
+      <div
+        class="summary-skeleton"
+        role="status"
+        aria-label="Loading plugin summary"
+      >
+        <div class="skeleton-head">
+          <app-skeleton width="34%" height="18px" />
+          <app-skeleton width="52px" height="14px" />
+        </div>
+        @for (row of skeletonRows; track row) {
+          <div class="skeleton-line">
+            <app-skeleton width="44%" height="12px" />
+            <app-skeleton width="64px" height="18px" />
+          </div>
+        }
+      </div>
+    } @else if (card.summary) {
+      <app-plugin-summary-card
+        [summary]="card.summary"
+        [version]="card.version"
+      />
+    }
+  }
+</div>

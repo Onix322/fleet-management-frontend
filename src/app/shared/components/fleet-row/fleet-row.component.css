@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  border-radius: var(--radius-pill);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+:host(.interactive) {
+  cursor: pointer;
+}
+
+:host(.interactive):active {
+  transform: scale(0.995);
+}
+
+:host(.interactive):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  column-gap: calc(24 * var(--u));
+  min-height: calc(72 * var(--u));
+  padding: 0 var(--row-padding-x);
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-lg);
+  line-height: var(--line-height-body);
+}
+.vehicle-cell {
+  gap: var(--space-2xs);
+}
+.vehicle-cell strong {
+  font-size: var(--text-md);
+  font-weight: var(--font-weight-bold);
+}
+.vehicle-cell span {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+}
+.col-status {
+  font-weight: var(--font-weight-bold);
+}
+.col-mileage {
+  font-weight: var(--font-weight-regular);
+}
+.col-ownership {
+  font-weight: var(--font-weight-regular);
+  justify-self: end;
+  text-align: right;
+}
+
+/* Tablet and small laptop: vehicle header on top, three values below. */
+@media (max-width: 1279px) {
+  .row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 16px;
+    min-height: 0;
+    padding: 14px var(--row-padding-x);
+  }
+}
+
+/* Phone */
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 12px var(--row-padding-x);
+  }
+  .vehicle-cell {
+    grid-column: 1 / -1;
+  }
+  .col-ownership {
+    grid-column: 1 / -1;
+    justify-self: end;
+    text-align: right;
+  }
+}

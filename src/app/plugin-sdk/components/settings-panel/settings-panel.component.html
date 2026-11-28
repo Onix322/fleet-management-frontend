@@ -1,0 +1,49 @@
+<section class="settings-panel">
+  <header>
+    <h2>{{ section().title }}</h2>
+    @if (section().description) {
+      <p>{{ section().description }}</p>
+    }
+  </header>
+
+  <div class="fields">
+    @for (field of section().fields; track field.key) {
+      <label class="field">
+        <span class="field-copy">
+          <span class="field-label">{{ field.label }}</span>
+          @if (field.description) {
+            <span class="field-description">{{ field.description }}</span>
+          }
+        </span>
+
+        @switch (field.type) {
+          @case ('toggle') {
+            <input
+              class="toggle"
+              type="checkbox"
+              [checked]="checked(field)"
+              (change)="setChecked(field, $event)"
+            />
+          }
+          @case ('select') {
+            <select class="control" (change)="setValue(field, $event)">
+              @for (option of field.options ?? []; track option.value) {
+                <option [value]="option.value" [selected]="option.value === stringValue(field)">
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+          }
+          @default {
+            <input
+              class="control"
+              type="text"
+              [value]="stringValue(field)"
+              (change)="setValue(field, $event)"
+            />
+          }
+        }
+      </label>
+    }
+  </div>
+</section>

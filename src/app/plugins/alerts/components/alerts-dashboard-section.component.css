@@ -1,0 +1,23 @@
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 1279px) {
+  .dashboard-section {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-section {
+    gap: 16px;
+  }
+}

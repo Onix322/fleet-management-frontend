@@ -1,0 +1,8 @@
+<h2>{{ title() }}</h2>
+@if (linkText(); as text) {
+  @if (internalLink()) {
+    <a [routerLink]="linkHref() ?? '/'">{{ text }}</a>
+  } @else {
+    <a [href]="linkHref() ?? '#'">{{ text }}</a>
+  }
+}

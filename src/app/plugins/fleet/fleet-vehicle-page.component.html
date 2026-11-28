@@ -1,0 +1,132 @@
+@if (loading()) {
+  <app-capsule variant="hero" class="profile-card">
+    <div class="profile-grid">
+      <div class="profile-left">
+        <app-skeleton width="55%" height="30px" />
+        <app-skeleton width="80%" height="18px" />
+        <app-skeleton width="100%" height="320px" radius="var(--radius-thumb)" />
+      </div>
+      <div class="profile-right">
+        <app-skeleton width="70%" height="30px" />
+        <div class="metrics">
+          @for (tile of skeletonTiles.slice(0, 4); track tile) {
+            <app-skeleton width="72px" height="24px" />
+          }
+        </div>
+        <div class="facts">
+          @for (tile of skeletonTiles; track tile) {
+            <app-skeleton width="82%" height="16px" />
+          }
+        </div>
+        <app-skeleton width="180px" height="56px" radius="var(--radius-pill)" class="actions-skeleton" />
+      </div>
+    </div>
+  </app-capsule>
+
+  <section class="section">
+    <app-section-header title="Photos" />
+    <div class="gallery-skeleton">
+      @for (tile of skeletonTiles; track tile) {
+        <app-skeleton width="273px" height="222px" radius="var(--radius-thumb)" />
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <app-section-header title="Reports" />
+    <div class="reports-list">
+      @for (row of skeletonRows; track row) {
+        <app-skeleton-row />
+      }
+    </div>
+  </section>
+} @else if (vehicle(); as vehicle) {
+  <app-capsule variant="hero" class="profile-card">
+    <div class="profile-grid" [appAnimateOnChange]="dataVersion()">
+      <div class="profile-left">
+        <h1>{{ vehicle.licensePlate }}</h1>
+        <span class="profile-vin">{{ vehicle.vin }}</span>
+        <div class="hero-media">
+          <img src="assets/img/full-image.png" alt="" />
+        </div>
+      </div>
+
+      <div class="profile-right">
+        <h2>{{ vehicle.model ?? 'Vehicle profile' }}</h2>
+
+        <div class="metrics">
+          <span class="metric">{{ vehicle.damageCount ?? 0 }} Damages</span>
+          <span class="metric">{{ vehicle.dwrCount ?? 0 }} DWR</span>
+          <span class="metric">{{ vehicle.dmrCount ?? 0 }} DMR</span>
+          <span class="metric">{{ vehicle.reportCount ?? 0 }} Reports</span>
+        </div>
+
+        <div class="facts">
+          <p>
+            <strong>Kilometers:</strong>
+            <span>{{ vehicle.mileageKm | number }} km</span>
+          </p>
+          <p>
+            <strong>Ownership Type:</strong>
+            <span>{{ vehicle.ownership }}</span>
+          </p>
+          <p>
+            <strong>VIN:</strong>
+            <span>{{ vehicle.vin }}</span>
+          </p>
+          <p>
+            <strong>Year of construction:</strong>
+            <span>{{ vehicle.yearOfConstruction ?? '—' }}</span>
+          </p>
+          <p>
+            <strong>Next TUV:</strong>
+            <span>{{ vehicle.nextTuv ?? '—' }}</span>
+          </p>
+        </div>
+
+        <app-nav-pill orientation="horizontal" class="actions-pill">
+          <button type="button" class="action-btn" aria-label="Show QR code">
+            <img src="assets/img/qr-code.png" alt="" />
+          </button>
+          <button type="button" class="action-btn" aria-label="Edit vehicle">
+            <img src="assets/img/edit-pencil.png" alt="" />
+          </button>
+          <button type="button" class="action-btn" aria-label="Delete vehicle">
+            <img src="assets/img/delete.png" alt="" />
+          </button>
+        </app-nav-pill>
+      </div>
+    </div>
+  </app-capsule>
+
+  <section class="section">
+    <app-section-header title="Photos" />
+    <app-media-carousel [items]="photos()" label="Vehicle photos" />
+  </section>
+
+  <section class="section">
+    <app-section-header title="Damages" />
+    <app-media-carousel [items]="damagePhotos()" label="Vehicle damage photos" />
+  </section>
+
+  <section class="section">
+    <app-section-header title="Reports" />
+    <div class="reports-list">
+      @for (report of reports(); track report.id) {
+        <app-report-row
+          [report]="report"
+          [expanded]="expandedReportId() === report.id"
+          [primary]="'period'"
+          (rowClick)="toggle(report)"
+        />
+      }
+    </div>
+  </section>
+} @else {
+  <app-page-header
+    title="Vehicle not found"
+    subtitle="This vehicle does not exist or is no longer in the fleet."
+  >
+    <a class="back-link" routerLink="/plugins/fleet/overview">← Back to fleet</a>
+  </app-page-header>
+}

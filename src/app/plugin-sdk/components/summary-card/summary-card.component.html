@@ -1,0 +1,33 @@
+<article class="summary-card">
+  <header class="summary-head">
+    <div class="summary-identity">
+      <span class="summary-icon" aria-hidden="true">
+        <img [src]="summary().icon" alt="" />
+      </span>
+      <h3>{{ summary().title }}</h3>
+    </div>
+    <a
+      class="summary-link"
+      [routerLink]="summary().route"
+      [attr.aria-label]="'Open ' + summary().title"
+    >
+      Open
+      <span aria-hidden="true">›</span>
+    </a>
+  </header>
+
+  <div class="summary-metrics" [appAnimateOnChange]="version()">
+    @for (metric of summary().metrics; track metric.key) {
+      <app-widget-stat
+        [label]="metric.label"
+        [value]="metric.value"
+        [unit]="metric.unit ?? ''"
+        [tone]="metric.tone ?? 'neutral'"
+      />
+    }
+  </div>
+
+  @if (summary().note) {
+    <p class="summary-note">{{ summary().note }}</p>
+  }
+</article>

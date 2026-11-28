@@ -1,0 +1,10 @@
+<div class="widget-grid">
+  @for (widget of widgets(); track widget.id) {
+    <section class="widget" [attr.data-size]="widget.size ?? 'medium'">
+      <ng-container
+        [ngComponentOutlet]="widget.component"
+        [ngComponentOutletInputs]="widget.inputs ?? {}"
+      />
+    </section>
+  }
+</div>

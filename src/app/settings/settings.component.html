@@ -1,0 +1,12 @@
+<app-page-header
+  title="Settings"
+  subtitle="Settings contributed by the installed plugins."
+/>
+
+<section class="section">
+  @for (section of sections(); track section.pluginId) {
+    <app-plugin-settings-panel [pluginId]="section.pluginId" [section]="section" />
+  } @empty {
+    <p class="empty">No plugin settings registered.</p>
+  }
+</section>

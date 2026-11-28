@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard {
+  display: block;
+  margin-top: calc(77 * var(--u));
+}
+
+@media (max-width: 1279px) {
+  .dashboard {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard {
+    margin-top: 24px;
+  }
+}

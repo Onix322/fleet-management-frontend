@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-capsule);
+  transition:
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+:host(.vertical) {
+  flex-direction: column;
+}
+:host(.horizontal) {
+  flex-direction: row;
+}
+
+/* On phones the vertical nav becomes the bottom tab bar. */
+@media (max-width: 767px) {
+  :host(.vertical) {
+    flex-direction: row;
+  }
+}

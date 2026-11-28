@@ -1,0 +1,40 @@
+import { Component, ElementRef, input, viewChild } from '@angular/core';
+
+/** Themed, scroll-snap media gallery used by plugin profile pages. */
+@Component({
+  selector: 'app-media-carousel',
+  templateUrl: './media-carousel.component.html',
+  styleUrl: './media-carousel.component.css',
+})
+export class MediaCarouselComponent {
+  readonly items = input.required<readonly string[]>();
+  readonly label = input('Media');
+
+  private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
+
+  prev(): void {
+    this.scroll(-1);
+  }
+
+  next(): void {
+    this.scroll(1);
+  }
+
+  private scroll(direction: number): void {
+    const viewport = this.viewport()?.nativeElement;
+    if (!viewport) {
+      return;
+    }
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const amount = Math.max(240, viewport.clientWidth * 0.8);
+
+    viewport.scrollBy({
+      left: direction * amount,
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  }
+}

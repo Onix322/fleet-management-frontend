@@ -1,0 +1,20 @@
+<h1>{{ title() }}</h1>
+<div class="stats" [attr.aria-busy]="loading()">
+  @if (loading()) {
+    @for (item of skeletonItems(); track item) {
+      <div class="stat-skeleton">
+        <app-skeleton width="96px" height="13px" />
+        <app-skeleton width="120px" height="30px" />
+      </div>
+    }
+  } @else {
+    @for (kpi of kpis(); track $index) {
+      <app-stat-item
+        [label]="kpi.label"
+        [value]="kpi.value"
+        [unit]="kpi.unit ?? ''"
+        [decimals]="kpi.decimals ?? 0"
+      />
+    }
+  }
+</div>

@@ -1,0 +1,57 @@
+import { definePlugin, SDK_VERSION } from '../../plugin-sdk';
+import { ReportsPageComponent } from './reports-page.component';
+import { ReportsDashboardSectionComponent } from './components/reports-dashboard-section.component';
+import { reportsSummaryContribution } from './reports-summary.provider';
+
+export const reportsPlugin = definePlugin({
+  id: 'reports',
+  name: 'Reports',
+  version: '1.0.0',
+  sdk: SDK_VERSION,
+  description: 'Inspection reports, damages and report frequency.',
+  dashboardSummary: 'custom',
+  pages: [
+    {
+      id: 'overview',
+      title: 'Reports Overview',
+      component: ReportsPageComponent,
+      nav: {
+        label: 'Reports',
+        icon: 'assets/img/graph-report.png',
+        order: 10,
+      },
+    },
+  ],
+  requires: [],
+  provides: [reportsSummaryContribution],
+  dashboard: [
+    {
+      id: 'reports-dashboard-section',
+      order: 20,
+      component: ReportsDashboardSectionComponent,
+    },
+  ],
+  settings: {
+    title: 'Reports',
+    description: 'Configure how reports are grouped and displayed.',
+    fields: [
+      {
+        key: 'defaultFrequency',
+        label: 'Default frequency',
+        type: 'select',
+        defaultValue: 'weekly',
+        options: [
+          { label: 'Daily', value: 'daily' },
+          { label: 'Weekly', value: 'weekly' },
+          { label: 'Monthly', value: 'monthly' },
+        ],
+      },
+      {
+        key: 'expandLatest',
+        label: 'Expand the latest report automatically',
+        type: 'toggle',
+        defaultValue: true,
+      },
+    ],
+  },
+});

@@ -1,0 +1,11 @@
+@if (page(); as page) {
+  <ng-container
+    [ngComponentOutlet]="page.component"
+    [ngComponentOutletInputs]="inputs()"
+  />
+} @else {
+  <section class="not-found">
+    <h1>Page not found</h1>
+    <p>This plugin page is not registered.</p>
+  </section>
+}

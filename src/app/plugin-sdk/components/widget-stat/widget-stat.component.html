@@ -1,0 +1,13 @@
+<div class="widget-stat">
+  <span class="widget-stat-label">{{ label() }}</span>
+  <span class="widget-stat-value">
+    <b>
+      @if (numericValue() !== null) {
+        <app-animated-number [value]="numericValue() ?? 0" />
+      } @else {
+        {{ value() }}
+      }
+    </b>
+    <span class="widget-stat-unit">{{ unit() }}</span>
+  </span>
+</div>

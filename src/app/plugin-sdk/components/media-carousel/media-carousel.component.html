@@ -1,0 +1,19 @@
+<div class="gallery" role="region" [attr.aria-label]="label()">
+  <button type="button" class="gallery-btn prev" aria-label="Previous media" (click)="prev()">
+    <img src="assets/img/polygon-2.svg" alt="" />
+  </button>
+
+  <div class="viewport" #viewport tabindex="0">
+    <div class="track">
+      @for (item of items(); track $index) {
+        <div class="tile">
+          <img [src]="item" alt="" />
+        </div>
+      }
+    </div>
+  </div>
+
+  <button type="button" class="gallery-btn next" aria-label="Next media" (click)="next()">
+    <img src="assets/img/polygon-3.svg" alt="" />
+  </button>
+</div>

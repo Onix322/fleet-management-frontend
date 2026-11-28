@@ -1,0 +1,14 @@
+<app-nav-pill orientation="vertical" class="nav">
+  @for (item of navItems(); track item.id) {
+    <a
+      class="nav-btn"
+      [routerLink]="item.link"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+      [attr.aria-label]="item.label"
+      [attr.title]="item.label"
+    >
+      <img [src]="item.icon" alt="" />
+    </a>
+  }
+</app-nav-pill>

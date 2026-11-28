@@ -1,0 +1,12 @@
+<app-capsule [height]="85">
+  <div class="row">
+    <div class="cell vehicle-cell">
+      <strong>{{ alert().licensePlate }}</strong>
+      <span>{{ alert().vin }}</span>
+    </div>
+    <div class="cell alert-cell">
+      <strong>Alert</strong>
+      <span>{{ alert().message }}</span>
+    </div>
+  </div>
+</app-capsule>
