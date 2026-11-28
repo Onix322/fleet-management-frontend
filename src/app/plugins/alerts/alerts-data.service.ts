@@ -1,10 +1,10 @@
-import { Injectable, computed } from '@angular/core';
+import { computed, Service } from '@angular/core';
 import { Alert, LazyDataStore } from '../../plugin-sdk';
 import { ALERTS } from './alerts.data';
 
 const LOAD_DELAY_MS = 700;
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AlertsDataService {
   private readonly store = new LazyDataStore<readonly Alert[]>(() => this.fetchAlerts(), {
     cacheKey: 'fleet.plugin.alerts',

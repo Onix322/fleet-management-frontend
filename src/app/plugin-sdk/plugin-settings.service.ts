@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { signal, Service } from '@angular/core';
 
 type PluginSettingsState = Record<string, Record<string, unknown>>;
 
@@ -8,7 +8,7 @@ const STORAGE_KEY = 'fleet-management.plugin-settings';
  * Shared settings store. Plugins can read their values from this service and
  * the Settings page writes through the same service.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PluginSettingsService {
   private readonly state = signal<PluginSettingsState>(this.read());
 

@@ -1,9 +1,4 @@
-import {
-  EnvironmentInjector,
-  Injectable,
-  inject,
-  runInInjectionContext,
-} from '@angular/core';
+import { EnvironmentInjector, inject, runInInjectionContext, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { CapabilityRegistryService } from './capability-registry.service';
 import { FLEET_PERMISSIONS, PluginContext } from './plugin-context';
@@ -19,7 +14,7 @@ import { SDK_VERSION } from './sdk-version';
  * they subscribe to platform events or warm up their own services. Failures
  * are isolated per plugin.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PluginRuntimeService {
   private readonly plugins = inject(FLEET_PLUGINS);
   private readonly injector = inject(EnvironmentInjector);
@@ -42,14 +37,9 @@ export class PluginRuntimeService {
       }
 
       try {
-        runInInjectionContext(this.injector, () =>
-          plugin.activate?.(this.contextFor(plugin.id)),
-        );
+        runInInjectionContext(this.injector, () => plugin.activate?.(this.contextFor(plugin.id)));
       } catch (error) {
-        console.error(
-          `[plugin-sdk] Plugin "${plugin.id}" failed to activate.`,
-          error,
-        );
+        console.error(`[plugin-sdk] Plugin "${plugin.id}" failed to activate.`, error);
       }
     }
   }
@@ -61,10 +51,8 @@ export class PluginRuntimeService {
       capabilities: this.capabilities,
       bus: this.bus,
       settings: {
-        get: <T>(key: string, fallback: T) =>
-          this.settings.get(pluginId, key, fallback),
-        set: (key: string, value: unknown) =>
-          this.settings.set(pluginId, key, value),
+        get: <T>(key: string, fallback: T) => this.settings.get(pluginId, key, fallback),
+        set: (key: string, value: unknown) => this.settings.set(pluginId, key, value),
       },
       navigate: (route: string) => this.router.navigateByUrl(route),
       permissions: this.permissions,

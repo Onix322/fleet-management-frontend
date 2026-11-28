@@ -1,4 +1,4 @@
-import { Injectable, Signal, WritableSignal, signal } from '@angular/core';
+import { Signal, WritableSignal, signal, Service } from '@angular/core';
 
 /**
  * Events carry intent and identifiers, never business data. Data is read
@@ -21,10 +21,7 @@ export interface EventBusApi {
   /** Signal holding the latest payload; useful inside computed/effect. */
   last<K extends PlatformEventName>(name: K): Signal<PlatformEvents[K] | null>;
   /** Imperative subscription. Returns an unsubscribe function. */
-  on<K extends PlatformEventName>(
-    name: K,
-    listener: PlatformEventListener<K>,
-  ): () => void;
+  on<K extends PlatformEventName>(name: K, listener: PlatformEventListener<K>): () => void;
 }
 
 /**
@@ -34,13 +31,10 @@ export interface EventBusApi {
  * an intent, and any plugin that cares subscribes. Subscriptions are owned by
  * the plugin that created them (usually in `activate`).
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PlatformBusService implements EventBusApi {
   private readonly streams = new Map<PlatformEventName, WritableSignal<unknown>>();
-  private readonly listeners = new Map<
-    PlatformEventName,
-    Set<(payload: unknown) => void>
-  >();
+  private readonly listeners = new Map<PlatformEventName, Set<(payload: unknown) => void>>();
 
   publish<K extends PlatformEventName>(name: K, payload: PlatformEvents[K]): void {
     this.streamFor(name).set(payload);
@@ -54,10 +48,7 @@ export class PlatformBusService implements EventBusApi {
     return this.streamFor(name).asReadonly() as Signal<PlatformEvents[K] | null>;
   }
 
-  on<K extends PlatformEventName>(
-    name: K,
-    listener: PlatformEventListener<K>,
-  ): () => void {
+  on<K extends PlatformEventName>(name: K, listener: PlatformEventListener<K>): () => void {
     const listeners = this.listeners.get(name) ?? new Set<(payload: unknown) => void>();
     const wrapped = listener as (payload: unknown) => void;
 

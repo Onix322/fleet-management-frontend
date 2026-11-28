@@ -1,10 +1,10 @@
-import { Injectable, computed } from '@angular/core';
+import { computed, Service } from '@angular/core';
 import { LazyDataStore, Vehicle } from '../../plugin-sdk';
 import { VEHICLES } from './fleet.data';
 
 const LOAD_DELAY_MS = 700;
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class FleetDataService {
   private readonly store = new LazyDataStore<readonly Vehicle[]>(() => this.fetchVehicles(), {
     cacheKey: 'fleet.plugin.fleet',

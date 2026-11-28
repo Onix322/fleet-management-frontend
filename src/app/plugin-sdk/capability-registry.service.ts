@@ -1,9 +1,9 @@
 import {
   EnvironmentInjector,
-  Injectable,
   inject,
   isDevMode,
   runInInjectionContext,
+  Service,
 } from '@angular/core';
 import { CapabilityRef, Provided } from './capability';
 import { FLEET_PLUGINS } from './provide-plugins';
@@ -40,7 +40,7 @@ interface Registration {
  * A broken provider is isolated: it is reported once and simply omitted from
  * the results, so one plugin cannot take the dashboard down.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CapabilityRegistryService implements CapabilityApi {
   private readonly plugins = inject(FLEET_PLUGINS);
   private readonly injector = inject(EnvironmentInjector);
@@ -69,10 +69,7 @@ export class CapabilityRegistryService implements CapabilityApi {
     const providers: Provided<T>[] = [];
 
     for (const registration of this.registrations) {
-      if (
-        registration.ref.id !== ref.id ||
-        registration.ref.version !== ref.version
-      ) {
+      if (registration.ref.id !== ref.id || registration.ref.version !== ref.version) {
         continue;
       }
 
@@ -91,8 +88,7 @@ export class CapabilityRegistryService implements CapabilityApi {
 
   has(ref: CapabilityRef<unknown>): boolean {
     return this.registrations.some(
-      (registration) =>
-        registration.ref.id === ref.id && registration.ref.version === ref.version,
+      (registration) => registration.ref.id === ref.id && registration.ref.version === ref.version,
     );
   }
 

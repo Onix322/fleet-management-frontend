@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  computed,
-  inject,
-  isDevMode,
-} from '@angular/core';
+import { computed, inject, isDevMode, Service } from '@angular/core';
 import { CapabilityRegistryService } from './capability-registry.service';
 import { FLEET_PLUGINS } from './provide-plugins';
 import {
@@ -43,7 +38,7 @@ export interface DashboardSummary {
   auto: boolean;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PluginRegistryService {
   private readonly plugins = inject(FLEET_PLUGINS);
   private readonly capabilities = inject(CapabilityRegistryService);
@@ -68,9 +63,7 @@ export class PluginRegistryService {
           // This also keeps the nav item active on detail pages such as
           // /plugins/fleet/vehicle/v1.
           link:
-            plugin.pages[0] === page
-              ? `/plugins/${plugin.id}`
-              : this.pageLink(plugin.id, page.id),
+            plugin.pages[0] === page ? `/plugins/${plugin.id}` : this.pageLink(plugin.id, page.id),
           order: page.nav.order ?? 100,
         });
       }
