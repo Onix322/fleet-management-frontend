@@ -2,14 +2,14 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   AnimateOnChangeDirective,
-  FleetRowComponent,
   PageHeaderComponent,
   SectionHeaderComponent,
   SkeletonComponent,
   SkeletonRowComponent,
   StatItemComponent,
-  Vehicle,
 } from '../../plugin-sdk';
+import {VanPageDto, VanSummary} from '../../models/fleet.models';
+import { VehicleRowComponent } from './components/vehicle-row/vehicle-row.component';
 import { FleetDataService } from './fleet-data.service';
 
 @Component({
@@ -18,7 +18,7 @@ import { FleetDataService } from './fleet-data.service';
     PageHeaderComponent,
     SectionHeaderComponent,
     StatItemComponent,
-    FleetRowComponent,
+    VehicleRowComponent,
     SkeletonComponent,
     SkeletonRowComponent,
     AnimateOnChangeDirective,
@@ -30,7 +30,7 @@ export class FleetPageComponent {
   private readonly data = inject(FleetDataService);
   private readonly router = inject(Router);
 
-  readonly loading = this.data.loading;
+  readonly loading = this.data.loadingVans;
   readonly dataVersion = this.data.version;
   readonly vehicles = this.data.vehicles;
   readonly active = this.data.active;
@@ -39,10 +39,10 @@ export class FleetPageComponent {
   readonly skeletonRows = [1, 2, 3];
 
   constructor() {
-    this.data.ensureLoaded();
+    this.data.ensureLoadedSummaryVans();
   }
 
-  openVehicle(vehicle: Vehicle): void {
+  openVehicle(vehicle: VanSummary): void {
     void this.router.navigate(['/plugins', 'fleet', 'vehicle', vehicle.id]);
   }
 }

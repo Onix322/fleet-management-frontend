@@ -1,6 +1,8 @@
 import { computed, Service } from '@angular/core';
-import { Alert, LazyDataStore } from '../../plugin-sdk';
+import { LazyDataStore } from '../../plugin-sdk';
+import { Alert } from '../../models/fleet.models';
 import { ALERTS } from './alerts.data';
+import {BehaviorSubject, from, of, Subscribable, Unsubscribable} from 'rxjs';
 
 const LOAD_DELAY_MS = 700;
 
@@ -27,12 +29,11 @@ export class AlertsDataService {
     this.store.ensureLoaded();
   }
 
-  refresh(): Promise<void> {
+  refresh(): Unsubscribable {
     return this.store.refresh();
   }
 
-  private async fetchAlerts(): Promise<readonly Alert[]> {
-    await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
-    return ALERTS;
+  private  fetchAlerts(): Subscribable<readonly Alert[]> {
+    return of(ALERTS);
   }
 }

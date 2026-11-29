@@ -1,38 +1,63 @@
-import { computed, Service } from '@angular/core';
-import { LazyDataStore, Vehicle } from '../../plugin-sdk';
-import { VEHICLES } from './fleet.data';
-
-const LOAD_DELAY_MS = 700;
+import {computed, inject, Service} from '@angular/core';
+import {LazyDataStore} from '../../plugin-sdk';
+import {VanSummary, VanPageDto} from '../../models/fleet.models';
+import {HttpClient} from '@angular/common/http';
+import {Subscribable, Unsubscribable} from 'rxjs';
 
 @Service()
 export class FleetDataService {
-  private readonly store = new LazyDataStore<readonly Vehicle[]>(() => this.fetchVehicles(), {
+  private readonly storeVans = new LazyDataStore<readonly VanSummary[]>(() => this.getVans(), {
     cacheKey: 'fleet.plugin.fleet',
   });
 
-  readonly loading = this.store.initialLoading;
-  readonly refreshing = this.store.refreshing;
-  readonly version = this.store.version;
-  readonly hasData = this.store.hasData;
+  private readonly storeVanPage = new LazyDataStore<VanPageDto>((id: string) => this.getVanPage(id), {
+    // One cache entry per vehicle, so navigating between vans never reuses
+    // another vehicle's page.
+    cacheKey: (id?: string) => (id ? `fleet.vehicle.${id}` : undefined),
+  });
 
-  readonly vehicles = computed(() => this.store.data() ?? []);
+  readonly loadingVans = this.storeVans.initialLoading;
+  readonly refreshing = this.storeVans.refreshing;
+  readonly version = this.storeVans.version;
+  readonly hasData = this.storeVans.hasData;
+
+  readonly loadingVanPage = this.storeVanPage.initialLoading;
+
+  readonly vehicles = computed(() => this.storeVans.data() ?? []);
+  readonly loadedVehicle = computed(() => this.storeVanPage.data())
   readonly active = computed(
-    () => this.vehicles().filter((vehicle) => vehicle.status === 'Active').length,
+    () => this.vehicles().filter((vehicle) => vehicle.operationalStatus === 'ACTIVE').length,
   );
   readonly workshop = computed(
-    () => this.vehicles().filter((vehicle) => vehicle.status === 'Workshop').length,
+    () => this.vehicles().filter((vehicle) => vehicle.operationalStatus === 'WORKSHOP').length,
   );
 
-  ensureLoaded(): void {
-    this.store.ensureLoaded();
+  private http: HttpClient = inject(HttpClient);
+
+  ensureLoadedSummaryVans(): void {
+    this.storeVans.ensureLoaded();
   }
 
-  refresh(): Promise<void> {
-    return this.store.refresh();
+  ensureLoadedVanPage(id: string): void {
+    this.storeVanPage.ensureLoaded(id);
   }
 
-  private async fetchVehicles(): Promise<readonly Vehicle[]> {
-    await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
-    return VEHICLES;
+  refreshSummaryVans(): Unsubscribable {
+    return this.storeVans.refresh();
   }
+
+  refreshVanPage(): Unsubscribable {
+    return this.storeVanPage.refresh();
+  }
+
+  private getVans(): Subscribable<VanSummary[]> {
+    //await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
+    //return VEHICLES;
+    return this.http.get<VanSummary[]>("/api/vehicle/van/all")
+  }
+
+  private getVanPage(id: string): Subscribable<VanPageDto> {
+    return this.http.get<VanPageDto>(`/api/vehicle/van/${id}`)
+  }
+
 }

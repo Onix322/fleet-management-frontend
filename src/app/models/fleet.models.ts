@@ -1,20 +1,37 @@
-export interface Vehicle {
-  id: string;
+export type OwnershipType = 'OWNED' | 'RENTED' | 'FINANCED' | 'LEASED';
+export type OperationalStatus = 'ACTIVE' | 'INACTIVE' | 'STANDBY' | 'WORKSHOP';
+
+export interface ImageProfile {
+  id: string;        // UUID
+  path: string | null; // URI, nullable in payload
+}
+
+export interface VanSummary {
+  id: string;                 // UUID
   licensePlate: string;
   vin: string;
-  status: 'Active' | 'Workshop' | 'Inactive';
-  mileageKm: number;
-  ownership: 'Rented' | 'Leasing' | 'Owned';
-  /** Optional profile details used by the vehicle profile page. */
-  model?: string;
-  yearOfConstruction?: number;
-  nextTuv?: string;
-  damageCount?: number;
-  dwrCount?: number;
-  dmrCount?: number;
-  reportCount?: number;
-  photos?: readonly string[];
-  damagePhotos?: readonly string[];
+  ownershipType: OwnershipType;
+  totalMileage: number;
+  operationalStatus: OperationalStatus;
+}
+
+export interface VehicleDetails {
+  brand: string;
+  model: string | null;
+  constructionYear: number; // epoch ms
+  ownType: OwnershipType;
+  registrationDate: number;  // epoch ms
+  totalMileage: number | null;
+}
+
+export interface VanPageDto {
+  id: string;                          // UUID
+  licensePlate: string;
+  vin: string;
+  status: OperationalStatus;
+  details: VehicleDetails;
+  lastPTI: number;
+  profileImages: ImageProfile[];
 }
 
 export interface Alert {
@@ -26,6 +43,7 @@ export interface Alert {
   title: string;
   message: string;
 }
+
 
 export interface Report {
   id: string;

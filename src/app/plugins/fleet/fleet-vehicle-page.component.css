@@ -7,13 +7,18 @@
 .profile-card {
   --radius-pill: clamp(16px, calc(32 * var(--u)), 32px);
 }
-
 .profile-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* title | model / facts / actions — the image spans the last three rows */
+  grid-template-rows: auto auto 1fr auto;
   gap: calc(36 * var(--u));
   padding: calc(48 * var(--u)) calc(54 * var(--u));
   align-items: stretch;
+}
+
+.profile-grid > * {
+  min-width: 0;
 }
 
 .profile-left {
@@ -23,7 +28,15 @@
   min-width: 0;
 }
 
-.profile-left h1 {
+.profile-title {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.profile-title h1 {
   margin: 0;
   font-size: var(--text-xl);
   font-weight: var(--font-weight-bold);
@@ -37,42 +50,46 @@
 }
 
 .hero-media {
+  grid-column: 1;
+  grid-row: 2 / 5;
   display: grid;
   place-items: center;
   width: 100%;
   aspect-ratio: 688 / 411;
-  margin-top: calc(22 * var(--u));
   border-radius: var(--radius-thumb);
   background: var(--color-thumb-bg);
   overflow: hidden;
 }
 
 .hero-media img {
-  width: 27%;
   aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
 }
 
 .profile-right {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
   gap: calc(18 * var(--u));
   min-width: 0;
 }
 
-.profile-right h2 {
+/* Model title: top-aligned with the hero image on desktop. */
+.vehicle-model-title {
+  grid-column: 2;
+  grid-row: 2;
   margin: 0;
   font-size: var(--text-xl);
   font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
 }
 
 .metrics {
+  grid-column-start: 2;
+  grid-row-start: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: calc(32 * var(--u));
+  flex-direction: column;
 }
 
 .metric {
@@ -83,9 +100,12 @@
 }
 
 .facts {
+  grid-column: 2;
+  grid-row: 3;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(14 * var(--u)) calc(40 * var(--u));
+  grid-template-rows: repeat(auto-fill, minmax(0, 1fr));
+  gap: calc(30 * var(--u));
 }
 
 .facts p {
@@ -104,8 +124,10 @@
 }
 
 .actions-pill {
-  align-self: flex-start;
-  margin-top: auto;
+  grid-column: 2;
+  grid-row: 4;
+  align-self: end;
+  justify-self: start;
   width: clamp(160px, calc(212 * var(--u)), 212px);
   height: clamp(56px, calc(72 * var(--u)), 72px);
   gap: clamp(10px, calc(18 * var(--u)), 18px);
@@ -171,8 +193,10 @@
 }
 
 .actions-skeleton {
-  align-self: flex-start;
-  margin-top: auto;
+  grid-column: 2;
+  grid-row: 4;
+  align-self: end;
+  justify-self: start;
 }
 
 .back-link {
@@ -183,9 +207,28 @@
 
 @media (max-width: 1279px) {
   .profile-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     gap: 20px;
     padding: 24px;
+  }
+
+  /* The single column must win over the desktop column/row placement. */
+  .profile-grid > * {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .profile-left {
+    gap: 12px;
+  }
+
+  .profile-right {
+    gap: 12px;
+  }
+
+  .hero-media {
+    max-width: 100%;
   }
 
   .metrics {
@@ -193,7 +236,18 @@
   }
 
   .facts {
-    gap: 10px 24px;
+    gap: 24px;
+  }
+
+  .actions-pill {
+    height: 56px;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .action-btn {
+    width: 28px;
+    height: 28px;
   }
 
   .section {
@@ -208,16 +262,48 @@
     padding: 16px;
   }
 
+  .profile-grid h2 {
+    font-size: var(--text-lg);
+  }
+
   .metrics {
     gap: 12px;
   }
 
   .facts {
     grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-rows: 1fr;
+    gap: 24px;
+  }
+
+  .actions-pill {
+    width: clamp(140px, 60%, 200px);
+    height: 48px;
+    gap: 10px;
   }
 
   .section {
     margin-top: 20px;
+  }
+}
+
+@media (max-width: 479px) {
+  .profile-grid {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .profile-grid h1,
+  .profile-grid h2 {
+    font-size: var(--text-md);
+  }
+
+  .facts {
+    gap: 16px;
+  }
+
+  .actions-pill {
+    width: clamp(120px, 56%, 160px);
+    height: 48px;
   }
 }

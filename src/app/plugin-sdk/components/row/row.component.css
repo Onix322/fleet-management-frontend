@@ -16,66 +16,78 @@
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
+
 .row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--row-columns, 1), minmax(0, 1fr));
   align-items: center;
   column-gap: calc(24 * var(--u));
   min-height: calc(72 * var(--u));
   padding: 0 var(--row-padding-x);
 }
+
 .cell {
   display: flex;
   flex-direction: column;
-  font-size: var(--text-lg);
-  line-height: var(--line-height-body);
-}
-.vehicle-cell {
   gap: var(--space-2xs);
+  min-width: 0;
 }
-.vehicle-cell strong {
+
+strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
   font-size: var(--text-md);
   font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
 }
-.vehicle-cell span {
+
+span {
   font-size: var(--text-sm);
   font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
 }
-.col-status {
-  font-weight: var(--font-weight-bold);
-}
-.col-mileage {
-  font-weight: var(--font-weight-regular);
-}
-.col-ownership {
-  font-weight: var(--font-weight-regular);
+
+.align-end {
+  align-items: flex-end;
   justify-self: end;
   text-align: right;
 }
 
-/* Tablet and small laptop: vehicle header on top, three values below. */
+.chevron {
+  width: clamp(14px, calc(18 * var(--u)), 18px);
+  height: auto;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tablet and small laptop: tighter gaps, natural height. */
 @media (max-width: 1279px) {
   .row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px 16px;
+    row-gap: 6px;
+    column-gap: 16px;
     min-height: 0;
     padding: 14px var(--row-padding-x);
   }
 }
 
-/* Phone */
+/* Phone: the first and last cells take the full width. */
 @media (max-width: 767px) {
   .row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: repeat(calc(var(--row-columns) - 1), minmax(0, 1fr));
     gap: 6px 12px;
     padding: 12px var(--row-padding-x);
   }
-  .vehicle-cell {
-    grid-column: 1 / -1;
-  }
-  .col-ownership {
-    grid-column: 1 / -1;
-    justify-self: end;
-    text-align: right;
+  .cell:first-child {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    grid-column-end: calc(var(--row-columns) + 1);
   }
 }

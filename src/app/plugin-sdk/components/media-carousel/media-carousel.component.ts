@@ -5,10 +5,15 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
   selector: 'app-media-carousel',
   templateUrl: './media-carousel.component.html',
   styleUrl: './media-carousel.component.css',
+  host: {
+    '[class.compact]': 'compact()',
+  },
 })
 export class MediaCarouselComponent {
   readonly items = input.required<readonly string[]>();
   readonly label = input('Media');
+  /** Denser tiles, used when the gallery sits inside an expanded row. */
+  readonly compact = input(false);
 
   private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
 

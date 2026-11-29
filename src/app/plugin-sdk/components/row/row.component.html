@@ -1,0 +1,27 @@
+<ng-template #content>
+  <div class="row" [style.--row-columns]="cells().length">
+    @for (cell of cells(); track $index) {
+      <div class="cell" [class.align-end]="cell.align === 'end'">
+        <strong>
+          {{ cell.primary }}
+          @if (cell.chevron) {
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          }
+        </strong>
+        @if (cell.secondary) {
+          <span>{{ cell.secondary }}</span>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (capsule()) {
+  <app-capsule [height]="height()">
+    <ng-container [ngTemplateOutlet]="content" />
+  </app-capsule>
+} @else {
+  <ng-container [ngTemplateOutlet]="content" />
+}

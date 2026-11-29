@@ -408,22 +408,47 @@ settings: {
 
 ---
 
-## 11. The component SDK (shared UI)
+## 11. The component SDK (theme + UI kit)
 
-So plugins look consistent, the SDK exports ready-made components through
-`plugin-sdk/index.ts`:
+The SDK is a developer kit: generic components **and** the theme they need, so
+a plugin built only against `plugin-sdk/index.ts` looks like the rest of the
+app.
 
+- **Theme**: `plugin-sdk/styles/theme.css` — design tokens, breakpoints, the
+  `data-updated` keyframe and the reduced-motion policy. `src/styles.css`
+  imports it, so the app and the SDK share exactly one theme.
 - **Page**: `PageHeaderComponent`, `SectionHeaderComponent`
 - **Dashboard**: `PluginDashboardComponent`, `PluginSummaryGridComponent`,
   `PluginSummaryCardComponent`, `WidgetCardComponent`, `WidgetStatComponent`,
   `PluginWidgetGridComponent`
 - **Data**: `SkeletonComponent`, `SkeletonRowComponent`,
-  `AnimatedNumberComponent`, `AnimateOnChangeDirective`
-- **Rows/theme**: `CapsuleComponent`, `StatItemComponent`, `AlertRowComponent`,
-  `FleetRowComponent`, `ReportRowComponent`, `HeroComponent`, `NavPillComponent`
-- **Settings**: `PluginSettingsPanelComponent`, `MediaCarouselComponent`
+  `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `MediaCarouselComponent`
+- **Rows/theme**: `CapsuleComponent`, `RowComponent`, `ExpandableRowComponent`,
+  `StatItemComponent`, `HeroComponent`, `NavPillComponent`
+- **Settings**: `PluginSettingsPanelComponent`
 
-A plugin imports **only** from this barrel, never from `shared/` directly.
+The SDK is **domain-free**. `RowComponent` and `ExpandableRowComponent` accept
+small local models (`RowCell`, `ExpandableRowModel`); plugins map their own API
+contracts (`Vehicle`, `Report`, `Alert`) to them:
+
+```ts
+readonly cells = computed<RowCell[]>(() => [
+  { primary: this.vehicle().licensePlate, secondary: this.vehicle().vin },
+  { primary: this.vehicle().status },
+  { primary: `${this.vehicle().mileageKm} km`, align: 'end' },
+]);
+```
+
+```html
+<app-row [cells]="cells()" [interactive]="true" (rowClick)="open()" />
+```
+
+Consequences:
+
+- a change in the API contract never requires touching the SDK;
+- `src/app/models/` remains the backend contract and is **not** exported by the
+  SDK;
+- a plugin imports only its own files, `plugin-sdk` and `models/`.
 
 ---
 
@@ -487,7 +512,10 @@ Done — the shell, routes and dashboard were not touched.
 ## 13. Boundaries and automated checks
 
 - **`plugin-boundaries.spec.ts`** statically verifies that each plugin imports
-  only from its own folder and from `plugin-sdk`.
+  only from its own folder, from `plugin-sdk` and from `models/`.
+- **`sdk-boundaries.spec.ts`** verifies that the SDK is self-contained (no
+  import escapes `plugin-sdk/`) and domain-free (no reference to `Vehicle`,
+  `Report`, `Alert` or `models/`).
 - **`capability-registry.spec.ts`** and **`plugin-registry.spec.ts`** test
   capability resolution and dashboard policies.
 - In **dev mode** (`isDevMode()`):

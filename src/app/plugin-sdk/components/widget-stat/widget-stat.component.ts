@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { SummaryTone } from '../../summary';
-import { AnimatedNumberComponent } from '../../../shared/components/animated-number/animated-number.component';
+import { AnimatedNumberComponent } from '../animated-number/animated-number.component';
 
 /** Compact label/value row for dashboard widgets. */
 @Component({

@@ -22,7 +22,7 @@ function createFleetSummaryProvider(): SummaryProvider {
     const vehicles = data.vehicles();
     const total = vehicles.length;
     const damages = vehicles.reduce(
-      (sum, vehicle) => sum + (vehicle.damageCount ?? 0),
+      (sum, vehicle) => 0,
       0,
     );
 
@@ -58,11 +58,11 @@ function createFleetSummaryProvider(): SummaryProvider {
   });
 
   return {
-    loading: data.loading,
+    loading: data.loadingVans,
     version: data.version,
     summary,
-    ensureLoaded: () => data.ensureLoaded(),
-    refresh: () => data.refresh(),
+    ensureLoaded: () => data.ensureLoadedSummaryVans(),
+    refresh: () => data.refreshSummaryVans(),
   };
 }
 

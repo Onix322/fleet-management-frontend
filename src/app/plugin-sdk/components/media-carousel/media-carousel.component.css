@@ -11,6 +11,20 @@
   gap: var(--space-md);
 }
 
+/* Compact variant: smaller tiles, used inside expanded rows. */
+:host(.compact) .gallery {
+  --tile-width: clamp(120px, calc(200 * var(--u)), 200px);
+  --tile-gap: clamp(8px, calc(22 * var(--u)), 22px);
+}
+
+:host(.compact) .tile {
+  aspect-ratio: 225 / 174;
+}
+
+:host(.compact) .tile img {
+  filter: brightness(0.15);
+}
+
 .viewport {
   min-width: 0;
   overflow-x: auto;
@@ -95,5 +109,24 @@
 
   .gallery-btn {
     display: none;
+  }
+}
+
+/* Phone: exactly one image per view. The tile fills the carousel width and
+   the track snaps one full image at a time. Applies to both the default and
+   the compact variant. */
+@media (max-width: 767px) {
+  .gallery,
+  :host(.compact) .gallery {
+    --tile-gap: 20px;
+  }
+
+  .track {
+    max-width: 250px;
+  }
+
+  .tile {
+    flex: 0 0 100%;
+    width: 100%;
   }
 }

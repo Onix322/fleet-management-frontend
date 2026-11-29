@@ -8,6 +8,7 @@ import {
   PluginSettingsContribution,
 } from './plugin.models';
 import { PluginSummary, SUMMARY_CAPABILITY, SummaryProvider } from './summary';
+import {of, Subscription} from 'rxjs';
 
 /** A navigation entry already resolved to a router link. */
 export interface ShellNavItem {
@@ -176,7 +177,7 @@ export class PluginRegistryService {
       version: computed(() => 0),
       summary,
       ensureLoaded: () => undefined,
-      refresh: () => Promise.resolve(),
+      refresh: () => new Subscription()
     };
   }
 

@@ -1,8 +1,9 @@
-import { Signal, computed, signal } from '@angular/core';
+import {Signal, computed, signal} from '@angular/core';
+import {BehaviorSubject, Observable, Subject, Subscribable, Subscription, Unsubscribable} from 'rxjs';
 
 export interface LazyDataStoreOptions {
   /** Optional sessionStorage key. Cached data survives a page reload. */
-  cacheKey?: string;
+  cacheKey?: string | ((param?: any) => string | undefined);
   /** How long cached data is trusted before a background refresh. */
   maxAgeMs?: number;
 }
@@ -31,10 +32,13 @@ export class LazyDataStore<T> {
   private readonly _loading = signal(false);
   private readonly _error = signal<unknown>(null);
   private readonly _version = signal(0);
-  private loadPromise: Promise<void> | null = null;
-  private readonly cacheKey: string | undefined;
+  private loadPromise: Unsubscribable | undefined;
+  private readonly cacheKeyOption: string | ((param?: any) => string | undefined) | undefined;
   private readonly maxAgeMs: number;
   private savedAt = 0;
+  private param: unknown = undefined;
+  private hydrated = false;
+  private loadToken = 0;
 
   readonly data = this._data.asReadonly();
   readonly loading = this._loading.asReadonly();
@@ -48,27 +52,48 @@ export class LazyDataStore<T> {
   readonly refreshing = computed(() => this._loading() && this.hasData());
 
   constructor(
-    private readonly loader: () => Promise<T>,
+    private readonly loader: (param?: any) => Subscribable<T>,
     options?: LazyDataStoreOptions,
   ) {
-    this.cacheKey = options?.cacheKey;
+    this.cacheKeyOption = options?.cacheKey;
     this.maxAgeMs = options?.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
-    this.hydrate();
+    // Hydration is deferred to ensureLoaded(): a key built from the param is
+    // not resolvable until the param is known.
   }
 
-  ensureLoaded(): void {
-    if (this._loading()) {
-      return;
+  ensureLoaded(param?: any): void {
+    const changed = param !== this.param;
+    this.param = param;
+
+    if (changed) {
+      // A different resource was requested: drop the in-flight request and
+      // the previous resource's data so it never shows under the new id.
+      this.loadPromise?.unsubscribe();
+      this.loadPromise = undefined;
+      this._loading.set(false);
+      this._data.set(null);
+      this._error.set(null);
+      this.savedAt = 0;
+    }
+
+    // The cache key may depend on the param, so hydrate once it is known.
+    if (changed || !this.hydrated) {
+      this.hydrated = true;
+      this.hydrate();
     }
 
     if (this.hasData() && !this.isStale()) {
       return;
     }
 
+    if (this._loading()) {
+      return;
+    }
+
     void this.load();
   }
 
-  refresh(): Promise<void> {
+  refresh(): Unsubscribable {
     return this.load();
   }
 
@@ -81,34 +106,53 @@ export class LazyDataStore<T> {
     this._version.update((version) => version + 1);
   }
 
-  private load(): Promise<void> {
-    if (this.loadPromise) {
-      return this.loadPromise;
-    }
-
+  private load(): Unsubscribable {
+    const token = ++this.loadToken;
+    this.loadPromise?.unsubscribe();
     this._loading.set(true);
-    this.loadPromise = this.loader()
-      .then((data) => this.set(data))
-      .catch((error: unknown) => this._error.set(error))
-      .finally(() => {
-        this._loading.set(false);
-        this.loadPromise = null;
-      });
+
+    this.loadPromise = this.loader(this.param).subscribe({
+      next: (data) => {
+        if (token === this.loadToken) this.set(data);
+      },
+      error: (error) => {
+        if (token === this.loadToken) this._error.set(error);
+      },
+      complete: () => {
+        if (token === this.loadToken) {
+          this._loading.set(false);
+          this.loadPromise = undefined;
+        }
+      },
+    });
 
     return this.loadPromise;
   }
+
 
   private isStale(): boolean {
     return this.savedAt === 0 || Date.now() - this.savedAt > this.maxAgeMs;
   }
 
+  /** Resolves the sessionStorage key for the current param, if any. */
+  private cacheKey(): string | undefined {
+    if (!this.cacheKeyOption) {
+      return undefined;
+    }
+
+    return typeof this.cacheKeyOption === 'function'
+      ? this.cacheKeyOption(this.param)
+      : this.cacheKeyOption;
+  }
+
   private hydrate(): void {
-    if (!this.cacheKey || typeof sessionStorage === 'undefined') {
+    const key = this.cacheKey();
+    if (!key || typeof sessionStorage === 'undefined') {
       return;
     }
 
     try {
-      const raw = sessionStorage.getItem(this.cacheKey);
+      const raw = sessionStorage.getItem(key);
       if (!raw) {
         return;
       }
@@ -127,14 +171,15 @@ export class LazyDataStore<T> {
   }
 
   private persist(data: T): void {
-    if (!this.cacheKey || typeof sessionStorage === 'undefined') {
+    const key = this.cacheKey();
+    if (!key || typeof sessionStorage === 'undefined') {
       return;
     }
 
     try {
       sessionStorage.setItem(
-        this.cacheKey,
-        JSON.stringify({ data, savedAt: this.savedAt } satisfies CachedEntry),
+        key,
+        JSON.stringify({data, savedAt: this.savedAt} satisfies CachedEntry),
       );
     } catch {
       // A full or blocked storage must never break the UI.

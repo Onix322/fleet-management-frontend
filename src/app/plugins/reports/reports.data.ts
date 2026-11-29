@@ -1,4 +1,4 @@
-import { Report } from '../../plugin-sdk';
+import { Report } from '../../models/fleet.models';
 
 export const REPORTS: readonly Report[] = [
   {

@@ -1,11 +1,11 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import {
   AnimateOnChangeDirective,
-  Report,
-  ReportRowComponent,
   SectionHeaderComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
+import { Report } from '../../../models/fleet.models';
+import { ReportRowComponent } from './report-row/report-row.component';
 import { ReportsDataService } from '../reports-data.service';
 
 /**
@@ -34,16 +34,10 @@ export class ReportsDashboardSectionComponent {
 
   constructor() {
     this.data.ensureLoaded();
-
-    effect(() => {
-      const reports = this.reports();
-      if (
-        reports.length > 0 &&
-        !reports.some((report) => report.id === this.expandedReportId())
-      ) {
-        this.expandedReportId.set(reports[0].id);
-      }
-    });
+    const reports = this.reports();
+    if (reports.length > 0) {
+      this.expandedReportId.set(reports[0].id);
+    }
   }
 
   toggle(report: Report): void {
