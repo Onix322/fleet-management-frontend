@@ -1,17 +1,12 @@
 <app-capsule>
-  <div class="row">
-    <div class="cell cell-main">
-      <app-skeleton width="46%" height="14px" />
-      <app-skeleton width="68%" height="11px" />
-    </div>
-    <div class="cell">
-      <app-skeleton width="62%" height="13px" />
-    </div>
-    <div class="cell">
-      <app-skeleton width="52%" height="13px" />
-    </div>
-    <div class="cell cell-end">
-      <app-skeleton width="48%" height="13px" />
-    </div>
+  <div class="row" [style.--row-columns]="cells()">
+    @for (cell of cellList(); track cell) {
+      <div class="cell">
+        <app-skeleton [width]="$first ? '46%' : '62%'" height="14px" />
+        @if ($first) {
+          <app-skeleton width="68%" height="11px" />
+        }
+      </div>
+    }
   </div>
 </app-capsule>

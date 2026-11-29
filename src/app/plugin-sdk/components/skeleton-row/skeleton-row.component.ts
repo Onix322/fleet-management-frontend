@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
-import { CapsuleComponent } from '../../../shared/components/capsule/capsule.component';
+import { Component, computed, input } from '@angular/core';
+import { CapsuleComponent } from '../capsule/capsule.component';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
-/** Capsule-shaped row placeholder matching the list rows used by plugins. */
+/** Capsule-shaped row placeholder matching the themed list rows. */
 @Component({
   selector: 'app-skeleton-row',
   imports: [CapsuleComponent, SkeletonComponent],
@@ -12,4 +12,11 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
     '[attr.aria-hidden]': 'true',
   },
 })
-export class SkeletonRowComponent {}
+export class SkeletonRowComponent {
+  /** Number of placeholder cells. Matches the row it stands in for. */
+  readonly cells = input(4);
+
+  protected readonly cellList = computed(() =>
+    Array.from({ length: Math.max(1, this.cells()) }, (_, index) => index),
+  );
+}

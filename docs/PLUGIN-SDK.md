@@ -5,9 +5,11 @@
 > `src/app/plugin-sdk/index.ts`.
 
 A plugin is a `FleetPlugin` object that describes pages, capabilities,
-dashboard widgets, settings and the nav pill entry. Plugins use **only** the
-exports from `src/app/plugin-sdk/index.ts` and communicate with each other
-exclusively through capabilities and events.
+dashboard widgets, settings and the nav pill entry. A plugin may import its own
+files, the components/contracts exported by `src/app/plugin-sdk/index.ts` and
+the domain contracts in `src/app/models/` (which the SDK intentionally does not
+re-export). Plugins communicate with each other exclusively through
+capabilities and events.
 
 ## Contract
 
@@ -117,8 +119,16 @@ Page components offered by the SDK:
 - `PageHeaderComponent` – hero-style header for the plugin page
 - `SectionHeaderComponent` – section title + optional internal link
 - `CapsuleComponent`, `StatItemComponent`
-- `AlertRowComponent`, `FleetRowComponent`, `ReportRowComponent`
+- `RowComponent` – generic row fed with `RowCell[]`
+- `ExpandableRowComponent` – expandable row fed with `ExpandableRowModel`
+- `MediaCarouselComponent`
 - `NavPillComponent`
+
+Rows are generic: the plugin formats its own data and maps it to `RowCell`
+(`{ primary, secondary?, align?, chevron? }`) or `ExpandableRowModel`. The SDK
+never imports the application models, so an API contract change stays inside
+the plugin. The theme (tokens, breakpoints, motion) is part of the SDK in
+`plugin-sdk/styles/theme.css`.
 
 ## Dashboard sections
 

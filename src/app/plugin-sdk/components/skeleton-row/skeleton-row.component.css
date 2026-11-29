@@ -4,7 +4,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--row-columns, 1), minmax(0, 1fr));
   align-items: center;
   column-gap: calc(24 * var(--u));
   min-height: calc(72 * var(--u));
@@ -18,14 +18,14 @@
   min-width: 0;
 }
 
-.cell-end {
+.cell:last-child {
   align-items: flex-end;
 }
 
 @media (max-width: 1279px) {
   .row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px 16px;
+    row-gap: 6px;
+    column-gap: 16px;
     min-height: 0;
     padding: 14px var(--row-padding-x);
   }
@@ -38,11 +38,8 @@
     padding: 12px var(--row-padding-x);
   }
 
-  .cell-main {
-    grid-column: 1 / -1;
-  }
-
-  .cell-end {
+  .cell:first-child,
+  .cell:last-child {
     grid-column: 1 / -1;
   }
 }

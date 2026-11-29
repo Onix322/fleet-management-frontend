@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NavPillComponent } from '../nav-pill/nav-pill.component';
-import { PluginRegistryService, ShellNavItem } from '../../../plugin-sdk';
+import { NavPillComponent, PluginRegistryService, ShellNavItem } from '../../../plugin-sdk';
 
 const CORE_NAV: readonly ShellNavItem[] = [
   {

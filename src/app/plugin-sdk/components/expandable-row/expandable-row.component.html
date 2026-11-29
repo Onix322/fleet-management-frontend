@@ -1,0 +1,57 @@
+<app-capsule>
+  <div
+    class="states"
+    [class.is-expanded]="expanded()"
+    [class.ready]="ready()"
+    [style.height.px]="contentHeight()"
+  >
+    <div
+      class="state state-collapsed"
+      #collapsedPanel
+      [class.state-active]="!expanded()"
+      [attr.aria-hidden]="expanded() ? 'true' : null"
+      [attr.inert]="expanded() ? '' : null"
+    >
+      <app-row [cells]="row().cells" [capsule]="false" [height]="72" [interactive]="false" />
+    </div>
+
+    <div
+      class="state state-expanded"
+      #expandedPanel
+      [class.state-active]="expanded()"
+      [attr.aria-hidden]="expanded() ? null : 'true'"
+      [attr.inert]="expanded() ? null : ''"
+    >
+      <div class="expanded">
+        <div class="summary">
+          <h3>{{ row().title }}</h3>
+          @if (row().subtitle) {
+            <span class="subtitle">{{ row().subtitle }}</span>
+          }
+          @if (row().meta || row().metaDetail) {
+            <div class="meta">
+              @if (row().meta) {
+                <strong>{{ row().meta }}</strong>
+              }
+              @if (row().metaDetail) {
+                <span>{{ row().metaDetail }}</span>
+              }
+            </div>
+          }
+          @if (row().note) {
+            <span class="note">{{ row().note }}</span>
+          }
+          @if (row().statusLabel) {
+            <span class="status-label">{{ row().statusLabel }}</span>
+          }
+        </div>
+
+        @if (images().length > 0) {
+          <div class="media" (click)="$event.stopPropagation()">
+            <app-media-carousel [items]="images()" [compact]="true" label="Media" />
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</app-capsule>

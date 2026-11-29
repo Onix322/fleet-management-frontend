@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavPillComponent } from '../nav-pill/nav-pill.component';
+import { NavPillComponent } from '../../../plugin-sdk';
 
 @Component({
   selector: 'app-topbar',

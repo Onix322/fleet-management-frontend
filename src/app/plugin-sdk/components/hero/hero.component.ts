@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { SkeletonComponent } from '../../../plugin-sdk/components/skeleton/skeleton.component';
+import { SkeletonComponent } from '../skeleton/skeleton.component';
 import { StatItemComponent } from '../stat-item/stat-item.component';
 import type { KpiItem } from './hero.models';
 

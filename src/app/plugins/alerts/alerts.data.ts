@@ -1,4 +1,4 @@
-import { Alert } from '../../plugin-sdk';
+import { Alert } from '../../models/fleet.models';
 
 export const ALERTS: readonly Alert[] = [
   {

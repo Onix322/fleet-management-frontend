@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionHeaderComponent } from '../section-header/section-header.component';
 
 /**
  * Themed card plugins use as the root of a dashboard widget.

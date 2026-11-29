@@ -1,6 +1,9 @@
-import { computed, Service } from '@angular/core';
-import { LazyDataStore, Report } from '../../plugin-sdk';
+import {computed, inject, Service} from '@angular/core';
+import { LazyDataStore } from '../../plugin-sdk';
+import { Report } from '../../models/fleet.models';
 import { REPORTS } from './reports.data';
+import {HttpClient} from '@angular/common/http';
+import {Subject, Subscribable, Subscriber, Subscription, Unsubscribable} from 'rxjs';
 
 const LOAD_DELAY_MS = 700;
 
@@ -24,18 +27,21 @@ export class ReportsDataService {
     () => this.reports().filter((report) => report.status === 'InProgress').length,
   );
 
+  private http: HttpClient = inject(HttpClient);
+
   /** Lazy: called when a page or widget that needs reports is entered. */
   ensureLoaded(): void {
     this.store.ensureLoaded();
   }
 
-  refresh(): Promise<void> {
+  refresh(): Unsubscribable {
     return this.store.refresh();
   }
 
-  private async fetchReports(): Promise<readonly Report[]> {
+  private fetchReports(): Subscribable<Report[]> {
     // Replace this with the real HTTP call; the component API stays identical.
-    await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
-    return REPORTS;
+    //await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
+    //return REPORTS;
+    return new Subject<Report[]>();
   }
 }

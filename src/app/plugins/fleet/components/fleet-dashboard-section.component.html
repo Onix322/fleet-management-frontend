@@ -12,7 +12,7 @@
       }
     } @else {
       @for (vehicle of vehicles(); track vehicle.id) {
-        <app-fleet-row
+        <app-vehicle-row
           [vehicle]="vehicle"
           [interactive]="true"
           (rowClick)="openVehicle($event)"

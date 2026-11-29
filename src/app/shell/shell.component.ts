@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PluginRuntimeService } from '../plugin-sdk';
-import { SidebarComponent } from '../shared/components/sidebar/sidebar.component';
-import { TopbarComponent } from '../shared/components/topbar/topbar.component';
+import { SidebarComponent } from './components/sidebar/sidebar.component';
+import { TopbarComponent } from './components/topbar/topbar.component';
 
 /**
  * The application chrome: topbar, plugin-driven nav pill and the workspace

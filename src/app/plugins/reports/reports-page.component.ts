@@ -2,13 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import {
   AnimateOnChangeDirective,
   PageHeaderComponent,
-  Report,
-  ReportRowComponent,
   SectionHeaderComponent,
   SkeletonComponent,
   SkeletonRowComponent,
   StatItemComponent,
 } from '../../plugin-sdk';
+import { Report } from '../../models/fleet.models';
+import { ReportRowComponent } from './components/report-row/report-row.component';
 import { ReportsDataService } from './reports-data.service';
 
 @Component({

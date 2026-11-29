@@ -1,0 +1,132 @@
+:host {
+  display: block;
+  cursor: pointer;
+  transition: transform var(--duration-fast) ease;
+}
+
+/* Both states stay mounted so the swap can be tweened by the same rule on
+   phone, tablet and desktop: the component measures each state and animates
+   the wrapper height with the shared motion tokens. */
+.states {
+  position: relative;
+  overflow: hidden;
+}
+
+.states.ready {
+  transition: height var(--duration-base) var(--ease-emphasized);
+}
+
+.state {
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0;
+  transform: translateY(calc(4 * var(--u)));
+  pointer-events: none;
+}
+
+.states.ready .state {
+  transition: var(--transition-reveal);
+}
+
+.state.state-active {
+  position: relative;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Let the capsule start growing before the details fade in. */
+.states.ready.is-expanded .state.state-active {
+  transition-delay: calc(var(--duration-fast) * 0.5);
+}
+
+.expanded {
+  display: grid;
+  grid-template-columns: calc(480 * var(--u)) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(30 * var(--u));
+  min-height: calc(245 * var(--u));
+  padding: calc(32 * var(--u)) var(--row-padding-x-expanded);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  min-width: 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+}
+
+.subtitle {
+  font-size: var(--text-xs);
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin-top: calc(22 * var(--u));
+}
+
+.meta strong {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.meta span {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.note {
+  font-size: var(--text-sm);
+}
+
+.status-label {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.media {
+  min-width: 0;
+}
+
+/* Tablet and small laptop: summary on the left, media beside it. */
+@media (max-width: 1279px) {
+  .expanded {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 20px;
+    min-height: 0;
+    padding: 20px var(--row-padding-x-expanded);
+  }
+
+  .summary {
+    gap: 4px;
+  }
+
+  .meta {
+    margin-top: 10px;
+  }
+}
+
+/* Phone */
+@media (max-width: 767px) {
+  .expanded {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px var(--row-padding-x-expanded);
+  }
+}
+
+@media (pointer: coarse) {
+  :host {
+    touch-action: manipulation;
+  }
+}

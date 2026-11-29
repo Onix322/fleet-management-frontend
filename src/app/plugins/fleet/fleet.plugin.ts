@@ -18,7 +18,7 @@ export const fleetPlugin = definePlugin({
       component: FleetPageComponent,
       nav: {
         label: 'Fleet',
-        icon: 'assets/img/camera.png',
+        icon: 'assets/img/car.png',
         order: 30,
       },
     },

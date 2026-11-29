@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
 import {
-  Alert,
-  AlertRowComponent,
   AnimateOnChangeDirective,
   PlatformBusService,
   SectionHeaderComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
+import { Alert } from '../../../models/fleet.models';
+import { AlertRowComponent } from './alert-row/alert-row.component';
 import { AlertsDataService } from '../alerts-data.service';
 
 /**

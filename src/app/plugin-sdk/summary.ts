@@ -1,5 +1,6 @@
 import { Signal } from '@angular/core';
 import { createCapability } from './capability';
+import {Subscription, Unsubscribable} from 'rxjs';
 
 export type SummaryTone = 'neutral' | 'positive' | 'warning' | 'danger';
 
@@ -36,7 +37,7 @@ export interface SummaryProvider {
   readonly summary: Signal<PluginSummary | null>;
   /** Called by the consumer on page entry, so data is fetched lazily. */
   ensureLoaded(): void;
-  refresh(): Promise<void>;
+  refresh(): Unsubscribable;
 }
 
 export const SUMMARY_CAPABILITY = createCapability<SummaryProvider>('platform.summary', 1);
