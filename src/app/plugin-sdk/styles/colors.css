@@ -1,0 +1,87 @@
+/* =========================================================
+   Colors — the single source of truth for the palette.
+
+   Components must only use the semantic `--color-*` tokens below,
+   never raw color values. To retheme the app, change values here.
+
+   Themes are selected by the `data-theme` attribute on <html>:
+     <html data-theme="light">   (default)
+     <html data-theme="dark">
+
+   `ThemeService` sets the attribute and stores the choice per user.
+   ========================================================= */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-surface: #fff;
+  --color-thumb-bg: #d9d9d9;
+
+  /* Text */
+  --color-text: #000;
+  --color-text-muted: #6b6b6b;
+
+  /* Brand and status */
+  --color-accent: #2f6bff;
+  --color-positive: #1d7a3e;
+  --color-warning: #b26a00;
+  --color-danger: #c0392b;
+
+  /* Borders and interaction states */
+  --color-border: rgba(0, 0, 0, 0.13);
+  --color-hover: rgba(0, 0, 0, 0.05);
+  --color-overlay: rgba(0, 0, 0, 0.06);
+
+  /* Shadows */
+  --color-shadow-capsule: rgba(0, 0, 0, 0.13);
+  --color-shadow-raised: rgba(0, 0, 0, 0.15);
+  --color-shadow-workspace: rgba(0, 0, 0, 0.09);
+
+  /* Focus ring */
+  --focus-ring-color: var(--color-accent);
+
+  /* Theme-dependent asset treatment.
+     The raster icons are solid black PNGs, so dark mode inverts them.
+     `--thumb-image-filter` darkens report thumbnails in the light theme. */
+  --icon-filter: none;
+  --thumb-image-filter: brightness(0.15);
+}
+
+/* Dark palette — starting point, tune the values visually. Every token
+   above is mirrored here so a new color must be added to both themes. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-surface: #121212;
+  --color-thumb-bg: #262626;
+
+  /* Text */
+  --color-text: #f2f2f2;
+  --color-text-muted: #a3a3a3;
+
+  /* Brand and status */
+  --color-accent: #6c94ff;
+  --color-positive: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  /* Borders and interaction states */
+  --color-border: rgba(255, 255, 255, 0.16);
+  --color-hover: rgba(255, 255, 255, 0.08);
+  --color-overlay: rgba(255, 255, 255, 0.08);
+
+  /* Shadows */
+  --color-shadow-capsule: rgba(0, 0, 0, 0.55);
+  --color-shadow-raised: rgba(0, 0, 0, 0.6);
+  --color-shadow-workspace: rgba(0, 0, 0, 0.5);
+
+  /* Focus ring */
+  --focus-ring-color: var(--color-accent);
+
+  /* Theme-dependent asset treatment */
+  --icon-filter: invert(1);
+  --thumb-image-filter: none;
+}

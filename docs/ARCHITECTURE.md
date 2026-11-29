@@ -414,9 +414,19 @@ The SDK is a developer kit: generic components **and** the theme they need, so
 a plugin built only against `plugin-sdk/index.ts` looks like the rest of the
 app.
 
-- **Theme**: `plugin-sdk/styles/theme.css` — design tokens, breakpoints, the
-  `data-updated` keyframe and the reduced-motion policy. `src/styles.css`
-  imports it, so the app and the SDK share exactly one theme.
+- **Colors**: `plugin-sdk/styles/colors.css` — the single source of truth for
+  every color, with one block per theme (`:root` / `[data-theme='light']` and
+  `[data-theme='dark']`). Components only consume the semantic `--color-*`
+  tokens; raw values live nowhere else.
+- **Theme**: `plugin-sdk/styles/theme.css` — non-color design tokens,
+  breakpoints, the `data-updated` keyframe and the reduced-motion policy.
+  `src/styles.css` imports it (and it imports `colors.css`), so the app and the
+  SDK share exactly one theme.
+- **Theme switching**: `ThemeService` (exported from the SDK) sets
+  `data-theme` on `<html>`, persists the choice in `localStorage` and scopes it
+  per user. Until accounts exist everyone shares `fleet-management.theme`;
+  after sign-in call `theme.useUser(userId)` and the key becomes
+  `fleet-management.theme.<userId>`.
 - **Page**: `PageHeaderComponent`, `SectionHeaderComponent`
 - **Dashboard**: `PluginDashboardComponent`, `PluginSummaryGridComponent`,
   `PluginSummaryCardComponent`, `WidgetCardComponent`, `WidgetStatComponent`,

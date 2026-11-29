@@ -62,6 +62,11 @@ ng generate --help    # list all available schematics
 - **Skeleton is stuck** — `ensureLoaded()` is not called, or the loader throws
   (check `store.error`).
 - **A setting is not remembered** — `localStorage` is blocked, or the key differs.
+- **A color does not change with the theme** — it is a raw value instead of a
+  `--color-*` token, or it is missing from one of the theme blocks in
+  `plugin-sdk/styles/colors.css`. The theme scope is
+  `fleet-management.theme` (or `fleet-management.theme.<userId>` after
+  `ThemeService.useUser()`).
 
 ## Related documentation
 

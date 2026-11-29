@@ -36,7 +36,7 @@ function staticProvider(summaryTitle: string): SummaryProvider {
       updatedAt: 1,
     })),
     ensureLoaded: () => undefined,
-    refresh: () => Promise.resolve(),
+    refresh: () => ({ unsubscribe: () => undefined }),
   };
 }
 

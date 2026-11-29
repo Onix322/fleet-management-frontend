@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { ThemeService } from './plugin-sdk';
 import { ShellComponent } from './shell/shell.component';
 
 @Component({
@@ -9,4 +10,9 @@ import { ShellComponent } from './shell/shell.component';
 })
 export class App {
   protected readonly title = signal('fleet-management');
+
+  constructor() {
+    // Apply the stored color theme before the shell renders.
+    inject(ThemeService);
+  }
 }
