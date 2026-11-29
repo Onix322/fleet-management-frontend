@@ -18,8 +18,28 @@
 }
 
 /* On phones the vertical nav becomes the bottom tab bar. */
+
 @media (max-width: 767px) {
   :host(.vertical) {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+    width: fit-content;
+    display: flex;
     flex-direction: row;
+    gap: 1rem;
+    border-radius: calc(var(--radius-pill) * 2);
+    animation: changingPosition .2s ease-out forwards;
+  }
+}
+
+@keyframes changingPosition {
+  from {
+    opacity: 0;
+    transform: translateY(50%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
