@@ -1,6 +1,7 @@
 :host {
   position: fixed;
-  left: calc(15 * var(--u));
+  /* Fixed elements ignore the centered .canvas, so follow its left edge. */
+  left: max(calc(15 * var(--u)), calc(50% - var(--max-screen) / 2 + 15px));
   top: calc(95 * var(--u));
   width: calc(65 * var(--u));
   height: auto;
