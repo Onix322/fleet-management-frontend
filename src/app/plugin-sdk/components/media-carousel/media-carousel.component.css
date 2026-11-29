@@ -22,7 +22,7 @@
 }
 
 :host(.compact) .tile img {
-  filter: brightness(0.15);
+  filter: var(--thumb-image-filter);
 }
 
 .viewport {
@@ -91,6 +91,7 @@
   width: clamp(14px, calc(23 * var(--u)), 23px);
   height: clamp(28px, calc(50 * var(--u)), 50px);
   object-fit: contain;
+  filter: var(--icon-filter);
 }
 
 .gallery-btn.prev img {

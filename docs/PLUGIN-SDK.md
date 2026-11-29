@@ -128,7 +128,9 @@ Rows are generic: the plugin formats its own data and maps it to `RowCell`
 (`{ primary, secondary?, align?, chevron? }`) or `ExpandableRowModel`. The SDK
 never imports the application models, so an API contract change stays inside
 the plugin. The theme (tokens, breakpoints, motion) is part of the SDK in
-`plugin-sdk/styles/theme.css`.
+`plugin-sdk/styles/theme.css`, and every color — including the dark palette —
+is in `plugin-sdk/styles/colors.css`. Use the `--color-*` variables instead of
+raw values so plugins follow the active theme automatically.
 
 ## Dashboard sections
 

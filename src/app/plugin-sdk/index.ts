@@ -17,6 +17,7 @@ export * from './plugin.models';
 export * from './provide-plugins';
 export * from './plugin-registry.service';
 export * from './plugin-settings.service';
+export * from './theme.service';
 export * from './lazy-data-store';
 
 // Cross-plugin contracts

@@ -50,6 +50,7 @@
   width: var(--size-icon);
   height: var(--size-icon);
   object-fit: contain;
+  filter: var(--icon-filter);
   transition: var(--transition-icon);
 }
 @media (hover: hover) and (pointer: fine) {

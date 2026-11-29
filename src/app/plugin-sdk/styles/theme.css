@@ -1,8 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+@import './colors.css';
 
 /* =========================================================
    Design tokens
    Change the values here to quickly adjust the design.
+   Colors live in `colors.css` so the light and dark palettes
+   stay in one place.
    ========================================================= */
 :root {
   /* Scale relative to the 1920px design.
@@ -12,21 +15,6 @@
   --design-width: 1920;
   --max-screen: 1920px;
   --u: min(calc(100vw / var(--design-width)), calc(var(--max-screen) / var(--design-width)));
-
-  /* Colors */
-  --color-surface: #fff;
-  --color-text: #000;
-  --color-accent: #2f6bff;
-  --color-positive: #1d7a3e;
-  --color-warning: #b26a00;
-  --color-danger: #c0392b;
-  --color-text-muted: #6b6b6b;
-  --color-thumb-bg: #d9d9d9;
-  --color-hover: rgba(0, 0, 0, 0.05);
-  --color-overlay: rgba(0, 0, 0, 0.06);
-  --color-shadow-capsule: rgba(0, 0, 0, 0.13);
-  --color-shadow-raised: rgba(0, 0, 0, 0.15);
-  --color-shadow-workspace: rgba(0, 0, 0, 0.09);
 
   /* Typography */
   --font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -98,7 +86,6 @@
   /* Focus */
   --focus-ring-width: calc(2 * var(--u));
   --focus-ring-offset: calc(2 * var(--u));
-  --focus-ring-color: var(--color-accent);
 }
 
 /* Tablet and small laptop: fluid layout with readable fixed sizes.

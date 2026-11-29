@@ -15,6 +15,7 @@
   width: calc(44 * var(--u));
   height: calc(44 * var(--u));
   object-fit: contain;
+  filter: var(--icon-filter);
   transform: rotate(46.5deg) skewX(3deg);
 }
 .brand-text {
@@ -37,6 +38,7 @@
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
   object-fit: contain;
+  filter: var(--icon-filter);
   transition: var(--transition-icon);
 }
 .icon-btn {
@@ -51,6 +53,9 @@
   background: transparent;
   cursor: pointer;
   transition: var(--transition-control);
+}
+.icon-btn img {
+  filter: var(--icon-filter);
 }
 .icon-btn::after {
   content: '';
