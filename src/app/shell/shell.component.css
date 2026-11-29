@@ -10,6 +10,11 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  /* The design scale stops at --max-screen, so the layout does too. Without
+     this, fluid columns keep growing on 2K/4K and aspect-ratio media balloons
+     (the vehicle header was over 1000px tall on a 4K screen). */
+  max-width: var(--max-screen);
+  margin-inline: auto;
   min-height: 100vh;
   background: var(--color-surface);
 }
