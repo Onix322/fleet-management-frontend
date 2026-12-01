@@ -1,6 +1,6 @@
 <app-page-header
-  title="Reports Overview"
-  subtitle="Every inspection report, its damages and its current state."
+  title="Inspection Reports"
+  subtitle="Periodic inspection reports across the fleet, with their photos and current state."
 >
   @if (loading()) {
     <div class="stats">
@@ -14,14 +14,14 @@
   } @else {
     <div class="stats" [appAnimateOnChange]="dataVersion()">
       <app-stat-item label="Reports" [value]="reports().length" unit="Total" />
-      <app-stat-item label="Damages" [value]="damageTotal()" unit="Reported" />
+      <app-stat-item label="Damages found" [value]="damageTotal()" unit="Reported" />
       <app-stat-item label="In Progress" [value]="inProgress()" unit="Reports" />
     </div>
   }
 </app-page-header>
 
 <section class="section">
-  <app-section-header title="All reports" />
+  <app-section-header title="All inspections" />
   <div class="list" [attr.aria-busy]="loading()" [appAnimateOnChange]="dataVersion()">
     @if (loading()) {
       @for (row of skeletonRows; track row) {
