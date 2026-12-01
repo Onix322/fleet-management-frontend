@@ -1,0 +1,68 @@
+@if (preview()) {
+  <button
+    type="button"
+    class="trigger"
+    [attr.aria-label]="label()"
+    (click)="onTriggerClick($event)"
+  >
+    <img
+      class="media"
+      [src]="src()"
+      [alt]="alt()"
+      [style.object-fit]="fit()"
+      [attr.loading]="loading()"
+      decoding="async"
+    />
+  </button>
+
+  <dialog
+    #dialog
+    class="preview"
+    [class.is-closing]="isClosing()"
+    [attr.aria-label]="alt() || label()"
+    (cancel)="onCancel($event)"
+    (close)="onNativeClose()"
+    (click)="onPreviewClick($event)"
+  >
+    <figure class="preview-figure">
+      <img
+        class="preview-image"
+        [class.zoomed]="zoom() > 1"
+        [class.grabbing]="isDragging()"
+        [src]="src()"
+        [alt]="alt()"
+        [style.transform]="
+          'translate(' + panX() + 'px, ' + panY() + 'px) scale(' + zoom() + ')'
+        "
+        (wheel)="onWheel($event)"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+        (dblclick)="onDoubleClick($event)"
+      />
+
+      <button
+        type="button"
+        class="preview-close"
+        aria-label="Close image preview"
+        (click)="closePreview()"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+
+      <div class="preview-extra">
+        <ng-content select="[image-preview]" />
+      </div>
+    </figure>
+  </dialog>
+} @else {
+  <img
+    class="media"
+    [src]="src()"
+    [alt]="alt()"
+    [style.object-fit]="fit()"
+    [attr.loading]="loading()"
+    decoding="async"
+  />
+}

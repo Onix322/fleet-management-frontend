@@ -48,6 +48,53 @@ function registryWith(plugins: FleetPlugin[]): PluginRegistryService {
   return TestBed.inject(PluginRegistryService);
 }
 
+describe('PluginRegistryService nav items', () => {
+  const damagesPage: PluginPage = {
+    id: 'damages',
+    title: 'Damages',
+    component: StubPage,
+    nav: { label: 'Damages', icon: 'assets/img/damage.svg', order: 11 },
+  };
+
+  it('keeps a plugin with one nav page as a flat item', () => {
+    const registry = registryWith([plugin({ id: 'solo' })]);
+
+    const [item] = registry.navItems();
+    expect(item.children).toBeUndefined();
+    expect(item.link).toBe('/plugins/solo');
+    expect(item.label).toBe('Stub');
+  });
+
+  it('groups several nav pages under a single parent entry', () => {
+    const registry = registryWith([
+      plugin({
+        id: 'reports',
+        name: 'Reports',
+        navGroup: { label: 'Reports', icon: 'assets/img/graph-report.png', order: 10 },
+        pages: [page, damagesPage],
+      }),
+    ]);
+
+    const [item] = registry.navItems();
+    expect(item.id).toBe('reports');
+    expect(item.label).toBe('Reports');
+    expect(item.icon).toBe('assets/img/graph-report.png');
+    expect(item.link).toBeUndefined();
+    expect(item.children?.map((child) => child.label)).toEqual(['Stub', 'Damages']);
+    expect(item.children?.[0].link).toBe('/plugins/reports');
+    expect(item.children?.[1].link).toBe('/plugins/reports/damages');
+  });
+
+  it('falls back to the first nav page when no nav group is declared', () => {
+    const registry = registryWith([plugin({ id: 'plain', pages: [page, damagesPage] })]);
+
+    const [item] = registry.navItems();
+    expect(item.label).toBe('Stub');
+    expect(item.icon).toBe('assets/img/icon.png');
+    expect(item.children).toHaveLength(2);
+  });
+});
+
 describe('PluginRegistryService dashboard summaries', () => {
   afterEach(() => {
     TestBed.resetTestingModule();

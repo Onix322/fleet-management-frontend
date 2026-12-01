@@ -12,7 +12,14 @@
       [attr.aria-hidden]="expanded() ? 'true' : null"
       [attr.inert]="expanded() ? '' : null"
     >
-      <app-row [cells]="row().cells" [capsule]="false" [height]="72" [interactive]="false" />
+      <app-row
+        [cells]="row().cells"
+        [media]="row().thumbnail ?? null"
+        [mediaAlt]="row().thumbnailAlt ?? ''"
+        [capsule]="false"
+        [height]="72"
+        [interactive]="false"
+      />
     </div>
 
     <div

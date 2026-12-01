@@ -1,5 +1,9 @@
 <ng-template #content>
-  <div class="row" [style.--row-columns]="cells().length">
+  <div class="row" [class.has-media]="!!media()" [style.--row-columns]="cells().length">
+    @if (media(); as src) {
+      <app-image class="row-media" [src]="src" [alt]="mediaAlt()" fit="cover" />
+    }
+
     @for (cell of cells(); track $index) {
       <div class="cell" [class.align-end]="cell.align === 'end'">
         <strong>

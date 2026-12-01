@@ -1,9 +1,12 @@
 export type OwnershipType = 'OWNED' | 'RENTED' | 'FINANCED' | 'LEASED';
 export type OperationalStatus = 'ACTIVE' | 'INACTIVE' | 'STANDBY' | 'WORKSHOP';
+export type InspectionPerimeter = "LEFT" | "FRONT_LEFT" | "FRONT"| "FRONT_RIGHT" | "RIGHT" | "REAR_RIGHT" | "REAR" | "REAR_LEFT";
 
 export interface ImageProfile {
   id: string;        // UUID
-  path: string | null; // URI, nullable in payload
+  path: string;
+  name: string;
+  inspectionPerimeter: InspectionPerimeter;
 }
 
 export interface VanSummary {

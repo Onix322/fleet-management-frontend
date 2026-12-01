@@ -1,8 +1,10 @@
 import { Component, ElementRef, input, viewChild } from '@angular/core';
+import { ImageComponent } from '../image/image.component';
 
 /** Themed, scroll-snap media gallery used by plugin profile pages. */
 @Component({
   selector: 'app-media-carousel',
+  imports: [ImageComponent],
   templateUrl: './media-carousel.component.html',
   styleUrl: './media-carousel.component.css',
   host: {

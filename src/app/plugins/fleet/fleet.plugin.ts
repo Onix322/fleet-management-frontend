@@ -1,6 +1,6 @@
 import { definePlugin, SDK_VERSION } from '../../plugin-sdk';
-import { FleetPageComponent } from './fleet-page.component';
-import { FleetVehiclePageComponent } from './fleet-vehicle-page.component';
+import { FleetPageComponent } from './fleet-page/fleet-page.component';
+import { FleetVehiclePageComponent } from './vehicle-page/fleet-vehicle-page.component';
 import { FleetDashboardSectionComponent } from './components/fleet-dashboard-section.component';
 import { fleetSummaryContribution } from './fleet-summary.provider';
 

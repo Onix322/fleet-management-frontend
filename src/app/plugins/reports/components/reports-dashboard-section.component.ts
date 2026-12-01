@@ -6,7 +6,7 @@ import {
 } from '../../../plugin-sdk';
 import { Report } from '../../../models/fleet.models';
 import { ReportRowComponent } from './report-row/report-row.component';
-import { ReportsDataService } from '../reports-data.service';
+import { ReportsDataService } from '../inspection-report/reports-data.service';
 
 /**
  * Dashboard section owned by the Reports plugin: the latest report starts

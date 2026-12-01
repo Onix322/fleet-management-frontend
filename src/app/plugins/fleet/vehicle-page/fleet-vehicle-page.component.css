@@ -59,12 +59,12 @@
   border-radius: var(--radius-thumb);
   background: var(--color-thumb-bg);
   overflow: hidden;
+  box-shadow: var(--shadow-raised);
 }
 
-.hero-media img {
-  aspect-ratio: 1;
-  object-fit: contain;
-  pointer-events: none;
+.hero-media app-image {
+  width: 100%;
+  height: 100%;
 }
 
 .profile-right {
@@ -124,49 +124,18 @@
 }
 
 .actions-pill {
+  --nav-pill-gap: clamp(10px, calc(18 * var(--u)), 18px);
   grid-column: 2;
   grid-row: 4;
   align-self: end;
   justify-self: start;
   width: clamp(160px, calc(212 * var(--u)), 212px);
   height: clamp(56px, calc(72 * var(--u)), 72px);
-  gap: clamp(10px, calc(18 * var(--u)), 18px);
 }
 
-.action-btn {
-  width: clamp(28px, calc(36 * var(--u)), 36px);
-  height: clamp(28px, calc(36 * var(--u)), 36px);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-circle);
-  background: transparent;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: var(--transition-control);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .action-btn:hover {
-    transform: scale(1.08);
-    background: var(--color-hover);
-  }
-}
-
-.action-btn:active {
-  transform: scale(0.92);
-}
-
-.action-btn:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.action-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: var(--icon-filter);
+.actions-pill app-nav-button {
+  --nav-button-size: clamp(28px, calc(36 * var(--u)), 36px);
+  --nav-button-icon-size: 100%;
 }
 
 /* Page sections */
@@ -181,6 +150,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+}
+
+.damages-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.empty-state {
+  margin: 0;
+  padding: var(--space-md) var(--row-padding-x);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-capsule);
 }
 
 .gallery-skeleton {
@@ -241,14 +226,9 @@
   }
 
   .actions-pill {
+    --nav-pill-gap: 12px;
     height: 56px;
-    gap: 12px;
     margin-top: 8px;
-  }
-
-  .action-btn {
-    width: 28px;
-    height: 28px;
   }
 
   .section {

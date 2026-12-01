@@ -5,7 +5,7 @@ import type {
   SummaryProvider,
 } from '../../plugin-sdk';
 import { SUMMARY_CAPABILITY } from '../../plugin-sdk';
-import { ReportsDataService } from './reports-data.service';
+import { ReportsDataService } from './inspection-report/reports-data.service';
 
 function createReportsSummaryProvider(): SummaryProvider {
   const data = inject(ReportsDataService);

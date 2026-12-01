@@ -2,8 +2,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  /* Shared pill rules. Consumers only change these when the context needs a
+     different rhythm, never by re-styling the pill itself. */
+  padding: var(--nav-pill-padding, 8px);
+  gap: var(--nav-pill-gap, 8px);
   background: var(--color-surface);
-  border-radius: var(--radius-pill);
+  border-radius: var(--nav-pill-radius, var(--radius-pill));
   box-shadow: var(--shadow-capsule);
   transition:
     transform var(--duration-fast) ease,
@@ -12,9 +17,12 @@
 
 :host(.vertical) {
   flex-direction: column;
+  padding: var(--nav-pill-padding, 12px 6px);
 }
+
 :host(.horizontal) {
   flex-direction: row;
+  padding: var(--nav-pill-padding, 0 10px);
 }
 
 /* On phones the vertical nav becomes the bottom tab bar. */
@@ -27,8 +35,9 @@
     width: fit-content;
     display: flex;
     flex-direction: row;
-    gap: 1rem;
-    border-radius: calc(var(--radius-pill) * 2);
+    gap: var(--nav-pill-gap, 1rem);
+    padding: var(--nav-pill-padding, 0 12px);
+    border-radius: var(--nav-pill-radius, calc(var(--radius-pill) * 2));
     animation: changingPosition .2s ease-out forwards;
   }
 }

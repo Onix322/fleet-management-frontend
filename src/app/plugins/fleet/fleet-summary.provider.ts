@@ -5,7 +5,7 @@ import type {
   SummaryProvider,
 } from '../../plugin-sdk';
 import { SUMMARY_CAPABILITY } from '../../plugin-sdk';
-import { FleetDataService } from './fleet-data.service';
+import { FleetDataService } from './fleet-page/fleet-data.service';
 
 /**
  * Projects the fleet store into the platform summary contract.

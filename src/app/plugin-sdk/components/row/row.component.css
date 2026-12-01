@@ -22,8 +22,22 @@
   grid-template-columns: repeat(var(--row-columns, 1), minmax(0, 1fr));
   align-items: center;
   column-gap: calc(24 * var(--u));
-  min-height: calc(72 * var(--u));
+  min-height: var(--row-min-height, calc(72 * var(--u)));
   padding: 0 var(--row-padding-x);
+}
+
+/* Optional leading thumbnail: takes its own auto-sized column so the cells
+   keep their equal-width distribution. */
+.row.has-media {
+  grid-template-columns: auto repeat(var(--row-columns, 1), minmax(0, 1fr));
+}
+
+.row-media {
+  width: var(--row-media-width, clamp(56px, calc(84 * var(--u)), 84px));
+  aspect-ratio: var(--row-media-aspect, 4 / 3);
+  border-radius: var(--row-media-radius, var(--radius-thumb));
+  overflow: hidden;
+  background: var(--color-thumb-bg);
 }
 
 .cell {
@@ -89,5 +103,20 @@ span {
     grid-row-start: 1;
     grid-column-start: 1;
     grid-column-end: calc(var(--row-columns) + 1);
+  }
+
+  /* Thumbnail spans both rows on the left; the first cell takes the top row
+     and the remaining cells flow below it. */
+  .row.has-media {
+    grid-template-columns: auto repeat(calc(var(--row-columns) - 1), minmax(0, 1fr));
+    grid-template-rows: auto auto;
+  }
+  .row.has-media .row-media {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .row.has-media .cell:first-child {
+    grid-column: 2 / -1;
+    grid-row: 1;
   }
 }

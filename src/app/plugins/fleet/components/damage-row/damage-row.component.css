@@ -1,0 +1,15 @@
+:host {
+  display: block;
+
+  /* The damage row tunes the generic SDK row from here. CSS custom properties
+     inherit through the component boundary, so these reach the thumbnail and
+     the collapsed row rendered by the SDK, without ::ng-deep. The SDK falls
+     back to its own defaults when a variable is not set, so other rows are
+     unaffected. */
+  --row-media-width: clamp(64px, calc(96 * var(--u)), 96px);
+  --row-media-radius: calc(12 * var(--u));
+  --row-min-height: calc(84 * var(--u));
+}
+
+
+

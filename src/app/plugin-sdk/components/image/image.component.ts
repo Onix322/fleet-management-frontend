@@ -1,0 +1,421 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import type { ImageFit } from './image.models';
+
+/** Must stay in sync with `--duration-base`, the fade used by the preview. */
+const PREVIEW_FADE_MS = 240;
+const MAX_ZOOM = 5;
+const ZOOM_STEP = 1.05;
+/** Double click zoom-in level: noticeable, but not overwhelming. */
+const DOUBLE_CLICK_ZOOM = 2;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Keeps transforms on tidy values instead of long floating point noise. */
+function round(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+/**
+ * Generic image with an optional full-size preview.
+ *
+ * The SDK owns the rendering and the preview mechanics, so plugins never use a
+ * raw `<img>` for content: they pass a source and the component decides how it
+ * behaves. With `preview` enabled (the default) clicking the image opens a
+ * modal with the larger version; extra content can be projected later through
+ * the `[image-preview]` slot without changing the SDK.
+ *
+ * The preview is a native `<dialog>`, so focus trapping, Escape handling and
+ * the backdrop come from the platform instead of custom code. While it is
+ * open the page behind is locked, and on mouse devices the wheel zooms the
+ * image around the cursor. Touch devices keep their native pinch behaviour.
+ */
+@Component({
+  selector: 'app-image',
+  templateUrl: './image.component.html',
+  styleUrl: './image.component.css',
+  host: {
+    '[class.clickable]': 'preview()',
+  },
+})
+export class ImageComponent {
+  readonly src = input.required<string>();
+  readonly alt = input('');
+  /** Whether clicking the image opens the full-size preview. */
+  readonly preview = input(true);
+  /** Object-fit treatment of the inline image. */
+  readonly fit = input<ImageFit>('cover');
+  /** Native loading strategy; lazy by default so long lists stay cheap. */
+  readonly loading = input<'lazy' | 'eager'>('lazy');
+  /** Accessible label of the preview trigger. */
+  readonly label = input('Open image preview');
+
+  /** Emitted after the preview modal is shown. */
+  readonly previewOpened = output<void>();
+  /** Emitted after the preview modal is closed (button, Escape or backdrop). */
+  readonly previewClosed = output<void>();
+
+  protected readonly isPreviewOpen = signal(false);
+  /** Drives the fade-out while the dialog is still in the top layer. */
+  protected readonly isClosing = signal(false);
+
+  /** Wheel zoom level of the preview image. Touch devices never change it. */
+  protected readonly zoom = signal(1);
+
+  /** Screen offset of the image, produced by zoom anchoring and drag panning. */
+  protected readonly panX = signal(0);
+  protected readonly panY = signal(0);
+  protected readonly isDragging = signal(false);
+
+  private drag: {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null = null;
+
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly destroyRef = inject(DestroyRef);
+
+  private scrollLocked = false;
+  private previousOverflow = '';
+  private previousPaddingRight = '';
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.clearCloseTimer();
+      this.unlockBodyScroll();
+    });
+  }
+
+  protected onTriggerClick(event: MouseEvent): void {
+    // Images often sit inside interactive rows; the preview must not also
+    // trigger the row's own click.
+    event.stopPropagation();
+    this.openPreview();
+  }
+
+  openPreview(): void {
+    if (!this.preview() || this.isPreviewOpen()) {
+      return;
+    }
+
+    const dialog = this.dialog()?.nativeElement;
+    if (!dialog) {
+      return;
+    }
+
+    this.clearCloseTimer();
+    this.isClosing.set(false);
+    this.resetZoom();
+
+    if (typeof dialog.showModal === 'function') {
+      try {
+        dialog.showModal();
+      } catch {
+        // Environments without the modal API (for example jsdom) fall back to
+        // the plain `open` attribute below.
+      }
+    }
+
+    dialog.setAttribute('open', '');
+    this.isPreviewOpen.set(true);
+    this.lockBodyScroll();
+    this.previewOpened.emit();
+  }
+
+  closePreview(): void {
+    if (!this.isPreviewOpen()) {
+      return;
+    }
+
+    this.isPreviewOpen.set(false);
+    this.isClosing.set(true);
+    this.previewClosed.emit();
+
+    const dialog = this.dialog()?.nativeElement;
+    if (!dialog) {
+      this.isClosing.set(false);
+      this.unlockBodyScroll();
+      return;
+    }
+
+    // Keep the dialog mounted for the fade, then remove it from the top layer.
+    this.closeTimer = setTimeout(
+      () => {
+        this.closeTimer = null;
+        if (typeof dialog.close === 'function') {
+          try {
+            dialog.close();
+          } catch {
+            // No-op when the dialog was opened through the fallback attribute.
+          }
+        }
+        dialog.removeAttribute('open');
+        this.isClosing.set(false);
+        this.resetZoom();
+        this.unlockBodyScroll();
+      },
+      this.fadeDuration(),
+    );
+  }
+
+  /** Intercepts Escape so the close goes through the fade instead of the
+   *  browser hiding the dialog immediately. */
+  protected onCancel(event: Event): void {
+    event.preventDefault();
+    this.closePreview();
+  }
+
+  /** Any click that is not on the image (or on projected preview controls)
+   *  closes the preview. */
+  protected onPreviewClick(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (target?.closest('.preview-image, .preview-extra, .preview-close')) {
+      return;
+    }
+
+    this.closePreview();
+  }
+
+  /**
+   * Mouse-wheel zoom around the cursor. The content fraction under the pointer
+   * is preserved by moving `transform-origin` to that point, so the image
+   * grows toward where the user is looking. Only pointer-fine devices are
+   * handled; touch keeps the platform's native pinch-zoom.
+   */
+  protected onWheel(event: WheelEvent): void {
+    if (!this.supportsWheelZoom()) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const media = event.currentTarget as HTMLElement | null;
+    if (!media) {
+      return;
+    }
+
+    const factor = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
+    const next = clamp(this.zoom() * factor, 1, MAX_ZOOM);
+
+    if (next === 1) {
+      this.resetZoom();
+      return;
+    }
+
+    this.zoomAt(next, event.clientX, event.clientY, media);
+  }
+
+  /**
+   * Drag-to-pan while zoomed. Only the mouse is handled so touch keeps its
+   * native gestures; pointer capture keeps the drag alive outside the image.
+   */
+  protected onPointerDown(event: PointerEvent): void {
+    if (this.zoom() <= 1 || event.pointerType !== 'mouse' || event.button !== 0) {
+      return;
+    }
+
+    event.preventDefault();
+    this.isDragging.set(true);
+    this.drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: this.panX(),
+      originY: this.panY(),
+    };
+
+    const media = event.currentTarget as HTMLElement | null;
+    if (media && typeof media.setPointerCapture === 'function') {
+      try {
+        media.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture is a progressive enhancement.
+      }
+    }
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    const drag = this.drag;
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
+
+    event.preventDefault();
+    this.panX.set(round(drag.originX + (event.clientX - drag.startX)));
+    this.panY.set(round(drag.originY + (event.clientY - drag.startY)));
+  }
+
+  protected onPointerUp(event: PointerEvent): void {
+    const drag = this.drag;
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
+
+    const media = event.currentTarget as HTMLElement | null;
+    if (media && typeof media.releasePointerCapture === 'function') {
+      try {
+        media.releasePointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture is a progressive enhancement.
+      }
+    }
+
+    this.drag = null;
+    this.isDragging.set(false);
+  }
+
+  /** Double click toggles: zooms around the cursor when at rest, and
+   *  restores the original size when already zoomed. */
+  protected onDoubleClick(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.zoom() > 1) {
+      this.resetZoom();
+      return;
+    }
+
+    // Keep touch's native double-tap zoom untouched.
+    if (!this.supportsWheelZoom()) {
+      return;
+    }
+
+    const media = event.currentTarget as HTMLElement | null;
+    if (!media) {
+      return;
+    }
+
+    this.zoomAt(DOUBLE_CLICK_ZOOM, event.clientX, event.clientY, media);
+  }
+
+  /** Native `close`, used when the dialog is dismissed by the platform. */
+  protected onNativeClose(): void {
+    this.clearCloseTimer();
+    this.isClosing.set(false);
+    this.resetZoom();
+    this.unlockBodyScroll();
+    this.onPreviewClosed();
+  }
+
+  private onPreviewClosed(): void {
+    if (!this.isPreviewOpen()) {
+      return;
+    }
+
+    this.isPreviewOpen.set(false);
+    this.previewClosed.emit();
+  }
+
+  private supportsWheelZoom(): boolean {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: fine)').matches
+    );
+  }
+
+  private resetZoom(): void {
+    this.zoom.set(1);
+    this.panX.set(0);
+    this.panY.set(0);
+    this.drag = null;
+    this.isDragging.set(false);
+  }
+
+  /**
+   * Scales to `nextScale` while keeping the image content under the pointer
+   * fixed on screen. The transform is `translate(pan) scale(zoom)` with the
+   * origin at the top-left, so the geometry is explicit: content point `c`
+   * lands at `layout + pan + zoom * c`. Solving for `pan` keeps `c` under the
+   * pointer, which is why it never drifts sideways while zooming.
+   */
+  private zoomAt(
+    nextScale: number,
+    clientX: number,
+    clientY: number,
+    media: HTMLElement,
+  ): void {
+    const rect = media.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      return;
+    }
+
+    // Layout size (unaffected by the transform); the fallback covers
+    // environments where offsetWidth is not laid out.
+    const width = media.offsetWidth || rect.width / this.zoom();
+    const height = media.offsetHeight || rect.height / this.zoom();
+
+    const fractionX = clamp((clientX - rect.left) / rect.width, 0, 1);
+    const fractionY = clamp((clientY - rect.top) / rect.height, 0, 1);
+    const contentX = fractionX * width;
+    const contentY = fractionY * height;
+
+    // Unscaled layout origin of the image, recovered from the current offset.
+    const layoutLeft = rect.left - this.panX();
+    const layoutTop = rect.top - this.panY();
+
+    this.panX.set(round(clientX - layoutLeft - nextScale * contentX));
+    this.panY.set(round(clientY - layoutTop - nextScale * contentY));
+    this.zoom.set(nextScale);
+  }
+
+  /** Blocks background clicks and wheel/touch scrolling while the modal is
+   *  open, compensating for the scrollbar so the layout does not shift. */
+  private lockBodyScroll(): void {
+    if (this.scrollLocked || typeof document === 'undefined') {
+      return;
+    }
+
+    const body = document.body;
+    const scrollbar = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+
+    this.previousOverflow = body.style.overflow;
+    this.previousPaddingRight = body.style.paddingRight;
+    body.style.overflow = 'hidden';
+    if (scrollbar > 0) {
+      body.style.paddingRight = `${scrollbar}px`;
+    }
+
+    this.scrollLocked = true;
+  }
+
+  private unlockBodyScroll(): void {
+    if (!this.scrollLocked || typeof document === 'undefined') {
+      return;
+    }
+
+    const body = document.body;
+    body.style.overflow = this.previousOverflow;
+    body.style.paddingRight = this.previousPaddingRight;
+    this.scrollLocked = false;
+  }
+
+  private fadeDuration(): number {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return PREVIEW_FADE_MS;
+    }
+
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : PREVIEW_FADE_MS;
+  }
+
+  private clearCloseTimer(): void {
+    if (this.closeTimer !== null) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+    }
+  }
+}

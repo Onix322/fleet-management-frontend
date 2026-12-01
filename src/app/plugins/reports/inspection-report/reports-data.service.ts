@@ -1,9 +1,9 @@
 import {computed, inject, Service} from '@angular/core';
-import { LazyDataStore } from '../../plugin-sdk';
-import { Report } from '../../models/fleet.models';
+import { LazyDataStore } from '../../../plugin-sdk';
+import { Report } from '../../../models/fleet.models';
 import { REPORTS } from './reports.data';
 import {HttpClient} from '@angular/common/http';
-import {Subject, Subscribable, Subscriber, Subscription, Unsubscribable} from 'rxjs';
+import {of, Subscribable, Unsubscribable} from 'rxjs';
 
 const LOAD_DELAY_MS = 700;
 
@@ -38,10 +38,8 @@ export class ReportsDataService {
     return this.store.refresh();
   }
 
-  private fetchReports(): Subscribable<Report[]> {
+  private fetchReports(): Subscribable<readonly Report[]> {
     // Replace this with the real HTTP call; the component API stays identical.
-    //await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
-    //return REPORTS;
-    return new Subject<Report[]>();
+    return of(REPORTS);
   }
 }
