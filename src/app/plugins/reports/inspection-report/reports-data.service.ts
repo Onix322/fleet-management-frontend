@@ -1,6 +1,6 @@
 import {computed, inject, Service} from '@angular/core';
-import { LazyDataStore } from '../../plugin-sdk';
-import { Report } from '../../models/fleet.models';
+import { LazyDataStore } from '../../../plugin-sdk';
+import { Report } from '../../../models/fleet.models';
 import { REPORTS } from './reports.data';
 import {HttpClient} from '@angular/common/http';
 import {of, Subscribable, Unsubscribable} from 'rxjs';

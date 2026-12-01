@@ -1,6 +1,6 @@
 import { definePlugin, SDK_VERSION } from '../../plugin-sdk';
-import { ReportsPageComponent } from './reports-page.component';
-import { DamageReportsPageComponent } from './damage-reports-page.component';
+import { ReportsPageComponent } from './inspection-report/reports-page.component';
+import { DamageReportsPageComponent } from './damage-report/damage-reports-page.component';
 import { ReportsDashboardSectionComponent } from './components/reports-dashboard-section.component';
 import { reportsSummaryContribution } from './reports-summary.provider';
 

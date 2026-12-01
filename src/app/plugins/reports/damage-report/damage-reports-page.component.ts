@@ -7,9 +7,9 @@ import {
   SkeletonComponent,
   SkeletonRowComponent,
   StatItemComponent,
-} from '../../plugin-sdk';
-import type { DamageReport } from '../../models/damage.models';
-import { toDamageExpandableRow } from '../../models/damage-row.mapper';
+} from '../../../plugin-sdk';
+import type { DamageReport } from '../../../models/damage.models';
+import { toDamageExpandableRow } from '../../../models/damage-row.mapper';
 import { DamageReportsDataService } from './damage-reports-data.service';
 
 /**

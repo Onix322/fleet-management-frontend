@@ -6,9 +6,9 @@ import {
   SkeletonComponent,
   SkeletonRowComponent,
   StatItemComponent,
-} from '../../plugin-sdk';
-import { Report } from '../../models/fleet.models';
-import { ReportRowComponent } from './components/report-row/report-row.component';
+} from '../../../plugin-sdk';
+import { Report } from '../../../models/fleet.models';
+import { ReportRowComponent } from '../components/report-row/report-row.component';
 import { ReportsDataService } from './reports-data.service';
 
 @Component({

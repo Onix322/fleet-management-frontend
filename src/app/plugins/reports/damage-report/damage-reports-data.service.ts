@@ -1,6 +1,6 @@
 import { computed, Service } from '@angular/core';
-import { LazyDataStore } from '../../plugin-sdk';
-import type { DamageReport } from '../../models/damage.models';
+import { LazyDataStore } from '../../../plugin-sdk';
+import type { DamageReport } from '../../../models/damage.models';
 import { DAMAGE_REPORTS } from './damage-reports.data';
 import { of, Subscribable, Unsubscribable } from 'rxjs';
 
