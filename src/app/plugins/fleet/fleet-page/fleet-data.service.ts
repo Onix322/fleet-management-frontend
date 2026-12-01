@@ -1,8 +1,6 @@
 import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
 import {LazyDataStore} from '../../../plugin-sdk';
 import {VanSummary, VanPageDto, ImageProfile} from '../../../models/fleet.models';
-import type {DamageReport} from '../../../models/damage.models';
-import {mockDamages} from '../damages.data';
 import {HttpClient} from '@angular/common/http';
 import {Subscribable, Unsubscribable, map} from 'rxjs';
 
@@ -50,13 +48,6 @@ export class FleetDataService implements OnDestroy {
     const image = vehicle.profileImages.find(img => img.inspectionPerimeter == "FRONT_LEFT")
     if (!image) return this.imagePlaceholder
     return this.imageStores.get(image.id)?.data() ?? this.imagePlaceholder
-  })
-
-  readonly damages = computed<readonly DamageReport[]>(() => {
-    const vehicle = this.loadedVehicle();
-    return vehicle
-      ? mockDamages(vehicle.id, vehicle.licensePlate, vehicle.vin)
-      : [];
   })
 
   readonly active = computed(

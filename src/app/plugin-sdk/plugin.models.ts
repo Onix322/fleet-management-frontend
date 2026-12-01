@@ -34,6 +34,13 @@ export interface PluginNavItem {
   label: string;
   icon: string;
   order?: number;
+  /**
+   * Render this page inside another plugin's nav group (the owning plugin's
+   * id, e.g. `'reports'`) instead of as its own top-level entry. When the
+   * target group does not exist the page falls back to a flat entry, so it
+   * never disappears.
+   */
+  group?: string;
 }
 
 /** One page owned by a plugin. */

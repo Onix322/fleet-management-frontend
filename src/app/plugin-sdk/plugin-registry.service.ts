@@ -61,56 +61,74 @@ export class PluginRegistryService {
   /**
    * Pages that opted into the nav pill, sorted by their preferred order.
    *
-   * A plugin with one nav page is a flat entry, as before. A plugin with
-   * several nav pages renders a single parent entry that expands into its
-   * pages, so the shell never grows one top-level icon per subpage.
+   * Groups are owned by a plugin (`navGroup`) or created implicitly when a
+   * plugin contributes several nav pages. A page can also be attached to
+   * another plugin's group with `nav.group`, so a full plugin can live inside
+   * a sibling's submenu without the shell growing another top-level icon.
    */
   readonly navItems = computed<ShellNavItem[]>(() => {
+    const groups = new Map<string, ShellNavItem>();
     const items: ShellNavItem[] = [];
 
+    const linkFor = (plugin: FleetPlugin, page: PluginPage): string =>
+      // The first page is the plugin home, so link to /plugins/:id.
+      // This also keeps the nav item active on detail pages such as
+      // /plugins/fleet/vehicle/v1.
+      plugin.pages[0] === page ? `/plugins/${plugin.id}` : this.pageLink(plugin.id, page.id);
+
+    const childFor = (plugin: FleetPlugin, page: PluginPage): ShellNavChild => ({
+      id: `${plugin.id}:${page.id}`,
+      label: page.nav!.label,
+      icon: page.nav!.icon,
+      link: linkFor(plugin, page),
+      order: page.nav!.order ?? 100,
+    });
+
+    // 1. Create every group up front, so another plugin can attach to it by
+    //    id regardless of registration order.
     for (const plugin of this.plugins) {
       const navPages = plugin.pages.filter((page) => page.nav != null);
-      if (navPages.length === 0) {
+      const ownsGroup = plugin.navGroup != null || navPages.length > 1;
+
+      if (!ownsGroup || navPages.length === 0) {
         continue;
       }
-
-      const linkFor = (page: PluginPage): string =>
-        // The first page is the plugin home, so link to /plugins/:id.
-        // This also keeps the nav item active on detail pages such as
-        // /plugins/fleet/vehicle/v1.
-        plugin.pages[0] === page ? `/plugins/${plugin.id}` : this.pageLink(plugin.id, page.id);
-
-      if (navPages.length === 1) {
-        const page = navPages[0];
-        items.push({
-          id: `${plugin.id}:${page.id}`,
-          label: page.nav!.label,
-          icon: page.nav!.icon,
-          link: linkFor(page),
-          order: page.nav!.order ?? 100,
-        });
-        continue;
-      }
-
-      const children: ShellNavChild[] = navPages
-        .map((page) => ({
-          id: `${plugin.id}:${page.id}`,
-          label: page.nav!.label,
-          icon: page.nav!.icon,
-          link: linkFor(page),
-          order: page.nav!.order ?? 100,
-        }))
-        .sort((a, b) => a.order - b.order);
 
       const parent = plugin.navGroup ?? navPages[0].nav!;
-
-      items.push({
+      groups.set(plugin.id, {
         id: plugin.id,
         label: parent.label,
         icon: parent.icon,
-        order: parent.order ?? children[0].order,
-        children,
+        order: parent.order ?? navPages[0].nav!.order ?? 100,
+        children: [],
       });
+    }
+
+    // 2. Place every nav page: in its declared group, in its own plugin
+    //    group, or as a flat top-level entry.
+    for (const plugin of this.plugins) {
+      for (const page of plugin.pages.filter((candidate) => candidate.nav != null)) {
+        const child = childFor(plugin, page);
+        const target = page.nav!.group ?? (groups.has(plugin.id) ? plugin.id : undefined);
+        const group = target ? groups.get(target) : undefined;
+
+        if (group) {
+          group.children!.push(child);
+          continue;
+        }
+
+        // Unknown or absent group: keep the page reachable at the top level.
+        items.push(child);
+      }
+    }
+
+    for (const group of groups.values()) {
+      if (!group.children?.length) {
+        continue;
+      }
+
+      group.children.sort((a, b) => a.order - b.order);
+      items.push(group);
     }
 
     return items.sort((a, b) => a.order - b.order);

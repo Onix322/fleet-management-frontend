@@ -4,10 +4,12 @@ import { CapabilityRegistryService } from './capability-registry.service';
 import type { FleetPlugin } from './plugin.models';
 import { provideFleetPlugins } from './provide-plugins';
 import { alertsPlugin } from '../plugins/alerts/alerts.plugin';
+import { damagesPlugin } from '../plugins/damages/damages.plugin';
 import { dashboardPlugin } from '../plugins/dashboard/dashboard.plugin';
 import { fleetPlugin } from '../plugins/fleet/fleet.plugin';
 import { reportsPlugin } from '../plugins/reports/reports.plugin';
 import { SUMMARY_CAPABILITY } from './summary';
+import { DAMAGE_FEED_CAPABILITY } from './damage-feed';
 
 function plugin(definition: Partial<FleetPlugin> & Pick<FleetPlugin, 'id'>): FleetPlugin {
   return {
@@ -122,6 +124,7 @@ describe('CapabilityRegistryService', () => {
         provideFleetPlugins([
           dashboardPlugin,
           reportsPlugin,
+          damagesPlugin,
           alertsPlugin,
           fleetPlugin,
         ]),
@@ -130,12 +133,19 @@ describe('CapabilityRegistryService', () => {
 
     const registry = TestBed.inject(CapabilityRegistryService);
 
-    for (const installed of [dashboardPlugin, reportsPlugin, alertsPlugin, fleetPlugin]) {
+    for (const installed of [
+      dashboardPlugin,
+      reportsPlugin,
+      damagesPlugin,
+      alertsPlugin,
+      fleetPlugin,
+    ]) {
       for (const required of installed.requires ?? []) {
         expect(registry.has(required), `${installed.id} requires ${required.id}`).toBe(true);
       }
     }
 
     expect(registry.has(SUMMARY_CAPABILITY)).toBe(true);
+    expect(registry.has(DAMAGE_FEED_CAPABILITY)).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import type { DamageReport } from '../../../models/damage.models';
+import type { DamageReport } from '../../models/damage.models';
 
 /**
  * Temporary fleet-wide fixtures until the damage endpoints exist. The shape

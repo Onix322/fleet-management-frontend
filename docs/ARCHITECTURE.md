@@ -218,8 +218,20 @@ For a plugin's first page, the link is `/plugins/:id` (without `pageId`), so it
 stays active on detail pages too. For the other pages, the link is
 `/plugins/:id/:pageId`.
 
-Current order: Dashboard (0) → Reports (10) → Alerts (20) → Fleet (30) →
-Settings (1000).
+A plugin with `navGroup` (or with several nav pages) becomes a **group**: one
+parent entry that expands into its pages. A page can also join another plugin's
+group explicitly:
+
+```ts
+nav: { label: 'Damages', icon: 'assets/img/damage.svg', order: 11, group: 'reports' }
+```
+
+This keeps a full plugin inside a sibling's submenu without adding a top-level
+icon. If the target group is not installed, the page falls back to a flat
+entry, so it never disappears.
+
+Current order: Dashboard (0) → Reports (10, containing Inspections and
+Damages) → Alerts (20) → Fleet (30) → Settings (1000).
 
 ---
 

@@ -3,7 +3,9 @@ import {Component, computed, effect, inject, input, signal} from '@angular/core'
 import {RouterLink} from '@angular/router';
 import {
   AnimateOnChangeDirective,
+  CapabilityRegistryService,
   CapsuleComponent,
+  DAMAGE_FEED_CAPABILITY,
   ExpandableRowComponent,
   ImageComponent,
   MediaCarouselComponent,
@@ -16,6 +18,7 @@ import {
 } from '../../../plugin-sdk';
 import {ImageProfile, InspectionPerimeter, Report, VanPageDto, VanSummary} from '../../../models/fleet.models';
 import type {DamageReport} from '../../../models/damage.models';
+import {toDamageReport} from '../../../models/damage-feed.mapper';
 import {toReportExpandableRow} from '../../../models/report-row.mapper';
 import {FleetDataService} from '../fleet-page/fleet-data.service';
 import {DamageRowComponent} from '../components/damage-row/damage-row.component';
@@ -44,9 +47,19 @@ export class FleetVehiclePageComponent {
   readonly vehicleId = input.required<string>();
 
   private readonly data = inject(FleetDataService);
+  private readonly capabilities = inject(CapabilityRegistryService);
+
+  /**
+   * Feed owned by the Damages plugin. Consumed through the typed capability,
+   * so Fleet never imports the provider's service or components. `null` means
+   * the Damages plugin is not installed (the section then shows as empty).
+   */
+  private readonly damageFeed = this.capabilities.consume(DAMAGE_FEED_CAPABILITY);
 
   readonly loading = this.data.loadingVanPage;
-  readonly dataVersion = this.data.version;
+  readonly dataVersion = computed(
+    () => this.data.version() + (this.damageFeed?.version() ?? 0),
+  );
   readonly vehicle = this.data.loadedVehicle;
   readonly profileImages = this.data.loadedProfileImages;
 
@@ -62,13 +75,29 @@ export class FleetVehiclePageComponent {
       ?.profileImages.forEach((image) => this.data.ensureLoadedProfileImages(image))
   })
 
+  private readonly loadDamages = effect(() => {
+    if (this.vehicleId()) {
+      this.damageFeed?.ensureLoaded();
+    }
+  });
+
   readonly photos = computed(() => {
     return this.profileImages().filter((src): src is string => Boolean(src));
   });
 
   readonly mainImageProfile = computed(() => this.data.mainImageProfile())
 
-  readonly damages = this.data.damages;
+  readonly damages = computed<readonly DamageReport[]>(() => {
+    const vehicleId = this.vehicleId();
+    if (!vehicleId) {
+      return [];
+    }
+
+    return (this.damageFeed?.damages() ?? [])
+      .filter((damage) => damage.vehicleId === vehicleId)
+      .map(toDamageReport);
+  });
+  readonly damagesLoading = computed(() => this.damageFeed?.loading() ?? false);
   readonly expandedDamageId = signal<string | null>(null);
 
   readonly skeletonTiles = [1, 2, 3, 4, 5];

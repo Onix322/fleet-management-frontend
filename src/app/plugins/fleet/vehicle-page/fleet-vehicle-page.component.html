@@ -117,7 +117,13 @@
 
   <section class="section">
     <app-section-header title="Damages"/>
-    @if (damages().length > 0) {
+    @if (damagesLoading()) {
+      <div class="damages-list">
+        @for (row of skeletonRows; track row) {
+          <app-skeleton-row/>
+        }
+      </div>
+    } @else if (damages().length > 0) {
       <div class="damages-list" [appAnimateOnChange]="dataVersion()">
         @for (damage of damages(); track damage.id) {
           <app-damage-row

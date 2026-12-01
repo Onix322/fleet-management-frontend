@@ -1,6 +1,5 @@
 import { definePlugin, SDK_VERSION } from '../../plugin-sdk';
 import { ReportsPageComponent } from './inspection-report/reports-page.component';
-import { DamageReportsPageComponent } from './damage-report/damage-reports-page.component';
 import { ReportsDashboardSectionComponent } from './components/reports-dashboard-section.component';
 import { reportsSummaryContribution } from './reports-summary.provider';
 
@@ -9,7 +8,7 @@ export const reportsPlugin = definePlugin({
   name: 'Reports',
   version: '1.0.0',
   sdk: SDK_VERSION,
-  description: 'Inspection reports, damage reports and report frequency.',
+  description: 'Inspection reports and report frequency.',
   dashboardSummary: 'custom',
   navGroup: {
     label: 'Reports',
@@ -25,16 +24,6 @@ export const reportsPlugin = definePlugin({
         label: 'Inspections',
         icon: 'assets/img/inspection.svg',
         order: 10,
-      },
-    },
-    {
-      id: 'damages',
-      title: 'Damage Reports',
-      component: DamageReportsPageComponent,
-      nav: {
-        label: 'Damages',
-        icon: 'assets/img/damage.svg',
-        order: 11,
       },
     },
   ],

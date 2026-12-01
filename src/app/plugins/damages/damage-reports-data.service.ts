@@ -1,10 +1,10 @@
 import { computed, Service } from '@angular/core';
-import { LazyDataStore } from '../../../plugin-sdk';
-import type { DamageReport } from '../../../models/damage.models';
+import { LazyDataStore } from '../../plugin-sdk';
+import type { DamageReport } from '../../models/damage.models';
 import { DAMAGE_REPORTS } from './damage-reports.data';
 import { of, Subscribable, Unsubscribable } from 'rxjs';
 
-/** Fleet-wide damage feed, owned by the Reports plugin. */
+/** Fleet-wide damage feed, owned by the Damages plugin. */
 @Service()
 export class DamageReportsDataService {
   private readonly store = new LazyDataStore<readonly DamageReport[]>(() => this.fetchDamages(), {
