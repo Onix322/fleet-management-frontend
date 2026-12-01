@@ -21,6 +21,10 @@ export interface ExpandableRowModel {
   note?: string;
   /** State label shown inside the expanded panel. */
   statusLabel?: string;
+  /** Optional thumbnail shown in the collapsed row, before the cells. */
+  thumbnail?: string;
+  /** Accessible description of the collapsed thumbnail. */
+  thumbnailAlt?: string;
   /** Media shown in the expanded panel. */
   images?: readonly string[];
 }
