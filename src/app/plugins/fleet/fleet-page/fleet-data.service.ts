@@ -1,8 +1,8 @@
 import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
-import {LazyDataStore} from '../../plugin-sdk';
-import {VanSummary, VanPageDto, ImageProfile} from '../../models/fleet.models';
-import type {DamageReport} from '../../models/damage.models';
-import {mockDamages} from './damages.data';
+import {LazyDataStore} from '../../../plugin-sdk';
+import {VanSummary, VanPageDto, ImageProfile} from '../../../models/fleet.models';
+import type {DamageReport} from '../../../models/damage.models';
+import {mockDamages} from '../damages.data';
 import {HttpClient} from '@angular/common/http';
 import {Subscribable, Unsubscribable, map} from 'rxjs';
 

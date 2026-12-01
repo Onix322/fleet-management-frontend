@@ -13,12 +13,12 @@ import {
   SectionHeaderComponent,
   SkeletonComponent,
   SkeletonRowComponent,
-} from '../../plugin-sdk';
-import {ImageProfile, InspectionPerimeter, Report, VanPageDto, VanSummary} from '../../models/fleet.models';
-import type {DamageReport} from '../../models/damage.models';
-import {toReportExpandableRow} from '../../models/report-row.mapper';
-import {FleetDataService} from './fleet-data.service';
-import {DamageRowComponent} from './components/damage-row/damage-row.component';
+} from '../../../plugin-sdk';
+import {ImageProfile, InspectionPerimeter, Report, VanPageDto, VanSummary} from '../../../models/fleet.models';
+import type {DamageReport} from '../../../models/damage.models';
+import {toReportExpandableRow} from '../../../models/report-row.mapper';
+import {FleetDataService} from '../fleet-page/fleet-data.service';
+import {DamageRowComponent} from '../components/damage-row/damage-row.component';
 
 @Component({
   selector: 'app-fleet-vehicle-page',

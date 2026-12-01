@@ -7,7 +7,7 @@ import {
 } from '../../../plugin-sdk';
 import {VanPageDto, VanSummary} from '../../../models/fleet.models';
 import { VehicleRowComponent } from './vehicle-row/vehicle-row.component';
-import { FleetDataService } from '../fleet-data.service';
+import { FleetDataService } from '../fleet-page/fleet-data.service';
 import {HttpUrlEncodingCodec} from '@angular/common/http';
 
 /** Dashboard section owned by the Fleet plugin. */

@@ -7,9 +7,9 @@ import {
   SkeletonComponent,
   SkeletonRowComponent,
   StatItemComponent,
-} from '../../plugin-sdk';
-import {VanPageDto, VanSummary} from '../../models/fleet.models';
-import { VehicleRowComponent } from './components/vehicle-row/vehicle-row.component';
+} from '../../../plugin-sdk';
+import {VanPageDto, VanSummary} from '../../../models/fleet.models';
+import { VehicleRowComponent } from '../components/vehicle-row/vehicle-row.component';
 import { FleetDataService } from './fleet-data.service';
 
 @Component({
