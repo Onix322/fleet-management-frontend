@@ -1,0 +1,174 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Inline image -------------------------------------------------------------
+   Fills whatever box the consumer gives the host, so a photo tile, a hero
+   media area or an icon frame all look right without per-usage CSS. */
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: inherit;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Full-size preview --------------------------------------------------------
+   Native modal dialog, so focus trapping and Escape are handled by the
+   browser. The dialog itself is transparent; the backdrop dims the page.
+   Enter/exit are pure opacity fades: the starting style animates the dialog
+   in, and `is-closing` keeps it mounted for the fade-out before it is
+   removed from the top layer. */
+.preview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  z-index: 1000;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.preview[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .preview[open] {
+    opacity: 0;
+  }
+}
+
+.preview.is-closing,
+.preview.is-closing[open] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preview::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.preview[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .preview[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.preview.is-closing::backdrop {
+  opacity: 0;
+}
+
+.preview-figure {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.preview-image {
+  max-width: min(92vw, calc(1600 * var(--u)));
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-thumb);
+  box-shadow: var(--shadow-raised);
+  cursor: zoom-in;
+  transform-origin: 0 0;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.preview-image.zoomed {
+  cursor: grab;
+}
+
+.preview-image.grabbing {
+  cursor: grabbing;
+}
+
+.preview-close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-button);
+  height: var(--size-icon-button);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  box-shadow: var(--shadow-capsule);
+  transition: var(--transition-control);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .preview-close:hover {
+    transform: scale(1.06);
+  }
+}
+
+.preview-close:active {
+  transform: scale(0.92);
+}
+
+.preview-close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Slot reserved for future preview metadata and actions. */
+.preview-extra {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-md);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.preview-extra:empty {
+  display: none;
+}

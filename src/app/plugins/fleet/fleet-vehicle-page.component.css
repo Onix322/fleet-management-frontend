@@ -62,9 +62,7 @@
   box-shadow: var(--shadow-raised);
 }
 
-.hero-media img {
-  object-fit: fill;
-  pointer-events: none;
+.hero-media app-image {
   width: 100%;
   height: 100%;
 }

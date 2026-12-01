@@ -1,10 +1,11 @@
-import {DecimalPipe, NgOptimizedImage} from '@angular/common';
+import {DecimalPipe} from '@angular/common';
 import {Component, computed, effect, inject, input, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {
   AnimateOnChangeDirective,
   CapsuleComponent,
   ExpandableRowComponent,
+  ImageComponent,
   MediaCarouselComponent,
   NavPillComponent,
   PageHeaderComponent,
@@ -22,6 +23,7 @@ import {FleetDataService} from './fleet-data.service';
     DecimalPipe,
     RouterLink,
     CapsuleComponent,
+    ImageComponent,
     MediaCarouselComponent,
     NavPillComponent,
     PageHeaderComponent,

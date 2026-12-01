@@ -1,0 +1,263 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ImageComponent } from './image.component';
+
+const originalMatchMedia = window.matchMedia;
+
+function render(
+  src: string,
+  alt = 'Vehicle photo',
+  preview = true,
+): ComponentFixture<ImageComponent> {
+  TestBed.configureTestingModule({ imports: [ImageComponent] });
+  const fixture = TestBed.createComponent(ImageComponent);
+  fixture.componentRef.setInput('src', src);
+  fixture.componentRef.setInput('alt', alt);
+  fixture.componentRef.setInput('preview', preview);
+  fixture.detectChanges();
+  return fixture;
+}
+
+function openPreview(fixture: ComponentFixture<ImageComponent>): HTMLDialogElement {
+  (fixture.nativeElement.querySelector('.trigger') as HTMLButtonElement).click();
+  fixture.detectChanges();
+  return fixture.nativeElement.querySelector('dialog.preview') as HTMLDialogElement;
+}
+
+describe('ImageComponent', () => {
+  beforeEach(() => {
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    window.matchMedia = originalMatchMedia;
+    TestBed.resetTestingModule();
+  });
+
+  it('renders the image from the given source', () => {
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+
+    const image = element.querySelector('.media') as HTMLImageElement | null;
+    expect(image).not.toBeNull();
+    expect(image?.getAttribute('src')).toBe('assets/img/van.png');
+    expect(image?.getAttribute('alt')).toBe('Vehicle photo');
+  });
+
+  it('wraps the image in a preview trigger by default', () => {
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.trigger')).not.toBeNull();
+    expect(element.querySelector('dialog.preview')).not.toBeNull();
+  });
+
+  it('does not render a trigger or a dialog when preview is disabled', () => {
+    const fixture = render('assets/img/icon.svg', '', false);
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.trigger')).toBeNull();
+    expect(element.querySelector('dialog.preview')).toBeNull();
+    expect(element.querySelector('.media')).not.toBeNull();
+  });
+
+  it('closes with the fade, then removes the dialog from the top layer', () => {
+    vi.useFakeTimers();
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    const dialog = openPreview(fixture);
+    expect(dialog.hasAttribute('open')).toBe(true);
+
+    (element.querySelector('.preview-close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.classList.contains('is-closing')).toBe(true);
+    expect(dialog.hasAttribute('open')).toBe(true);
+
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(dialog.classList.contains('is-closing')).toBe(false);
+  });
+
+  it('closes when clicking outside the image', () => {
+    vi.useFakeTimers();
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    const dialog = openPreview(fixture);
+
+    (element.querySelector('.preview-figure') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(dialog.classList.contains('is-closing')).toBe(true);
+  });
+
+  it('stays open when clicking the image itself', () => {
+    vi.useFakeTimers();
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    const dialog = openPreview(fixture);
+
+    (element.querySelector('.preview-image') as HTMLImageElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(dialog.classList.contains('is-closing')).toBe(false);
+    expect(dialog.hasAttribute('open')).toBe(true);
+  });
+
+  it('locks the page behind the preview and restores it after closing', () => {
+    vi.useFakeTimers();
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+
+    openPreview(fixture);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    (element.querySelector('.preview-close') as HTMLButtonElement).click();
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('zooms the preview around the cursor on mouse devices', () => {
+    vi.useFakeTimers();
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(pointer: fine)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    openPreview(fixture);
+
+    const image = element.querySelector('.preview-image') as HTMLImageElement;
+    vi.spyOn(image, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    image.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: -100, clientX: 50, clientY: 25, bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(image.style.transform).toBe('translate(-7.5px, -3.75px) scale(1.15)');
+  });
+
+  it('pans a zoomed image with the mouse and resets on double click', () => {
+    vi.useFakeTimers();
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(pointer: fine)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    openPreview(fixture);
+
+    const image = element.querySelector('.preview-image') as HTMLImageElement;
+    vi.spyOn(image, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    image.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: -100, clientX: 50, clientY: 25, bubbles: true, cancelable: true }),
+    );
+
+    image.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        pointerId: 1,
+        pointerType: 'mouse',
+        button: 0,
+        clientX: 50,
+        clientY: 25,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    image.dispatchEvent(
+      new PointerEvent('pointermove', {
+        pointerId: 1,
+        pointerType: 'mouse',
+        clientX: 80,
+        clientY: 45,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    expect(image.style.transform).toBe('translate(22.5px, 16.25px) scale(1.15)');
+
+    image.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(image.style.transform).toBe('translate(0px, 0px) scale(1)');
+  });
+
+  it('double click zooms in around the cursor when at rest', () => {
+    vi.useFakeTimers();
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(pointer: fine)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    openPreview(fixture);
+
+    const image = element.querySelector('.preview-image') as HTMLImageElement;
+    vi.spyOn(image, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    image.dispatchEvent(
+      new MouseEvent('dblclick', { clientX: 50, clientY: 25, bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    expect(image.style.transform).toBe('translate(-50px, -25px) scale(2)');
+
+    image.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(image.style.transform).toBe('translate(0px, 0px) scale(1)');
+  });
+});

@@ -21,7 +21,7 @@
   aspect-ratio: 225 / 174;
 }
 
-:host(.compact) .tile img {
+:host(.compact) .tile app-image {
   filter: var(--thumb-image-filter);
 }
 
@@ -55,11 +55,9 @@
   scroll-snap-align: start;
 }
 
-.tile img {
+.tile app-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  pointer-events: none;
 }
 
 .gallery-btn {

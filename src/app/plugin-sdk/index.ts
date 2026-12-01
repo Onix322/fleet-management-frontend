@@ -33,6 +33,7 @@ export * from './sdk-version';
 export * from './components/hero/hero.models';
 export * from './components/row/row.models';
 export * from './components/expandable-row/expandable-row.models';
+export * from './components/image/image.models';
 
 // Generic UI components
 export { AnimatedNumberComponent } from './components/animated-number/animated-number.component';
@@ -45,6 +46,7 @@ export { StatItemComponent } from './components/stat-item/stat-item.component';
 export { RowComponent } from './components/row/row.component';
 export { ExpandableRowComponent } from './components/expandable-row/expandable-row.component';
 
+export { ImageComponent } from './components/image/image.component';
 export { MediaCarouselComponent } from './components/media-carousel/media-carousel.component';
 export { PageHeaderComponent } from './components/page-header/page-header.component';
 export { SkeletonComponent } from './components/skeleton/skeleton.component';

@@ -53,7 +53,7 @@
       </div>
 
       <div class="hero-media">
-        <img [src]="mainImageProfile()" alt=""/>
+        <app-image [src]="mainImageProfile()" alt="Vehicle photo" fit="fill" loading="eager" />
       </div>
 
       <h2 class="vehicle-model-title">{{ vehicle.details.model ?? 'Vehicle profile' }}</h2>
