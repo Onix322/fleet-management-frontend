@@ -7,6 +7,7 @@ import {
   ExpandableRowComponent,
   ImageComponent,
   MediaCarouselComponent,
+  NavButtonComponent,
   NavPillComponent,
   PageHeaderComponent,
   SectionHeaderComponent,
@@ -14,8 +15,10 @@ import {
   SkeletonRowComponent,
 } from '../../plugin-sdk';
 import {ImageProfile, InspectionPerimeter, Report, VanPageDto, VanSummary} from '../../models/fleet.models';
+import type {DamageReport} from '../../models/damage.models';
 import {toReportExpandableRow} from '../../models/report-row.mapper';
 import {FleetDataService} from './fleet-data.service';
+import {DamageRowComponent} from './components/damage-row/damage-row.component';
 
 @Component({
   selector: 'app-fleet-vehicle-page',
@@ -23,8 +26,10 @@ import {FleetDataService} from './fleet-data.service';
     DecimalPipe,
     RouterLink,
     CapsuleComponent,
+    DamageRowComponent,
     ImageComponent,
     MediaCarouselComponent,
+    NavButtonComponent,
     NavPillComponent,
     PageHeaderComponent,
     SectionHeaderComponent,
@@ -63,8 +68,9 @@ export class FleetVehiclePageComponent {
 
   readonly mainImageProfile = computed(() => this.data.mainImageProfile())
 
+  readonly damages = this.data.damages;
+  readonly expandedDamageId = signal<string | null>(null);
 
-  readonly damagePhotos = computed(() => [""]);
   readonly skeletonTiles = [1, 2, 3, 4, 5];
   readonly skeletonFacts = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly skeletonRows = [1, 2];
@@ -72,6 +78,10 @@ export class FleetVehiclePageComponent {
   //toggle(report: Report): void {
   // this.expandedReportId.update((id) => (id === report.id ? null : report.id));
   //}
+
+  toggleDamage(damage: DamageReport): void {
+    this.expandedDamageId.update((id) => (id === damage.id ? null : damage.id));
+  }
 
   parseDate(date: number): string {
     let parsedDate = new Date(date);

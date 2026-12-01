@@ -37,6 +37,15 @@
   </section>
 
   <section class="section">
+    <app-section-header title="Damages"/>
+    <div class="damages-list">
+      @for (row of skeletonRows; track row) {
+        <app-skeleton-row/>
+      }
+    </div>
+  </section>
+
+  <section class="section">
     <app-section-header title="Reports"/>
     <div class="reports-list">
       @for (row of skeletonRows; track row) {
@@ -94,15 +103,9 @@
       </div>
 
       <app-nav-pill orientation="horizontal" class="actions-pill">
-        <button type="button" class="action-btn" aria-label="Show QR code">
-          <img src="assets/img/qr-code.png" alt=""/>
-        </button>
-        <button type="button" class="action-btn" aria-label="Edit vehicle">
-          <img src="assets/img/edit-pencil.png" alt=""/>
-        </button>
-        <button type="button" class="action-btn" aria-label="Delete vehicle">
-          <img src="assets/img/delete.png" alt=""/>
-        </button>
+        <app-nav-button icon="assets/img/qr-code.png" label="Show QR code" />
+        <app-nav-button icon="assets/img/edit-pencil.png" label="Edit vehicle" />
+        <app-nav-button icon="assets/img/delete.png" label="Delete vehicle" />
       </app-nav-pill>
     </div>
   </app-capsule>
@@ -114,7 +117,19 @@
 
   <section class="section">
     <app-section-header title="Damages"/>
-    <app-media-carousel [items]="damagePhotos()" label="Vehicle damage photos"/>
+    @if (damages().length > 0) {
+      <div class="damages-list" [appAnimateOnChange]="dataVersion()">
+        @for (damage of damages(); track damage.id) {
+          <app-damage-row
+            [damage]="damage"
+            [expanded]="expandedDamageId() === damage.id"
+            (rowClick)="toggleDamage($event)"
+          />
+        }
+      </div>
+    } @else {
+      <p class="empty-state">No damages reported for this vehicle.</p>
+    }
   </section>
 
   <section class="section">
