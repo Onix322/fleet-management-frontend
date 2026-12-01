@@ -23,6 +23,16 @@ function openPreview(fixture: ComponentFixture<ImageComponent>): HTMLDialogEleme
   return fixture.nativeElement.querySelector('dialog.preview') as HTMLDialogElement;
 }
 
+function parseTransform(element: HTMLImageElement): { x: number; y: number; scale: number } {
+  const match = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(
+    element.style.transform,
+  );
+  if (!match) {
+    throw new Error(`Unexpected transform: ${element.style.transform}`);
+  }
+  return { x: Number(match[1]), y: Number(match[2]), scale: Number(match[3]) };
+}
+
 describe('ImageComponent', () => {
   beforeEach(() => {
     document.body.style.overflow = '';
@@ -154,7 +164,12 @@ describe('ImageComponent', () => {
     );
     fixture.detectChanges();
 
-    expect(image.style.transform).toBe('translate(-7.5px, -3.75px) scale(1.15)');
+    // The wheel step is tunable; assert the invariant instead of one scale:
+    // the content point under the cursor stays put (50, 25 in this rect).
+    const wheel = parseTransform(image);
+    expect(wheel.scale).toBeGreaterThan(1);
+    expect(wheel.x).toBeCloseTo(50 - wheel.scale * 50, 3);
+    expect(wheel.y).toBeCloseTo(25 - wheel.scale * 25, 3);
   });
 
   it('pans a zoomed image with the mouse and resets on double click', () => {
@@ -190,6 +205,8 @@ describe('ImageComponent', () => {
     image.dispatchEvent(
       new WheelEvent('wheel', { deltaY: -100, clientX: 50, clientY: 25, bubbles: true, cancelable: true }),
     );
+    fixture.detectChanges();
+    const beforeDrag = parseTransform(image);
 
     image.dispatchEvent(
       new PointerEvent('pointerdown', {
@@ -213,7 +230,10 @@ describe('ImageComponent', () => {
       }),
     );
     fixture.detectChanges();
-    expect(image.style.transform).toBe('translate(22.5px, 16.25px) scale(1.15)');
+    const afterDrag = parseTransform(image);
+    expect(afterDrag.scale).toBe(beforeDrag.scale);
+    expect(afterDrag.x).toBeCloseTo(beforeDrag.x + 30, 3);
+    expect(afterDrag.y).toBeCloseTo(beforeDrag.y + 20, 3);
 
     image.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
     fixture.detectChanges();

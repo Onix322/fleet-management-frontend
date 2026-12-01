@@ -13,7 +13,7 @@ import type { ImageFit } from './image.models';
 /** Must stay in sync with `--duration-base`, the fade used by the preview. */
 const PREVIEW_FADE_MS = 240;
 const MAX_ZOOM = 5;
-const ZOOM_STEP = 1.15;
+const ZOOM_STEP = 1.05;
 /** Double click zoom-in level: noticeable, but not overwhelming. */
 const DOUBLE_CLICK_ZOOM = 2;
 
