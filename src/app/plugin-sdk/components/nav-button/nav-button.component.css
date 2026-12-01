@@ -1,0 +1,58 @@
+:host {
+  display: inline-flex;
+}
+
+.nav-button {
+  width: var(--nav-button-size, var(--size-icon-button));
+  height: var(--nav-button-size, var(--size-icon-button));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--transition-control);
+}
+
+/* Active is a background only; focus keeps the accessible ring. */
+.nav-button.active,
+.nav-button.is-active {
+  background: var(--color-hover);
+}
+
+/* Hover only on mouse/trackpad devices so touch taps do not stay "hovered". */
+@media (hover: hover) and (pointer: fine) {
+  .nav-button:hover {
+    transform: scale(1.01);
+    background: var(--color-hover);
+  }
+
+  .nav-button:hover img {
+    transform: scale(1.06);
+  }
+}
+
+.nav-button:active {
+  transform: scale(0.94);
+}
+
+.nav-button:active img {
+  transform: scale(0.92);
+}
+
+.nav-button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.nav-button img {
+  width: var(--nav-button-icon-size, var(--size-icon));
+  height: var(--nav-button-icon-size, var(--size-icon));
+  object-fit: contain;
+  filter: var(--icon-filter);
+  transition: var(--transition-icon);
+}

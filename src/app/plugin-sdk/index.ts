@@ -40,6 +40,7 @@ export { AnimatedNumberComponent } from './components/animated-number/animated-n
 export { AnimateOnChangeDirective } from './directives/animate-on-change.directive';
 export { CapsuleComponent } from './components/capsule/capsule.component';
 export { NavPillComponent } from './components/nav-pill/nav-pill.component';
+export { NavButtonComponent } from './components/nav-button/nav-button.component';
 export { HeroComponent } from './components/hero/hero.component';
 export { SectionHeaderComponent } from './components/section-header/section-header.component';
 export { StatItemComponent } from './components/stat-item/stat-item.component';

@@ -49,9 +49,7 @@ export interface PluginPage {
   buildInputs?: (detailId: string | null) => Record<string, unknown>;
   /** When present, the page appears in the nav pill. */
   nav?: PluginNavItem;
-}
-
-export type PluginSettingFieldType = 'toggle' | 'text' | 'select';
+}export type PluginSettingFieldType = 'toggle' | 'text' | 'select';
 
 export interface PluginSettingOption {
   label: string;
@@ -94,6 +92,12 @@ export interface FleetPlugin {
   description?: string;
   /** At least one page. The first page is the plugin home. */
   pages: PluginPage[];
+  /**
+   * Identity of the plugin in the shell nav when it has more than one page in
+   * the nav. The nav then renders a single parent entry that expands into the
+   * page entries. Falls back to the first page's `nav` when omitted.
+   */
+  navGroup?: PluginNavItem;
   /**
    * Dashboard participation. Missing means `'none'` with a dev warning for
    * nav plugins, so the choice is always explicit.

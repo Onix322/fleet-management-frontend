@@ -11,12 +11,24 @@ import { PluginSummary, SUMMARY_CAPABILITY, SummaryProvider } from './summary';
 import {of, Subscription} from 'rxjs';
 
 /** A navigation entry already resolved to a router link. */
-export interface ShellNavItem {
+export interface ShellNavChild {
   id: string;
   label: string;
   icon: string;
   link: string;
   order: number;
+}
+
+/** A navigation entry already resolved to a router link. */
+export interface ShellNavItem {
+  id: string;
+  label: string;
+  icon: string;
+  /** Absent for a group parent, which only toggles its submenu. */
+  link?: string;
+  order: number;
+  /** Present when the plugin contributes several nav pages. */
+  children?: ShellNavChild[];
 }
 
 export interface RegisteredDashboardWidget extends PluginDashboardWidget {
@@ -46,28 +58,59 @@ export class PluginRegistryService {
 
   readonly all = this.plugins;
 
-  /** Pages that opted into the nav pill, sorted by their preferred order. */
+  /**
+   * Pages that opted into the nav pill, sorted by their preferred order.
+   *
+   * A plugin with one nav page is a flat entry, as before. A plugin with
+   * several nav pages renders a single parent entry that expands into its
+   * pages, so the shell never grows one top-level icon per subpage.
+   */
   readonly navItems = computed<ShellNavItem[]>(() => {
     const items: ShellNavItem[] = [];
 
     for (const plugin of this.plugins) {
-      for (const page of plugin.pages) {
-        if (!page.nav) {
-          continue;
-        }
+      const navPages = plugin.pages.filter((page) => page.nav != null);
+      if (navPages.length === 0) {
+        continue;
+      }
 
+      const linkFor = (page: PluginPage): string =>
+        // The first page is the plugin home, so link to /plugins/:id.
+        // This also keeps the nav item active on detail pages such as
+        // /plugins/fleet/vehicle/v1.
+        plugin.pages[0] === page ? `/plugins/${plugin.id}` : this.pageLink(plugin.id, page.id);
+
+      if (navPages.length === 1) {
+        const page = navPages[0];
         items.push({
           id: `${plugin.id}:${page.id}`,
-          label: page.nav.label,
-          icon: page.nav.icon,
-          // The first page is the plugin home, so link to /plugins/:id.
-          // This also keeps the nav item active on detail pages such as
-          // /plugins/fleet/vehicle/v1.
-          link:
-            plugin.pages[0] === page ? `/plugins/${plugin.id}` : this.pageLink(plugin.id, page.id),
-          order: page.nav.order ?? 100,
+          label: page.nav!.label,
+          icon: page.nav!.icon,
+          link: linkFor(page),
+          order: page.nav!.order ?? 100,
         });
+        continue;
       }
+
+      const children: ShellNavChild[] = navPages
+        .map((page) => ({
+          id: `${plugin.id}:${page.id}`,
+          label: page.nav!.label,
+          icon: page.nav!.icon,
+          link: linkFor(page),
+          order: page.nav!.order ?? 100,
+        }))
+        .sort((a, b) => a.order - b.order);
+
+      const parent = plugin.navGroup ?? navPages[0].nav!;
+
+      items.push({
+        id: plugin.id,
+        label: parent.label,
+        icon: parent.icon,
+        order: parent.order ?? children[0].order,
+        children,
+      });
     }
 
     return items.sort((a, b) => a.order - b.order);

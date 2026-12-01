@@ -1,0 +1,24 @@
+@if (link(); as href) {
+  <a
+    class="nav-button"
+    [routerLink]="href"
+    routerLinkActive="is-active"
+    [routerLinkActiveOptions]="{ exact: exact() }"
+    [class.active]="active()"
+    [attr.aria-label]="label()"
+    [attr.title]="label()"
+  >
+    <img [src]="icon()" alt="" />
+  </a>
+} @else {
+  <button
+    type="button"
+    class="nav-button"
+    [class.active]="active()"
+    [attr.aria-label]="label()"
+    [attr.title]="label()"
+    (click)="pressed.emit()"
+  >
+    <img [src]="icon()" alt="" />
+  </button>
+}
