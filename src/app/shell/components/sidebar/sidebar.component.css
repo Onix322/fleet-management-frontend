@@ -29,6 +29,7 @@
 
 app-nav-pill.sub-nav {
   z-index: 101;
+  padding: 12px;
 }
 
 app-nav-pill.sub-nav-desktop {
@@ -63,7 +64,6 @@ app-nav-pill.sub-nav-mobile {
     height: auto;
   }
   .nav {
-    --nav-pill-gap: 6px;
     height: auto;
   }
   app-nav-pill.sub-nav-desktop {
@@ -84,8 +84,8 @@ app-nav-pill.sub-nav-mobile {
   }
   .nav {
     --nav-pill-padding: 0 8px;
-    --nav-pill-gap: 0;
-    width: 100%;
+    --nav-pill-gap: 12px;
+    width: fit-content;
     height: 100%;
     justify-content: space-around;
   }
