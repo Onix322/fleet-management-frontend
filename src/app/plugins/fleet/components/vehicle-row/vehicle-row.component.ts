@@ -11,14 +11,7 @@ import {VanPageDto, VanSummary} from '../../../../models/fleet.models';
 @Component({
   selector: 'app-vehicle-row',
   imports: [RowComponent],
-  template: `
-    <app-row
-      [cells]="cells()"
-      [height]="72"
-      [interactive]="interactive()"
-      (rowClick)="rowClick.emit(vehicle())"
-    />
-  `,
+  templateUrl: './vehicle-row.component.html',
 })
 export class VehicleRowComponent {
   readonly vehicle = input.required<VanSummary>();
