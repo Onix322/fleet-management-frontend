@@ -1,14 +1,53 @@
 <app-nav-pill orientation="vertical" class="nav">
   @for (item of navItems(); track item.id) {
-    <a
-      class="nav-btn"
-      [routerLink]="item.link"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: item.link === '/' }"
-      [attr.aria-label]="item.label"
-      [attr.title]="item.label"
-    >
-      <img [src]="item.icon" alt="" />
-    </a>
+    @if (item.children?.length) {
+      <div class="nav-group">
+        <app-nav-button
+          [icon]="item.icon"
+          [label]="item.label"
+          [active]="isExpanded(item) || isGroupActive(item)"
+          (pressed)="toggleGroup(item)"
+        />
+
+        <!-- Desktop / tablet: a separate vertical pill floats beside the rail,
+             anchored to the group button. -->
+        @if (isExpanded(item)) {
+          <app-nav-pill orientation="horizontal" class="sub-nav sub-nav-desktop">
+            <ng-container
+              [ngTemplateOutlet]="childrenTpl"
+              [ngTemplateOutletContext]="{ $implicit: item.children }"
+            />
+          </app-nav-pill>
+        }
+      </div>
+    } @else {
+      <app-nav-button
+        [icon]="item.icon"
+        [label]="item.label"
+        [link]="item.link ?? '/'"
+        [exact]="item.link === '/'"
+      />
+    }
   }
 </app-nav-pill>
+
+<!-- Phone: the same submenu as a separate horizontal pill above the tab bar. -->
+@if (expandedGroup(); as group) {
+  <app-nav-pill orientation="horizontal" class="sub-nav sub-nav-mobile">
+    <ng-container
+      [ngTemplateOutlet]="childrenTpl"
+      [ngTemplateOutletContext]="{ $implicit: group.children }"
+    />
+  </app-nav-pill>
+}
+
+<ng-template #childrenTpl let-children>
+  @for (child of children; track child.id) {
+    <app-nav-button
+      [icon]="child.icon"
+      [label]="child.label"
+      [link]="child.link"
+      [exact]="true"
+    />
+  }
+</ng-template>

@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { NavPillComponent } from '../../../plugin-sdk';
+import { NavButtonComponent, NavPillComponent } from '../../../plugin-sdk';
 
 @Component({
   selector: 'app-topbar',
-  imports: [NavPillComponent],
+  imports: [NavButtonComponent, NavPillComponent],
   templateUrl: './topbar.component.html',
   styleUrl: './topbar.component.css',
 })
