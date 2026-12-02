@@ -1,0 +1,315 @@
+/**
+ * Contract types for the Fleet Management API.
+ *
+ * Conventions:
+ * - IDs are UUID strings.
+ * - Responses serialize dates as numbers: `java.sql.Date` as epoch millis,
+ *   `LocalDateTime` as `[year, month, day, hour, minute, second, nano]`.
+ * - Requests accept ISO strings: `"2020-06-01"` and `"2026-12-02T10:00:00"`.
+ * - No authentication is required.
+ */
+
+// ---------------------------------------------------------------------------
+// Scalars & enums
+// ---------------------------------------------------------------------------
+
+export type UUID = string;
+
+/** `java.sql.Date` in a response (epoch milliseconds). */
+export type SqlDate = number;
+
+/** `java.sql.Date` in a request: `"YYYY-MM-DD"`. */
+export type SqlDateInput = string;
+
+/** `LocalDateTime` in a response: `[year, month, day, hour, minute, second, nano]`. */
+export type LocalDateTime = number[];
+
+/** `LocalDateTime` in a request: `"YYYY-MM-DDTHH:mm:ss"`. */
+export type LocalDateTimeInput = string;
+
+export type OperationalStatus = 'ACTIVE' | 'INACTIVE' | 'STANDBY' | 'WORKSHOP';
+
+export type OwnershipType = 'OWNED' | 'RENTED' | 'FINANCED' | 'LEASED';
+
+export type InspectionPerimeter =
+  | 'FRONT'
+  | 'FRONT_LEFT'
+  | 'FRONT_RIGHT'
+  | 'LEFT'
+  | 'RIGHT'
+  | 'REAR'
+  | 'REAR_LEFT'
+  | 'REAR_RIGHT';
+
+// ---------------------------------------------------------------------------
+// Images
+// ---------------------------------------------------------------------------
+
+/** Full image profile, as returned by `GET /image/profile/{id}`. */
+export interface ImageProfileDto {
+  id: UUID;
+  /** URI, e.g. `"file:///tmp/fleet/van-front.jpg"`. */
+  path: string;
+  name: string;
+  inspectionPerimeter: InspectionPerimeter;
+}
+
+/** Lightweight image profile, returned by create/update and `GET /image/profile/all`. */
+export interface ImageSummaryDto {
+  id: UUID;
+  path: string;
+  inspectionPerimeter: InspectionPerimeter;
+}
+
+/** Image reference used inside report payloads. */
+export interface ImageReportDto {
+  id: UUID;
+}
+
+/** Body for `POST /image/profile/create`. */
+export interface ImageProfileCreateDto {
+  path: string;
+  vehicleId: UUID;
+  inspectionPerimeter: InspectionPerimeter;
+}
+
+/** Body for `PUT /image/profile/{id}` (partial update). */
+export interface ImageProfileUpdateDto {
+  path?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Vehicle — /vehicle/van
+// ---------------------------------------------------------------------------
+
+/** Vehicle payload used inside report requests (only `id` is required there). */
+export interface VehicleDto {
+  id?: UUID;
+  brand?: string;
+  model?: string;
+  constructionYear?: SqlDateInput;
+  ownType?: OwnershipType;
+  registrationDate?: SqlDateInput;
+  totalMileage?: number;
+  operationalStatus?: OperationalStatus;
+  images?: ImageProfileDto[];
+}
+
+/** Image entry sent when creating/updating a van. */
+export interface VanImageDto {
+  path: string;
+  name?: string;
+  inspectionPerimeter: InspectionPerimeter;
+}
+
+/** Body for `POST /vehicle/van/create`. */
+export interface VanAddDto {
+  vin: string;
+  lastPTI?: SqlDateInput;
+  licensePlate: string;
+  brand: string;
+  model?: string;
+  constructionYear?: SqlDateInput;
+  ownType: OwnershipType;
+  registrationDate?: SqlDateInput;
+  totalMileage?: number;
+  operationalStatus: OperationalStatus;
+  /** At least one image is required. */
+  images: VanImageDto[];
+}
+
+/** Body for `PUT /vehicle/van/{id}` (partial update; null fields are ignored). */
+export interface VanUpdateDto {
+  id?: UUID;
+  vin?: string;
+  lastPTI?: SqlDateInput;
+  licensePlate?: string;
+  brand?: string;
+  model?: string;
+  constructionYear?: SqlDateInput;
+  ownType?: OwnershipType;
+  registrationDate?: SqlDateInput;
+  totalMileage?: number;
+  images?: VanImageDto[];
+}
+
+/** Response of create/update van. */
+export interface VehicleMotorizedDto {
+  id: UUID;
+  vin: string;
+  lastPTI: SqlDate | null;
+  licensePlate: string;
+  brand: string;
+  model: string | null;
+  constructionYear: SqlDate | null;
+  ownType: OwnershipType;
+  registrationDate: SqlDate | null;
+  totalMileage: number | null;
+  operationalStatus: OperationalStatus;
+  images: ImageSummaryDto[];
+}
+
+/** Item of `GET /vehicle/van/all`. */
+export interface VanGetAllDto {
+  id: UUID;
+  licensePlate: string;
+  vin: string;
+  ownershipType: OwnershipType;
+  totalMileage: number | null;
+  operationalStatus: OperationalStatus;
+}
+
+/** Response of `GET /vehicle/van/{id}`. */
+export interface VanPageDto {
+  id: UUID;
+  licensePlate: string;
+  vin: string;
+  status: OperationalStatus;
+  brand: string;
+  model: string | null;
+  constructionYear: SqlDate | null;
+  ownType: OwnershipType;
+  registrationDate: SqlDate | null;
+  totalMileage: number | null;
+  lastPTI: SqlDate | null;
+  profileImages: ImageProfileDto[];
+}
+
+// ---------------------------------------------------------------------------
+// Reports — /report
+// ---------------------------------------------------------------------------
+
+/** Body for `POST /report/create`. */
+export interface ReportAddDto {
+  title: string;
+  description?: string;
+  createdAt?: LocalDateTimeInput;
+  updatedAt?: LocalDateTimeInput;
+  status?: string;
+  type?: string;
+  images?: ImageReportDto[];
+  vehicle: VehicleDto;
+}
+
+/** Body for `PUT /report/{id}` (partial update). */
+export interface ReportUpdateDto {
+  title?: string;
+  description?: string;
+  createdAt?: LocalDateTimeInput;
+  updatedAt?: LocalDateTimeInput;
+  status?: string;
+  type?: string;
+  images?: ImageReportDto[];
+  vehicle?: VehicleDto;
+}
+
+/** Response of create/update report. */
+export interface ReportSummaryDto {
+  id: UUID;
+  title: string;
+  description: string | null;
+  createdAt: LocalDateTime | null;
+  updatedAt: LocalDateTime | null;
+  status: string | null;
+  type: string | null;
+  images: ImageReportDto[];
+  vehicle: VehicleDto;
+}
+
+// ---------------------------------------------------------------------------
+// Report damage — /report/damage
+// ---------------------------------------------------------------------------
+
+/** Body for `POST /report/damage/create` (same shape as `ReportAddDto`). */
+export type DamageReportAddDto = ReportAddDto;
+
+// ---------------------------------------------------------------------------
+// Entity responses (GET /report/all, GET /report/{id}, GET /report/damage/all)
+// ---------------------------------------------------------------------------
+
+/**
+ * Image as embedded in entity responses.
+ *
+ * Entity responses may nest the parent `report`, which in turn nests `vehicle`.
+ * Use only the fields the UI needs to avoid walking the whole graph.
+ */
+export interface ImageReportEntity {
+  id: UUID;
+  path: string | null;
+  width: number | null;
+  height: number | null;
+  report?: ReportInspection | ReportDamage;
+}
+
+/** Vehicle as embedded in entity responses. */
+export interface VehicleEntity {
+  id: UUID;
+  operationalStatus: OperationalStatus;
+  brand: string;
+  model: string | null;
+  constructionYear: SqlDate | null;
+  ownType: OwnershipType;
+  registrationDate: SqlDate | null;
+  totalMileage: number | null;
+  images: ImageProfileDto[];
+  reportInspections: ReportInspection[];
+  reportDamages: ReportDamage[];
+}
+
+/** Inspection report entity (`GET /report/all`, `GET /report/{id}`). */
+export interface ReportInspection {
+  id: UUID;
+  title: string;
+  description: string | null;
+  createdAt: LocalDateTime | null;
+  updatedAt: LocalDateTime | null;
+  status: string | null;
+  type: string | null;
+  images: ImageReportEntity[];
+  vehicle: VehicleEntity | null;
+}
+
+/** Damage report entity (`GET /report/damage/all`). */
+export interface ReportDamage {
+  id: UUID;
+  title: string;
+  description: string | null;
+  createdAt: LocalDateTime | null;
+  updatedAt: LocalDateTime | null;
+  status: string | null;
+  type: string | null;
+  images: ImageReportEntity[];
+  vehicle: VehicleEntity | null;
+}
+
+// ---------------------------------------------------------------------------
+// Alerts — frontend-only
+// ---------------------------------------------------------------------------
+
+/**
+ * Alert shown by the Alerts plugin.
+ *
+ * There is no backend endpoint for alerts yet; this shape exists so the
+ * frontend can follow the design. It will be replaced by the API contract once
+ * the backend exposes it.
+ */
+export interface Alert {
+  id: UUID;
+  vehicleId: UUID;
+  licensePlate: string;
+  vin: string;
+  type: 'ExpiringTUV' | 'NewDamage' | string;
+  title: string;
+  message: string;
+}
+
+// ---------------------------------------------------------------------------
+// Errors
+// ---------------------------------------------------------------------------
+
+/** Shape returned by the API for any `4xx`/`5xx` response. */
+export interface ApiError {
+  code: number;
+  reason: string;
+  message: string;
+}

@@ -8,7 +8,7 @@ import {
   SkeletonRowComponent,
   StatItemComponent,
 } from '../../../plugin-sdk';
-import {VanPageDto, VanSummary} from '../../../models/fleet.models';
+import type {VanGetAllDto} from '../../../models/models';
 import { VehicleRowComponent } from '../components/vehicle-row/vehicle-row.component';
 import { FleetDataService } from './fleet-data.service';
 
@@ -42,7 +42,7 @@ export class FleetPageComponent {
     this.data.ensureLoadedSummaryVans();
   }
 
-  openVehicle(vehicle: VanSummary): void {
+  openVehicle(vehicle: VanGetAllDto): void {
     void this.router.navigate(['/plugins', 'fleet', 'vehicle', vehicle.id]);
   }
 }

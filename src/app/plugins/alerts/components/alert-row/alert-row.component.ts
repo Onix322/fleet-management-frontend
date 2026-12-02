@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RowComponent } from '../../../../plugin-sdk';
 import type { RowCell } from '../../../../plugin-sdk';
-import { Alert } from '../../../../models/fleet.models';
+import { Alert } from '../../../../models/models';
 
 /**
  * Fleet domain row. Maps an {@link Alert} to the generic SDK row, so the SDK

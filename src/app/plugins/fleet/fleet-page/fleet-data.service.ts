@@ -1,12 +1,12 @@
 import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
 import {LazyDataStore} from '../../../plugin-sdk';
-import {VanSummary, VanPageDto, ImageProfile} from '../../../models/fleet.models';
+import type {ImageProfileDto, VanGetAllDto, VanPageDto} from '../../../models/models';
 import {HttpClient} from '@angular/common/http';
 import {Subscribable, Unsubscribable, map} from 'rxjs';
 
 @Service()
 export class FleetDataService implements OnDestroy {
-  private readonly storeVans = new LazyDataStore<readonly VanSummary[]>(() => this.getVans(), {
+  private readonly storeVans = new LazyDataStore<readonly VanGetAllDto[]>(() => this.getVans(), {
     cacheKey: 'fleet.plugin.fleet',
   });
 
@@ -73,7 +73,7 @@ export class FleetDataService implements OnDestroy {
     this.storeVanPage.ensureLoaded(id);
   }
 
-  ensureLoadedProfileImages(image: ImageProfile): void {
+  ensureLoadedProfileImages(image: ImageProfileDto): void {
     if (!image?.id) {
       return;
     }
@@ -105,10 +105,8 @@ export class FleetDataService implements OnDestroy {
     return this.storeVanPage.refresh();
   }
 
-  private getVans(): Subscribable<VanSummary[]> {
-    //await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
-    //return VEHICLES;
-    return this.http.get<VanSummary[]>("/api/vehicle/van/all")
+  private getVans(): Subscribable<VanGetAllDto[]> {
+    return this.http.get<VanGetAllDto[]>('/api/vehicle/van/all');
   }
 
   private getVanPage(id: string): Subscribable<VanPageDto> {

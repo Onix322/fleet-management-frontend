@@ -4,7 +4,7 @@ import {
   SectionHeaderComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
-import { Report } from '../../../models/fleet.models';
+import type { ReportInspection } from '../../../models/models';
 import { ReportRowComponent } from './report-row/report-row.component';
 import { ReportsDataService } from '../inspection-report/reports-data.service';
 
@@ -40,7 +40,7 @@ export class ReportsDashboardSectionComponent {
     }
   }
 
-  toggle(report: Report): void {
+  toggle(report: ReportInspection): void {
     this.expandedReportId.update((id) => (id === report.id ? null : report.id));
   }
 }

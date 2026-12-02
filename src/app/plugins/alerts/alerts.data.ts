@@ -1,4 +1,4 @@
-import { Alert } from '../../models/fleet.models';
+import { Alert } from '../../models/models';
 
 export const ALERTS: readonly Alert[] = [
   {

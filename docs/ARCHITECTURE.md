@@ -479,7 +479,7 @@ Consequences:
 Example: a "Drivers" plugin.
 
 1. **Create the folder** `src/app/plugins/drivers/`.
-2. **Model + data**: add the type in `models/fleet.models.ts` (if it's shared
+2. **Model + data**: add the type in `models/models.ts` (if it's shared
    domain) and a `drivers.data.ts` with mocks.
 3. **Data service** with `LazyDataStore`:
 

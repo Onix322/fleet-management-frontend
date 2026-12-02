@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { ExpandableRowComponent } from '../../../../plugin-sdk';
-import type { DamageReport } from '../../../../models/damage.models';
+import type { DamageItem } from '../../../../plugin-sdk';
 import { toDamageExpandableRow } from '../../../../models/damage-row.mapper';
 
 /**
@@ -18,11 +18,11 @@ import { toDamageExpandableRow } from '../../../../models/damage-row.mapper';
   styleUrl: './damage-row.component.css',
 })
 export class DamageRowComponent {
-  readonly damage = input.required<DamageReport>();
+  readonly damage = input.required<DamageItem>();
   readonly expanded = input(false);
-  /** Choose the first collapsed cell: the damage side or the vehicle. */
-  readonly primary = input<'side' | 'vehicle'>('side');
-  readonly rowClick = output<DamageReport>();
+  /** Choose the first collapsed cell: the damage or the vehicle. */
+  readonly primary = input<'damage' | 'vehicle'>('damage');
+  readonly rowClick = output<DamageItem>();
 
   protected readonly row = computed(() =>
     toDamageExpandableRow(this.damage(), this.primary()),

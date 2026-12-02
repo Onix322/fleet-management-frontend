@@ -1,44 +1,99 @@
 import type { ExpandableRowModel, RowCell } from '../plugin-sdk';
-import type { Report } from './fleet.models';
+import type { LocalDateTime, ReportInspection } from './models';
 
 const FALLBACK_IMAGE = 'assets/img/full-image.png';
 
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** Short, locale-independent date for a `LocalDateTime` response tuple. */
+export function reportDate(value: LocalDateTime | null): string {
+  if (!value || value.length < 3) {
+    return '—';
+  }
+
+  const [year, month, day] = value;
+  return `${String(day).padStart(2, '0')} ${MONTHS[month - 1]} ${year}`;
+}
+
+/** The inspection window, derived from the report timestamps. */
+export function reportPeriod(report: ReportInspection): string {
+  const created = reportDate(report.createdAt);
+  const updated = reportDate(report.updatedAt);
+
+  if (created === updated) {
+    return created;
+  }
+
+  return `${created} – ${updated}`;
+}
+
 /** Human-readable label for the report status. */
-export function reportStatusLabel(report: Report): string {
+export function reportStatusLabel(report: ReportInspection): string {
+  if (!report.status) {
+    return '—';
+  }
+
   return report.status === 'InProgress' ? 'In Progress' : report.status;
 }
 
 /**
- * Projects the API contract into the generic SDK row model.
+ * Projects the API inspection-report contract into the generic SDK row model.
  *
  * Lives next to the contract (not in the SDK) so the dev kit stays free of
  * fleet-specific types, and every consumer formats the report the same way.
  */
 export function toReportExpandableRow(
-  report: Report,
+  report: ReportInspection,
   primary: 'vehicle' | 'period' = 'vehicle',
 ): ExpandableRowModel {
   const status = reportStatusLabel(report);
+  const period = reportPeriod(report);
+  const type = report.type ?? 'Inspection';
+  const vehicle = report.vehicle;
+  const vehicleLabel = vehicle
+    ? `${vehicle.brand}${vehicle.model ? ` ${vehicle.model}` : ''}`
+    : 'Unknown vehicle';
 
-  const cells: RowCell[] = [
+  const cells: RowCell[] =
     primary === 'period'
-      ? { primary: report.period }
-      : { primary: report.licensePlate, secondary: report.vin },
-    { primary: `${report.damageCount} Damages` },
-    { primary: report.frequency },
-    { primary: status, align: 'end', chevron: true },
-  ];
+      ? [
+          { primary: period },
+          { primary: report.title, secondary: type },
+          { primary: vehicleLabel },
+          { primary: status, align: 'end', chevron: true },
+        ]
+      : [
+          { primary: vehicleLabel, secondary: type },
+          { primary: report.title, secondary: report.description ?? undefined },
+          { primary: period },
+          { primary: status, align: 'end', chevron: true },
+        ];
 
-  const images = report.imageUrls?.filter(Boolean) ?? [];
+  const images = (report.images ?? [])
+    .map((image) => image.path)
+    .filter((path): path is string => Boolean(path));
 
   return {
     cells,
-    title: report.licensePlate,
-    subtitle: report.vin,
-    meta: report.frequency,
-    metaDetail: `(${report.damageCount} Damages)`,
-    note: report.period,
+    title: vehicleLabel,
+    subtitle: report.title,
+    meta: type,
+    metaDetail: `(${status})`,
+    note: report.description ?? period,
     statusLabel: status,
-    images: images.length > 0 ? images : [report.imageUrl || FALLBACK_IMAGE],
+    images: images.length > 0 ? images : [FALLBACK_IMAGE],
   };
 }

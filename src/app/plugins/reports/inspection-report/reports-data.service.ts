@@ -1,17 +1,17 @@
-import {computed, inject, Service} from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
 import { LazyDataStore } from '../../../plugin-sdk';
-import { Report } from '../../../models/fleet.models';
-import { REPORTS } from './reports.data';
-import {HttpClient} from '@angular/common/http';
-import {of, Subscribable, Unsubscribable} from 'rxjs';
-
-const LOAD_DELAY_MS = 700;
+import type { ReportInspection } from '../../../models/models';
+import { HttpClient } from '@angular/common/http';
+import { Subscribable, Unsubscribable } from 'rxjs';
 
 @Service()
 export class ReportsDataService {
-  private readonly store = new LazyDataStore<readonly Report[]>(() => this.fetchReports(), {
-    cacheKey: 'fleet.plugin.reports',
-  });
+  private readonly store = new LazyDataStore<readonly ReportInspection[]>(
+    () => this.fetchReports(),
+    {
+      cacheKey: 'fleet.plugin.reports',
+    },
+  );
 
   /** True only until the first successful fetch; revisits use the cache. */
   readonly loading = this.store.initialLoading;
@@ -21,7 +21,10 @@ export class ReportsDataService {
 
   readonly reports = computed(() => this.store.data() ?? []);
   readonly totalDamages = computed(() =>
-    this.reports().reduce((total, report) => total + report.damageCount, 0),
+    this.reports().reduce(
+      (total, report) => total + (report.vehicle?.reportDamages.length ?? 0),
+      0,
+    ),
   );
   readonly inProgress = computed(
     () => this.reports().filter((report) => report.status === 'InProgress').length,
@@ -38,8 +41,7 @@ export class ReportsDataService {
     return this.store.refresh();
   }
 
-  private fetchReports(): Subscribable<readonly Report[]> {
-    // Replace this with the real HTTP call; the component API stays identical.
-    return of(REPORTS);
+  private fetchReports(): Subscribable<readonly ReportInspection[]> {
+    return this.http.get<ReportInspection[]>('/api/report/all');
   }
 }

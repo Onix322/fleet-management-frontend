@@ -3,32 +3,27 @@ import { Unsubscribable } from 'rxjs';
 import { createCapability } from './capability';
 
 /**
- * Lifecycle of a damage once it reaches the fleet office.
- *
- * The SDK keeps its own projection so it never depends on the application
- * domain models. Providers and consumers map to/from their own contracts.
- */
-export type DamageItemStatus = 'NEW' | 'ACKNOWLEDGED' | 'REPAIRED' | 'CHARGED';
-
-/**
  * A self-describing damage that does not leak the owner's internal model.
  * This is the shape exchanged between the plugin that owns damages and the
  * plugins that display them (for example the vehicle page).
+ *
+ * It mirrors the fields the backend exposes for a damage report; the owner
+ * maps its `ReportDamage` DTO into this projection at the plugin boundary.
  */
 export interface DamageItem {
   id: string;
-  vehicleId: string;
+  /** Owning vehicle, when the report carries one. */
+  vehicleId: string | null;
   /** Denormalised vehicle identity so a list can lead with it. */
-  plate: string;
-  vin: string;
-  occurredAt: number | null;
-  reportedAt: number;
-  reportedBy: string;
-  mileage: number;
-  /** Side/perimeter of the vehicle, as reported by the owner. */
-  side: string;
-  description: string;
-  status: DamageItemStatus;
+  vehicleLabel: string;
+  title: string;
+  description: string | null;
+  type: string | null;
+  status: string | null;
+  /** When the damage was reported (epoch milliseconds). */
+  reportedAt: number | null;
+  /** When the report was last updated (epoch milliseconds). */
+  updatedAt: number | null;
   photos: readonly string[];
 }
 
@@ -45,4 +40,4 @@ export interface DamageFeedProvider {
   refresh(): Unsubscribable;
 }
 
-export const DAMAGE_FEED_CAPABILITY = createCapability<DamageFeedProvider>('damages.feed', 1);
+export const DAMAGE_FEED_CAPABILITY = createCapability<DamageFeedProvider>('damages.feed', 2);

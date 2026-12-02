@@ -50,19 +50,19 @@
 }
 
 .hero-media {
+  position: relative;
   grid-column: 1;
   grid-row: 2 / 5;
-  display: grid;
-  place-items: center;
   width: 100%;
-  aspect-ratio: 688 / 411;
   border-radius: var(--radius-thumb);
-  background: var(--color-thumb-bg);
   overflow: hidden;
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-capsule);
+  aspect-ratio: var(--image-aspect-ratio, 4 / 3);
 }
 
 .hero-media app-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }

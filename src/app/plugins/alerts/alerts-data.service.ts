@@ -1,6 +1,6 @@
 import { computed, Service } from '@angular/core';
 import { LazyDataStore } from '../../plugin-sdk';
-import { Alert } from '../../models/fleet.models';
+import { Alert } from '../../models/models';
 import { ALERTS } from './alerts.data';
 import {BehaviorSubject, from, of, Subscribable, Unsubscribable} from 'rxjs';
 

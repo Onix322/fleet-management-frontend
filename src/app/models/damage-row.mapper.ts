@@ -1,21 +1,9 @@
 import type { ExpandableRowModel, RowCell } from '../plugin-sdk';
-import type { InspectionPerimeter } from './fleet.models';
-import type { DamageReport, DamageStatus } from './damage.models';
+import type { DamageItem } from '../plugin-sdk';
 
 const FALLBACK_IMAGE = 'assets/img/full-image.png';
 
-const SIDE_LABELS: Record<InspectionPerimeter, string> = {
-  FRONT_LEFT: 'Front left',
-  FRONT: 'Front',
-  FRONT_RIGHT: 'Front right',
-  RIGHT: 'Right',
-  REAR_RIGHT: 'Rear right',
-  REAR: 'Rear',
-  REAR_LEFT: 'Rear left',
-  LEFT: 'Left',
-};
-
-const STATUS_LABELS: Record<DamageStatus, string> = {
+const STATUS_LABELS: Record<string, string> = {
   NEW: 'New',
   ACKNOWLEDGED: 'Acknowledged',
   REPAIRED: 'Repaired',
@@ -38,21 +26,21 @@ const MONTHS = [
 ];
 
 /** Short, locale-independent date (14 Nov 2026). */
-export function damageDate(ms: number): string {
+export function damageDate(ms: number | null): string {
+  if (ms == null) {
+    return '—';
+  }
+
   const date = new Date(ms);
   return `${String(date.getDate()).padStart(2, '0')} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-export function damageSideLabel(side: InspectionPerimeter): string {
-  return SIDE_LABELS[side];
-}
+export function damageStatusLabel(status: string | null): string {
+  if (!status) {
+    return '—';
+  }
 
-export function damageStatusLabel(status: DamageStatus): string {
-  return STATUS_LABELS[status];
-}
-
-export function damageMileage(mileage: number): string {
-  return `${mileage.toLocaleString('en-US')} km`;
+  return STATUS_LABELS[status] ?? status;
 }
 
 /**
@@ -64,42 +52,50 @@ export function damageMileage(mileage: number): string {
  * every photo of the damage.
  */
 export function toDamageExpandableRow(
-  damage: DamageReport,
-  primary: 'side' | 'vehicle' = 'side',
+  damage: DamageItem,
+  primary: 'damage' | 'vehicle' = 'damage',
 ): ExpandableRowModel {
-  const side = damageSideLabel(damage.side);
   const status = damageStatusLabel(damage.status);
   const reported = damageDate(damage.reportedAt);
-  const mileage = damageMileage(damage.mileage);
+  const type = damage.type ?? 'Damage';
 
   const cells: RowCell[] =
     primary === 'vehicle'
       ? [
-          { primary: damage.licensePlate, secondary: damage.vin },
-          { primary: `${side} damage`, secondary: damage.description || undefined },
+          { primary: damage.vehicleLabel, secondary: type },
+          {
+            primary: damage.title,
+            secondary: damage.description ?? undefined,
+          },
           { primary: reported },
           { primary: status, align: 'end', chevron: true },
         ]
       : [
-          { primary: `${side} damage`, secondary: damage.description || undefined },
+          {
+            primary: damage.title,
+            secondary: damage.description ?? undefined,
+          },
           { primary: reported, secondary: 'Reported' },
-          { primary: mileage },
+          { primary: damage.vehicleLabel },
           { primary: status, align: 'end', chevron: true },
         ];
 
-  const filtered = damage.imageUrls.filter(Boolean);
+  const filtered = damage.photos.filter(Boolean);
   const images = filtered.length > 0 ? filtered : [FALLBACK_IMAGE];
 
   return {
     cells,
-    title: primary === 'vehicle' ? damage.licensePlate : `${side} damage`,
-    subtitle: primary === 'vehicle' ? `${side} · ${mileage}` : mileage,
+    title: primary === 'vehicle' ? damage.vehicleLabel : damage.title,
+    subtitle:
+      primary === 'vehicle'
+        ? `${damage.title} · ${damage.vehicleLabel}`
+        : damage.vehicleLabel,
     meta: reported,
-    metaDetail: `(reported by ${damage.reportedBy})`,
-    note: damage.description,
+    metaDetail: `(${type})`,
+    note: damage.description ?? undefined,
     statusLabel: status,
     thumbnail: images[0],
-    thumbnailAlt: `${side} damage photo`,
+    thumbnailAlt: `${damage.title} photo`,
     images,
   };
 }

@@ -1,48 +1,82 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   CapabilityRegistryService,
   DAMAGE_FEED_CAPABILITY,
   provideFleetPlugins,
 } from '../../plugin-sdk';
+import type { ReportDamage } from '../../models/models';
 import { damagesPlugin } from './damages.plugin';
 
+const DAMAGE: ReportDamage = {
+  id: 'd1',
+  title: 'Scratch on the rear door',
+  description: 'Paint chipped.',
+  createdAt: [2026, 11, 14, 9, 0, 0, 0],
+  updatedAt: null,
+  status: 'NEW',
+  type: 'Damage',
+  images: [
+    { id: 'i1', path: 'a.png', width: 100, height: 100 },
+    { id: 'i2', path: null, width: null, height: null },
+  ],
+  vehicle: {
+    id: 'v1',
+    operationalStatus: 'ACTIVE',
+    brand: 'Mercedes-Benz',
+    model: 'Sprinter',
+    constructionYear: 1614556800000,
+    ownType: 'OWNED',
+    registrationDate: 1614556800000,
+    totalMileage: 124300,
+    images: [],
+    reportInspections: [],
+    reportDamages: [],
+  },
+};
+
 describe('damage feed capability', () => {
+  let http: HttpTestingController;
+
   beforeEach(() => {
     sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideFleetPlugins([damagesPlugin]),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
+    http.verify();
     TestBed.resetTestingModule();
   });
 
   it('exposes the owner data as the SDK contract', () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideFleetPlugins([damagesPlugin])],
-    });
-
     const registry = TestBed.inject(CapabilityRegistryService);
     const feed = registry.consume(DAMAGE_FEED_CAPABILITY);
 
     expect(feed).not.toBeNull();
 
     feed!.ensureLoaded();
+    http.expectOne('/api/report/damage/all').flush([DAMAGE]);
 
     const damages = feed!.damages();
-    expect(damages.length).toBeGreaterThan(0);
-    expect(damages[0].vehicleId).toBeTruthy();
-    expect(damages[0].plate).toBeTruthy();
-    expect(Array.isArray(damages[0].photos)).toBe(true);
+    expect(damages).toHaveLength(1);
+    expect(damages[0].vehicleId).toBe('v1');
+    expect(damages[0].vehicleLabel).toBe('Mercedes-Benz Sprinter');
+    expect(damages[0].photos).toEqual(['a.png']);
   });
 
   it('filters the feed by vehicle without leaking other vehicles', () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideFleetPlugins([damagesPlugin])],
-    });
-
     const registry = TestBed.inject(CapabilityRegistryService);
     const feed = registry.consume(DAMAGE_FEED_CAPABILITY)!;
     feed.ensureLoaded();
+    http.expectOne('/api/report/damage/all').flush([DAMAGE]);
 
     const vehicleId = feed.damages()[0]?.vehicleId;
     const forVehicle = feed.damages().filter((damage) => damage.vehicleId === vehicleId);

@@ -31,7 +31,7 @@
     <app-section-header title="Photos"/>
     <div class="gallery-skeleton">
       @for (tile of skeletonTiles; track tile) {
-        <app-skeleton width="273px" height="222px" radius="var(--radius-thumb)"/>
+        <app-skeleton width="273px" height="154px" radius="var(--radius-thumb)"/>
       }
     </div>
   </section>
@@ -62,19 +62,21 @@
       </div>
 
       <div class="hero-media">
-        <app-image [src]="mainImageProfile()" alt="Vehicle photo" fit="fill" loading="eager" />
+        <app-image [src]="mainImageProfile()" alt="Vehicle photo" fit="cover" loading="eager" />
       </div>
 
-      <h2 class="vehicle-model-title">{{ vehicle.details.model ?? 'Vehicle profile' }}</h2>
+      <h2 class="vehicle-model-title">{{ vehicle.model ?? 'Vehicle profile' }}</h2>
 
       <div class="facts">
         <p>
           <strong>Kilometers: </strong>
-          <span>{{ vehicle.details.totalMileage | number }} km</span>
+          <span>
+            {{ vehicle.totalMileage == null ? '—' : (vehicle.totalMileage | number) + ' km' }}
+          </span>
         </p>
         <p>
           <strong>Ownership Type: </strong>
-          <span>{{ vehicle.details.ownType }}</span>
+          <span>{{ vehicle.ownType }}</span>
         </p>
         <p>
           <strong>VIN: </strong>
@@ -82,15 +84,15 @@
         </p>
         <p>
           <strong>Year of construction: </strong>
-          <span>{{ parseDate(vehicle.details.constructionYear) }}</span>
+          <span>{{ parseDate(vehicle.constructionYear) }}</span>
         </p>
         <p>
           <strong>Brand: </strong>
-          <span>{{ vehicle.details.brand }}</span>
+          <span>{{ vehicle.brand }}</span>
         </p>
         <p>
           <strong>Model: </strong>
-          <span>{{ vehicle.details.model ?? '—' }}</span>
+          <span>{{ vehicle.model ?? '—' }}</span>
         </p>
         <p>
           <strong>Status: </strong>

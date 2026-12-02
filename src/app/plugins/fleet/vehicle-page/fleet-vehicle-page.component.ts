@@ -16,10 +16,7 @@ import {
   SkeletonComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
-import {ImageProfile, InspectionPerimeter, Report, VanPageDto, VanSummary} from '../../../models/fleet.models';
-import type {DamageReport} from '../../../models/damage.models';
-import {toDamageReport} from '../../../models/damage-feed.mapper';
-import {toReportExpandableRow} from '../../../models/report-row.mapper';
+import type {DamageItem} from '../../../plugin-sdk';
 import {FleetDataService} from '../fleet-page/fleet-data.service';
 import {DamageRowComponent} from '../components/damage-row/damage-row.component';
 
@@ -87,15 +84,15 @@ export class FleetVehiclePageComponent {
 
   readonly mainImageProfile = computed(() => this.data.mainImageProfile())
 
-  readonly damages = computed<readonly DamageReport[]>(() => {
+  readonly damages = computed<readonly DamageItem[]>(() => {
     const vehicleId = this.vehicleId();
     if (!vehicleId) {
       return [];
     }
 
-    return (this.damageFeed?.damages() ?? [])
-      .filter((damage) => damage.vehicleId === vehicleId)
-      .map(toDamageReport);
+    return (this.damageFeed?.damages() ?? []).filter(
+      (damage) => damage.vehicleId === vehicleId,
+    );
   });
   readonly damagesLoading = computed(() => this.damageFeed?.loading() ?? false);
   readonly expandedDamageId = signal<string | null>(null);
@@ -104,16 +101,15 @@ export class FleetVehiclePageComponent {
   readonly skeletonFacts = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly skeletonRows = [1, 2];
 
-  //toggle(report: Report): void {
-  // this.expandedReportId.update((id) => (id === report.id ? null : report.id));
-  //}
-
-  toggleDamage(damage: DamageReport): void {
+  toggleDamage(damage: DamageItem): void {
     this.expandedDamageId.update((id) => (id === damage.id ? null : damage.id));
   }
 
-  parseDate(date: number): string {
-    let parsedDate = new Date(date);
-    return parsedDate.toLocaleDateString('en-US', {formatMatcher: "basic"})
+  parseDate(date: number | null): string {
+    if (date == null) {
+      return '—';
+    }
+
+    return new Date(date).toLocaleDateString('en-US', {formatMatcher: 'basic'});
   }
 }

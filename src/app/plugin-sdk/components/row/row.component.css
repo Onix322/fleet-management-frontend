@@ -34,7 +34,7 @@
 
 .row-media {
   width: var(--row-media-width, clamp(56px, calc(84 * var(--u)), 84px));
-  aspect-ratio: var(--row-media-aspect, 4 / 3);
+  aspect-ratio: var(--row-media-aspect, var(--image-aspect-ratio, 4 / 3));
   border-radius: var(--row-media-radius, var(--radius-thumb));
   overflow: hidden;
   background: var(--color-thumb-bg);

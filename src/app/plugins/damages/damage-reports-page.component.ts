@@ -8,7 +8,8 @@ import {
   SkeletonRowComponent,
   StatItemComponent,
 } from '../../plugin-sdk';
-import type { DamageReport } from '../../models/damage.models';
+import type { ReportDamage } from '../../models/models';
+import { toDamageItem } from './damage-feed.mapper';
 import { toDamageExpandableRow } from '../../models/damage-row.mapper';
 import { DamageReportsDataService } from './damage-reports-data.service';
 
@@ -46,7 +47,7 @@ export class DamageReportsPageComponent {
   readonly entries = computed(() =>
     this.data.damages().map((damage) => ({
       damage,
-      row: toDamageExpandableRow(damage, 'vehicle'),
+      row: toDamageExpandableRow(toDamageItem(damage), 'vehicle'),
     })),
   );
 
@@ -54,7 +55,7 @@ export class DamageReportsPageComponent {
     this.data.ensureLoaded();
   }
 
-  toggle(damage: DamageReport): void {
+  toggle(damage: ReportDamage): void {
     this.expandedDamageId.update((id) => (id === damage.id ? null : damage.id));
   }
 }

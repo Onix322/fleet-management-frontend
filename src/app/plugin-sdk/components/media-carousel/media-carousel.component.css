@@ -17,10 +17,6 @@
   --tile-gap: clamp(8px, calc(22 * var(--u)), 22px);
 }
 
-:host(.compact) .tile {
-  aspect-ratio: 225 / 174;
-}
-
 :host(.compact) .tile app-image {
   filter: var(--thumb-image-filter);
 }
@@ -44,18 +40,19 @@
 }
 
 .tile {
+  position: relative;
   flex: 0 0 var(--tile-width);
   width: var(--tile-width);
-  aspect-ratio: 273 / 222;
+  aspect-ratio: var(--image-aspect-ratio, 4 / 3);
   background: var(--color-thumb-bg);
   border-radius: var(--radius-thumb);
-  display: grid;
-  place-items: center;
   overflow: hidden;
   scroll-snap-align: start;
 }
 
 .tile app-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
