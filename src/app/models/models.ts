@@ -52,6 +52,10 @@ export interface ImageProfileDto {
   path: string;
   name: string;
   inspectionPerimeter: InspectionPerimeter;
+  aspectRatioHeight: number;
+  aspectRatioWidth: number;
+  height: number;
+  width: number;
 }
 
 /** Lightweight image profile, returned by create/update and `GET /image/profile/all`. */
@@ -71,6 +75,10 @@ export interface ImageProfileCreateDto {
   path: string;
   vehicleId: UUID;
   inspectionPerimeter: InspectionPerimeter;
+  aspectRatioHeight: number;
+  aspectRatioWidth: number;
+  height: number;
+  width: number;
 }
 
 /** Body for `PUT /image/profile/{id}` (partial update). */
@@ -238,6 +246,8 @@ export interface ImageReportEntity {
   path: string | null;
   width: number | null;
   height: number | null;
+  aspectRatioHeight: number | null;
+  aspectRatioWidth: number | null;
   report?: ReportInspection | ReportDamage;
 }
 

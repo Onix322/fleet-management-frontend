@@ -9,7 +9,16 @@ const REPORT: ReportInspection = {
   updatedAt: [2026, 10, 27, 9, 0, 0, 0],
   status: 'InProgress',
   type: 'Weekly',
-  images: [{ id: 'i1', path: 'a.png', width: 100, height: 100 }],
+  images: [
+    {
+      id: 'i1',
+      path: 'a.png',
+      width: 100,
+      height: 100,
+      aspectRatioHeight: null,
+      aspectRatioWidth: null,
+    },
+  ],
   vehicle: {
     id: 'v1',
     operationalStatus: 'ACTIVE',
@@ -77,9 +86,30 @@ describe('toReportExpandableRow', () => {
     const row = toReportExpandableRow({
       ...REPORT,
       images: [
-        { id: 'a', path: 'a.png', width: null, height: null },
-        { id: 'b', path: null, width: null, height: null },
-        { id: 'c', path: 'b.png', width: null, height: null },
+        {
+          id: 'a',
+          path: 'a.png',
+          width: null,
+          height: null,
+          aspectRatioHeight: null,
+          aspectRatioWidth: null,
+        },
+        {
+          id: 'b',
+          path: null,
+          width: null,
+          height: null,
+          aspectRatioHeight: null,
+          aspectRatioWidth: null,
+        },
+        {
+          id: 'c',
+          path: 'b.png',
+          width: null,
+          height: null,
+          aspectRatioHeight: null,
+          aspectRatioWidth: null,
+        },
       ],
     });
 

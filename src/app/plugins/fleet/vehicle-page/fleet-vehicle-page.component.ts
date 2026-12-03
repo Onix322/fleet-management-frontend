@@ -82,7 +82,7 @@ export class FleetVehiclePageComponent {
     return this.profileImages().filter((src): src is string => Boolean(src));
   });
 
-  readonly mainImageProfile = computed(() => this.data.mainImageProfile())
+  readonly mainImageProfile = computed(() => this.data.mainImageProfileBlob())
 
   readonly damages = computed<readonly DamageItem[]>(() => {
     const vehicleId = this.vehicleId();

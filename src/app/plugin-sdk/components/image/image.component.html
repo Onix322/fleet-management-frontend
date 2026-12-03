@@ -11,6 +11,7 @@
       [alt]="alt()"
       [style.object-fit]="fit()"
       [attr.loading]="loading()"
+      (load)="onImageLoad($event)"
       decoding="async"
     />
   </button>
@@ -63,6 +64,7 @@
     [alt]="alt()"
     [style.object-fit]="fit()"
     [attr.loading]="loading()"
+    (load)="onImageLoad($event)"
     decoding="async"
   />
 }

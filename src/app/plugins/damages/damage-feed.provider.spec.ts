@@ -18,8 +18,22 @@ const DAMAGE: ReportDamage = {
   status: 'NEW',
   type: 'Damage',
   images: [
-    { id: 'i1', path: 'a.png', width: 100, height: 100 },
-    { id: 'i2', path: null, width: null, height: null },
+    {
+      id: 'i1',
+      path: 'a.png',
+      width: 100,
+      height: 100,
+      aspectRatioHeight: null,
+      aspectRatioWidth: null,
+    },
+    {
+      id: 'i2',
+      path: null,
+      width: null,
+      height: null,
+      aspectRatioHeight: null,
+      aspectRatioWidth: null,
+    },
   ],
   vehicle: {
     id: 'v1',
