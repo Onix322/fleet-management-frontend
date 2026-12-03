@@ -1,19 +1,17 @@
-import type { DamageReport } from './damage.models';
-import { damageDate, damageSideLabel, toDamageExpandableRow } from './damage-row.mapper';
+import type { DamageItem } from '../plugin-sdk';
+import { damageDate, toDamageExpandableRow } from './damage-row.mapper';
 
-const DAMAGE: DamageReport = {
+const DAMAGE: DamageItem = {
   id: 'd1',
   vehicleId: 'v1',
-  licensePlate: 'M AZ 2833',
-  vin: 'WI123JSIDPWE23334',
-  occurredAt: null,
-  reportedAt: new Date(2026, 10, 14).getTime(),
-  reportedBy: 'A. Pop',
-  mileage: 124300,
-  side: 'RIGHT',
-  description: 'Scratch on the rear right door, paint chipped.',
+  vehicleLabel: 'Mercedes-Benz Sprinter',
+  title: 'Scratch on the rear right door',
+  description: 'Paint chipped.',
+  type: 'Damage',
   status: 'NEW',
-  imageUrls: ['a.png', '', 'b.png'],
+  reportedAt: new Date(2026, 10, 14).getTime(),
+  updatedAt: null,
+  photos: ['a.png', '', 'b.png'],
 };
 
 describe('toDamageExpandableRow', () => {
@@ -22,22 +20,22 @@ describe('toDamageExpandableRow', () => {
 
     expect(row.cells).toHaveLength(4);
     expect(row.cells[0]).toEqual({
-      primary: 'Right damage',
-      secondary: 'Scratch on the rear right door, paint chipped.',
+      primary: 'Scratch on the rear right door',
+      secondary: 'Paint chipped.',
     });
     expect(row.cells[1]).toEqual({ primary: '14 Nov 2026', secondary: 'Reported' });
-    expect(row.cells[2]).toEqual({ primary: '124,300 km' });
+    expect(row.cells[2]).toEqual({ primary: 'Mercedes-Benz Sprinter' });
     expect(row.cells[3]).toEqual({ primary: 'New', align: 'end', chevron: true });
   });
 
   it('describes the expanded panel', () => {
     const row = toDamageExpandableRow(DAMAGE);
 
-    expect(row.title).toBe('Right damage');
-    expect(row.subtitle).toBe('124,300 km');
+    expect(row.title).toBe('Scratch on the rear right door');
+    expect(row.subtitle).toBe('Mercedes-Benz Sprinter');
     expect(row.meta).toBe('14 Nov 2026');
-    expect(row.metaDetail).toBe('(reported by A. Pop)');
-    expect(row.note).toBe(DAMAGE.description);
+    expect(row.metaDetail).toBe('(Damage)');
+    expect(row.note).toBe('Paint chipped.');
     expect(row.statusLabel).toBe('New');
   });
 
@@ -46,11 +44,11 @@ describe('toDamageExpandableRow', () => {
 
     expect(row.images).toEqual(['a.png', 'b.png']);
     expect(row.thumbnail).toBe('a.png');
-    expect(row.thumbnailAlt).toBe('Right damage photo');
+    expect(row.thumbnailAlt).toBe('Scratch on the rear right door photo');
   });
 
   it('falls back to the placeholder when the damage has no photos', () => {
-    const row = toDamageExpandableRow({ ...DAMAGE, imageUrls: [] });
+    const row = toDamageExpandableRow({ ...DAMAGE, photos: [] });
 
     expect(row.images).toEqual(['assets/img/full-image.png']);
     expect(row.thumbnail).toBe('assets/img/full-image.png');
@@ -59,18 +57,18 @@ describe('toDamageExpandableRow', () => {
   it('can lead with the vehicle for a fleet-wide damage list', () => {
     const row = toDamageExpandableRow(DAMAGE, 'vehicle');
 
-    expect(row.cells[0]).toEqual({ primary: 'M AZ 2833', secondary: 'WI123JSIDPWE23334' });
+    expect(row.cells[0]).toEqual({ primary: 'Mercedes-Benz Sprinter', secondary: 'Damage' });
     expect(row.cells[1]).toEqual({
-      primary: 'Right damage',
-      secondary: 'Scratch on the rear right door, paint chipped.',
+      primary: 'Scratch on the rear right door',
+      secondary: 'Paint chipped.',
     });
-    expect(row.title).toBe('M AZ 2833');
-    expect(row.subtitle).toBe('Right · 124,300 km');
+    expect(row.title).toBe('Mercedes-Benz Sprinter');
+    expect(row.subtitle).toBe('Scratch on the rear right door · Mercedes-Benz Sprinter');
   });
 
-  it('formats side, status and mileage', () => {
-    expect(damageSideLabel('REAR_LEFT')).toBe('Rear left');
-    expect(damageDate(new Date(2026, 0, 5).getTime())).toBe('05 Jan 2026');
+  it('formats missing dates and unknown statuses', () => {
+    expect(damageDate(null)).toBe('—');
     expect(toDamageExpandableRow({ ...DAMAGE, status: 'CHARGED' }).statusLabel).toBe('Charged');
+    expect(toDamageExpandableRow({ ...DAMAGE, status: 'UNKNOWN' }).statusLabel).toBe('UNKNOWN');
   });
 });

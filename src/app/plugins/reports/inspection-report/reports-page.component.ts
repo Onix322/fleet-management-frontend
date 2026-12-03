@@ -7,7 +7,7 @@ import {
   SkeletonRowComponent,
   StatItemComponent,
 } from '../../../plugin-sdk';
-import { Report } from '../../../models/fleet.models';
+import type { ReportInspection } from '../../../models/models';
 import { ReportRowComponent } from '../components/report-row/report-row.component';
 import { ReportsDataService } from './reports-data.service';
 
@@ -41,7 +41,7 @@ export class ReportsPageComponent {
     this.data.ensureLoaded();
   }
 
-  toggle(report: Report): void {
+  toggle(report: ReportInspection): void {
     this.expandedReportId.update((id) => (id === report.id ? null : report.id));
   }
 }

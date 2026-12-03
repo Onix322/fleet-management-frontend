@@ -24,6 +24,7 @@ export * from './lazy-data-store';
 export * from './capability';
 export * from './capability-registry.service';
 export * from './summary';
+export * from './damage-feed';
 export * from './platform-bus';
 export * from './plugin-context';
 export * from './plugin-runtime.service';

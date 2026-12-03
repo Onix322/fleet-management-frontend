@@ -1,4 +1,4 @@
-import { definePlugin, SDK_VERSION } from '../../plugin-sdk';
+import { definePlugin, DAMAGE_FEED_CAPABILITY, SDK_VERSION } from '../../plugin-sdk';
 import { FleetPageComponent } from './fleet-page/fleet-page.component';
 import { FleetVehiclePageComponent } from './vehicle-page/fleet-vehicle-page.component';
 import { FleetDashboardSectionComponent } from './components/fleet-dashboard-section.component';
@@ -29,7 +29,7 @@ export const fleetPlugin = definePlugin({
       buildInputs: (detailId) => ({ vehicleId: detailId ?? '' }),
     },
   ],
-  requires: [],
+  requires: [DAMAGE_FEED_CAPABILITY],
   provides: [fleetSummaryContribution],
   dashboard: [
     {

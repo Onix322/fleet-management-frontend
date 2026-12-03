@@ -63,6 +63,7 @@
   --size-icon-button: calc(50 * var(--u));
   --size-icon: calc(32 * var(--u));
   --size-icon-sm: calc(26 * var(--u));
+  --image-aspect-ratio: 16 / 9;
 
   /* Motion / transitions
      Defined once and shared unchanged by phone, tablet and desktop, so the

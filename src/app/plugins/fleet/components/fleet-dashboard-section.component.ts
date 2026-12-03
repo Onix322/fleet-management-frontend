@@ -5,7 +5,7 @@ import {
   SectionHeaderComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
-import {VanPageDto, VanSummary} from '../../../models/fleet.models';
+import type {VanGetAllDto} from '../../../models/models';
 import { VehicleRowComponent } from './vehicle-row/vehicle-row.component';
 import { FleetDataService } from '../fleet-page/fleet-data.service';
 import {HttpUrlEncodingCodec} from '@angular/common/http';
@@ -35,7 +35,7 @@ export class FleetDashboardSectionComponent {
     this.data.ensureLoadedSummaryVans();
   }
 
-  openVehicle(vehicle: VanSummary): void {
+  openVehicle(vehicle: VanGetAllDto): void {
     void this.router.navigate(['/plugins', 'fleet', 'vehicle', vehicle.id]);
   }
 }

@@ -1,14 +1,12 @@
 import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
 import {LazyDataStore} from '../../../plugin-sdk';
-import {VanSummary, VanPageDto, ImageProfile} from '../../../models/fleet.models';
-import type {DamageReport} from '../../../models/damage.models';
-import {mockDamages} from '../damages.data';
+import type {ImageProfileDto, VanGetAllDto, VanPageDto} from '../../../models/models';
 import {HttpClient} from '@angular/common/http';
 import {Subscribable, Unsubscribable, map} from 'rxjs';
 
 @Service()
 export class FleetDataService implements OnDestroy {
-  private readonly storeVans = new LazyDataStore<readonly VanSummary[]>(() => this.getVans(), {
+  private readonly storeVans = new LazyDataStore<readonly VanGetAllDto[]>(() => this.getVans(), {
     cacheKey: 'fleet.plugin.fleet',
   });
 
@@ -26,7 +24,16 @@ export class FleetDataService implements OnDestroy {
   private readonly imageStores = new Map<string, LazyDataStore<string>>();
   private readonly imageObjectUrls = new Map<string, string>();
   private readonly imageIds = signal<readonly string[]>([]);
-  private readonly imagePlaceholder: string = "assets/img/camera.png";
+  private readonly imagePlaceHolder: ImageProfileDto = {
+    id: "",
+    path: "assets/img/camera.png",
+    name: "",
+    aspectRatioWidth: 0,
+    aspectRatioHeight: 0,
+    inspectionPerimeter: "FRONT",
+    width: 0,
+    height: 0,
+  };
   private lastVehicleId: string | undefined;
 
   readonly loadingVans = this.storeVans.initialLoading;
@@ -46,17 +53,18 @@ export class FleetDataService implements OnDestroy {
 
   readonly mainImageProfile = computed(() => {
     const vehicle = this.loadedVehicle();
-    if(!vehicle) return this.imagePlaceholder;
+
+    if (!vehicle) return this.imagePlaceHolder;
     const image = vehicle.profileImages.find(img => img.inspectionPerimeter == "FRONT_LEFT")
-    if (!image) return this.imagePlaceholder
-    return this.imageStores.get(image.id)?.data() ?? this.imagePlaceholder
+    if (!image) return this.imagePlaceHolder;
+    return image
   })
 
-  readonly damages = computed<readonly DamageReport[]>(() => {
-    const vehicle = this.loadedVehicle();
-    return vehicle
-      ? mockDamages(vehicle.id, vehicle.licensePlate, vehicle.vin)
-      : [];
+  readonly mainImageProfileBlob = computed(() => {
+    const image = this.mainImageProfile()
+    if (!image) return this.imagePlaceHolder.path;
+    const loadedHeroImage = this.imageStores.get(image.id)?.data();
+    return loadedHeroImage ?? this.imagePlaceHolder.path;
   })
 
   readonly active = computed(
@@ -82,7 +90,7 @@ export class FleetDataService implements OnDestroy {
     this.storeVanPage.ensureLoaded(id);
   }
 
-  ensureLoadedProfileImages(image: ImageProfile): void {
+  ensureLoadedProfileImages(image: ImageProfileDto): void {
     if (!image?.id) {
       return;
     }
@@ -114,10 +122,8 @@ export class FleetDataService implements OnDestroy {
     return this.storeVanPage.refresh();
   }
 
-  private getVans(): Subscribable<VanSummary[]> {
-    //await new Promise<void>((resolve) => setTimeout(resolve, LOAD_DELAY_MS));
-    //return VEHICLES;
-    return this.http.get<VanSummary[]>("/api/vehicle/van/all")
+  private getVans(): Subscribable<VanGetAllDto[]> {
+    return this.http.get<VanGetAllDto[]>('/api/vehicle/van/all');
   }
 
   private getVanPage(id: string): Subscribable<VanPageDto> {

@@ -8,7 +8,7 @@ import {
   SkeletonRowComponent,
   StatItemComponent,
 } from '../../plugin-sdk';
-import { Alert } from '../../models/fleet.models';
+import { Alert } from '../../models/models';
 import { AlertRowComponent } from './components/alert-row/alert-row.component';
 import { AlertsDataService } from './alerts-data.service';
 

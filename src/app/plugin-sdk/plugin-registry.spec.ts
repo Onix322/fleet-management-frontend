@@ -93,6 +93,48 @@ describe('PluginRegistryService nav items', () => {
     expect(item.icon).toBe('assets/img/icon.png');
     expect(item.children).toHaveLength(2);
   });
+
+  it('attaches a page from another plugin to an existing group', () => {
+    const damagesOverview: PluginPage = {
+      id: 'overview',
+      title: 'Damage Reports',
+      component: StubPage,
+      nav: { label: 'Damages', icon: 'assets/img/damage.svg', order: 11, group: 'reports' },
+    };
+
+    const registry = registryWith([
+      plugin({
+        id: 'reports',
+        navGroup: { label: 'Reports', icon: 'assets/img/graph-report.png', order: 10 },
+        pages: [page],
+      }),
+      plugin({ id: 'damages', pages: [damagesOverview] }),
+    ]);
+
+    const [item] = registry.navItems();
+    expect(item.id).toBe('reports');
+    expect(item.link).toBeUndefined();
+    expect(item.children?.map((child) => child.label)).toEqual(['Stub', 'Damages']);
+    expect(item.children?.[1].link).toBe('/plugins/damages');
+  });
+
+  it('keeps a page reachable when the target group is missing', () => {
+    const registry = registryWith([
+      plugin({
+        id: 'damages',
+        pages: [
+          {
+            ...page,
+            nav: { ...page.nav!, group: 'reports' },
+          },
+        ],
+      }),
+    ]);
+
+    const items = registry.navItems();
+    expect(items).toHaveLength(1);
+    expect(items[0].link).toBe('/plugins/damages');
+  });
 });
 
 describe('PluginRegistryService dashboard summaries', () => {

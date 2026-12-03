@@ -59,6 +59,7 @@ export const myPlugin = definePlugin({
       title: 'My Plugin',
       component: MyPluginPageComponent,
       // The presence of `nav` adds the page to the nav pill.
+      // `group` renders it inside another plugin's submenu instead.
       nav: { label: 'My Plugin', icon: 'assets/img/icon.png', order: 40 },
     },
   ],

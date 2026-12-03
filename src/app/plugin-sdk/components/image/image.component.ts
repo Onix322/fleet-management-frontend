@@ -1,5 +1,5 @@
 import {
-  Component,
+  Component, computed,
   DestroyRef,
   ElementRef,
   inject,
@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { ImageFit } from './image.models';
+import type {ImageFit} from './image.models';
 
 /** Must stay in sync with `--duration-base`, the fade used by the preview. */
 const PREVIEW_FADE_MS = 240;
@@ -46,6 +46,7 @@ function round(value: number): number {
   styleUrl: './image.component.css',
   host: {
     '[class.clickable]': 'preview()',
+    '[style.aspect-ratio]': 'cssAspectRatio()',
   },
 })
 export class ImageComponent {
@@ -59,6 +60,42 @@ export class ImageComponent {
   readonly loading = input<'lazy' | 'eager'>('lazy');
   /** Accessible label of the preview trigger. */
   readonly label = input('Open image preview');
+
+  /**
+   * Aspect ratio from the image metadata. The two values are passed in the
+   * order the API stores them (long side first), so they map straight to the
+   * CSS `width / height` slot.
+   *
+   * When omitted, the ratio is measured from the loaded image, which lets a
+   * gallery of mixed photos keep each photo's native proportion.
+   */
+  readonly aspectRatioHeight = input<number | null>(null);
+  readonly aspectRatioWidth = input<number | null>(null);
+
+  /** Natural size read from the decoded image, used when no ratio is given. */
+  private readonly naturalRatio = signal<readonly [number, number] | null>(null);
+
+  protected readonly cssAspectRatio = computed(() => {
+    const height = this.aspectRatioHeight();
+    const width = this.aspectRatioWidth();
+    if (height && width) {
+      return `${height} / ${width}`;
+    }
+
+    const natural = this.naturalRatio();
+    if (natural) {
+      return `${natural[0]} / ${natural[1]}`;
+    }
+
+    return '4 / 3';
+  });
+
+  protected onImageLoad(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (image.naturalWidth && image.naturalHeight) {
+      this.naturalRatio.set([image.naturalWidth, image.naturalHeight]);
+    }
+  }
 
   /** Emitted after the preview modal is shown. */
   readonly previewOpened = output<void>();
