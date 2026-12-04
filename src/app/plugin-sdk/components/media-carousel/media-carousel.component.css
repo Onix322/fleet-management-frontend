@@ -19,10 +19,6 @@
   --tile-gap: clamp(8px, calc(22 * var(--u)), 22px);
 }
 
-:host(.compact) .tile app-image {
-  filter: var(--thumb-image-filter);
-}
-
 .viewport {
   min-width: 0;
   overflow-x: auto;

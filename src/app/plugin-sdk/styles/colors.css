@@ -43,10 +43,8 @@
   --focus-ring-color: var(--color-accent);
 
   /* Theme-dependent asset treatment.
-     The raster icons are solid black PNGs, so dark mode inverts them.
-     `--thumb-image-filter` darkens report thumbnails in the light theme. */
+     The raster icons are solid black PNGs, so dark mode inverts them. */
   --icon-filter: none;
-  --thumb-image-filter: brightness(0.15);
 }
 
 /* Dark palette — starting point, tune the values visually. Every token
@@ -83,5 +81,4 @@
 
   /* Theme-dependent asset treatment */
   --icon-filter: invert(1);
-  --thumb-image-filter: none;
 }

@@ -19,6 +19,8 @@ import {
 import type {DamageItem} from '../../../plugin-sdk';
 import {FleetDataService} from '../fleet-page/fleet-data.service';
 import {DamageRowComponent} from '../components/damage-row/damage-row.component';
+import {INSPECTION_REPORT_FEED_CAPABILITY, ProcessedInspectionReport} from '../../reports/reports-feed';
+import {ReportRowComponent} from '../../reports/components/report-row/report-row.component';
 
 @Component({
   selector: 'app-fleet-vehicle-page',
@@ -36,6 +38,7 @@ import {DamageRowComponent} from '../components/damage-row/damage-row.component'
     SkeletonComponent,
     SkeletonRowComponent,
     AnimateOnChangeDirective,
+    ReportRowComponent,
   ],
   templateUrl: './fleet-vehicle-page.component.html',
   styleUrl: './fleet-vehicle-page.component.css',
@@ -46,17 +49,10 @@ export class FleetVehiclePageComponent {
   private readonly data = inject(FleetDataService);
   private readonly capabilities = inject(CapabilityRegistryService);
 
-  /**
-   * Feed owned by the Damages plugin. Consumed through the typed capability,
-   * so Fleet never imports the provider's service or components. `null` means
-   * the Damages plugin is not installed (the section then shows as empty).
-   */
-  private readonly damageFeed = this.capabilities.consume(DAMAGE_FEED_CAPABILITY);
 
+  // VEHICLE
   readonly loading = this.data.loadingVanPage;
-  readonly dataVersion = computed(
-    () => this.data.version() + (this.damageFeed?.version() ?? 0),
-  );
+
   readonly vehicle = this.data.loadedVehicle;
   readonly profileImages = this.data.loadedProfileImages;
 
@@ -72,17 +68,21 @@ export class FleetVehiclePageComponent {
       ?.profileImages.forEach((image) => this.data.ensureLoadedProfileImages(image))
   })
 
-  private readonly loadDamages = effect(() => {
-    if (this.vehicleId()) {
-      this.damageFeed?.ensureLoaded();
-    }
-  });
-
   readonly photos = computed(() => {
     return this.profileImages().filter((src): src is string => Boolean(src));
   });
 
   readonly mainImageProfile = computed(() => this.data.mainImageProfileBlob())
+
+  // DAMAGES
+  private readonly damageFeed = this.capabilities.consume(DAMAGE_FEED_CAPABILITY);
+
+
+  private readonly loadDamages = effect(() => {
+    if (this.vehicleId()) {
+      this.damageFeed?.ensureLoaded();
+    }
+  });
 
   readonly damages = computed<readonly DamageItem[]>(() => {
     const vehicleId = this.vehicleId();
@@ -95,14 +95,50 @@ export class FleetVehiclePageComponent {
     );
   });
   readonly damagesLoading = computed(() => this.damageFeed?.loading() ?? false);
-  readonly expandedDamageId = signal<string | null>(null);
+  readonly damageExpendedId = signal<string | null>(null);
 
+
+  // INSPECTIONS
+  private readonly inspectionFeed = this.capabilities.consume(INSPECTION_REPORT_FEED_CAPABILITY);
+
+  private readonly loadInspections = effect(() => {
+    if (this.vehicleId()) {
+      this.inspectionFeed?.ensureLoaded();
+    }
+  })
+
+  readonly inspections = computed<readonly ProcessedInspectionReport[]>(() => {
+    const vehicleId = this.vehicleId();
+    if (!vehicleId) {
+      return [];
+    }
+    return (this.inspectionFeed?.reports() ?? []).filter(
+      (report) => report.report.vehicle?.id === vehicleId,
+    );
+  })
+
+  readonly inspectionsLoading = computed(() => this.inspectionFeed?.loading() ?? false);
+  readonly inspectionExpendedId = signal<string | null>(null);
+
+  // skeleton
   readonly skeletonTiles = [1, 2, 3, 4, 5];
   readonly skeletonFacts = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly skeletonRows = [1, 2];
 
+  // data version
+  readonly dataVersion = computed(
+    () => this.data.version() + (this.damageFeed?.version() ?? 0) + (this.inspectionFeed?.version() ?? 0),
+  );
+
   toggleDamage(damage: DamageItem): void {
-    this.expandedDamageId.update((id) => (id === damage.id ? null : damage.id));
+    this.damageExpendedId.update((id) => (id === damage.id ? null : damage.id));
+  }
+
+
+  toggleInspection(inspection: ProcessedInspectionReport): void {
+    this.inspectionExpendedId.update((id) =>
+      id === inspection.report.id ? null : inspection.report.id,
+    );
   }
 
   parseDate(date: number | null): string {

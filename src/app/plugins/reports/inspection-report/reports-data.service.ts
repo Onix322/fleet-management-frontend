@@ -1,11 +1,14 @@
-import { computed, inject, Service } from '@angular/core';
-import { LazyDataStore } from '../../../plugin-sdk';
-import type { ReportInspection } from '../../../models/models';
-import { HttpClient } from '@angular/common/http';
-import { Subscribable, Unsubscribable } from 'rxjs';
+import {computed, effect, inject, OnDestroy, Service, signal} from '@angular/core';
+import {LazyDataStore} from '../../../plugin-sdk';
+import type {ReportInspection} from '../../../models/models';
+import {HttpClient} from '@angular/common/http';
+import {map, Subscribable, Unsubscribable} from 'rxjs';
+import {ProcessedInspectionReport} from '../models';
+
 
 @Service()
-export class ReportsDataService {
+export class ReportsDataService implements OnDestroy {
+
   private readonly store = new LazyDataStore<readonly ReportInspection[]>(
     () => this.fetchReports(),
     {
@@ -13,26 +16,61 @@ export class ReportsDataService {
     },
   );
 
+
+
+  readonly reports = computed(() => this.store.data() ?? [])
+
   /** True only until the first successful fetch; revisits use the cache. */
   readonly loading = this.store.initialLoading;
   readonly refreshing = this.store.refreshing;
   readonly version = this.store.version;
   readonly hasData = this.store.hasData;
 
-  readonly reports = computed(() => this.store.data() ?? []);
-  readonly totalDamages = computed(() =>
-    this.reports().reduce(
-      (total, report) => total + (report.vehicle?.reportDamages.length ?? 0),
-      0,
-    ),
-  );
+  /** Object URLs of the raw report photos, keyed by image id. */
+  private readonly imageUrls = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly requestedImages = new Set<string>();
+  private readonly imageObjectUrls = new Map<string, string>();
+
+  /**
+   * Reports together with their renderable photo URLs. Reading the image-url
+   * signal keeps consumers reactive: rows/carousels update as photos arrive.
+   */
+  readonly processedReports = computed<readonly ProcessedInspectionReport[]>(() => {
+    const urls = this.imageUrls();
+    return this.reports().map((report) => ({
+      report,
+      urls: (report.images ?? [])
+        .map((image) => urls.get(image.id))
+        .filter((url): url is string => Boolean(url)),
+    }));
+  });
+
   readonly inProgress = computed(
     () => this.reports().filter((report) => report.status === 'InProgress').length,
   );
 
   private http: HttpClient = inject(HttpClient);
 
-  /** Lazy: called when a page or widget that needs reports is entered. */
+  constructor() {
+    // Fetch every report photo as soon as the reports arrive, so both the
+    // collapsed thumbnails and the expanded gallery have something to render.
+    effect(() => {
+      for (const report of this.reports()) {
+        for (const image of report.images ?? []) {
+          this.ensureImageLoaded(image.id);
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    for (const url of this.imageObjectUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+    this.imageObjectUrls.clear();
+  }
+
+  /** Lazy: called by a page or widget that needs reports. */
   ensureLoaded(): void {
     this.store.ensureLoaded();
   }
@@ -42,6 +80,33 @@ export class ReportsDataService {
   }
 
   private fetchReports(): Subscribable<readonly ReportInspection[]> {
-    return this.http.get<ReportInspection[]>('/api/report/all');
+    return this.http.get<ReportInspection[]>('/api/report/all')
+  }
+
+  private ensureImageLoaded(id: string): void {
+    if (!id || this.requestedImages.has(id)) {
+      return;
+    }
+
+    this.requestedImages.add(id);
+    this.getImageUrl(id).subscribe({
+      next: (url) => {
+        const previous = this.imageObjectUrls.get(id);
+        if (previous) {
+          URL.revokeObjectURL(previous);
+        }
+        this.imageObjectUrls.set(id, url);
+        this.imageUrls.update((urls) => new Map(urls).set(id, url));
+      },
+      error: () => {
+        // Let a later render retry a photo that failed to load once.
+        this.requestedImages.delete(id);
+      },
+    });
+  }
+
+  private getImageUrl(id: string): Subscribable<string> {
+    return this.http.get(`/api/image/report/raw/${id}`, {responseType: 'blob'})
+      .pipe(map(blob => URL.createObjectURL(blob)));
   }
 }

@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { ExpandableRowComponent } from '../../../../plugin-sdk';
 import type { DamageItem } from '../../../../plugin-sdk';
-import { toDamageExpandableRow } from '../../../../models/damage-row.mapper';
+import { toDamageExpandableRow } from '../../../damages/components/damage-row.mapper';
 
 /**
  * Damages domain row.

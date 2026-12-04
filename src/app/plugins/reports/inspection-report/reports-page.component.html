@@ -14,7 +14,6 @@
   } @else {
     <div class="stats" [appAnimateOnChange]="dataVersion()">
       <app-stat-item label="Reports" [value]="reports().length" unit="Total" />
-      <app-stat-item label="Damages found" [value]="damageTotal()" unit="Reported" />
       <app-stat-item label="In Progress" [value]="inProgress()" unit="Reports" />
     </div>
   }
@@ -28,11 +27,11 @@
         <app-skeleton-row />
       }
     } @else {
-      @for (report of reports(); track report.id) {
+      @for (report of reports(); track report.report.id) {
         <app-report-row
           [report]="report"
-          [expanded]="expandedReportId() === report.id"
-          (rowClick)="toggle(report)"
+          [expanded]="expandedReportId() === report.report.id"
+          (rowClick)="toggle($event)"
         />
       }
     }

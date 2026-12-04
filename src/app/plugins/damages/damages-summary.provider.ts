@@ -25,7 +25,7 @@ function createDamagesSummaryProvider(): SummaryProvider {
       route: '/plugins/damages',
       updatedAt: Date.now(),
       metrics: [
-        { key: 'damages.total', label: 'Damages', value: data.total(), unit: 'Total' },
+        { key: 'damages.total', label: 'Damages', value: data.totalDamages(), unit: 'Total' },
         {
           key: 'damages.new',
           label: 'New',
@@ -37,6 +37,13 @@ function createDamagesSummaryProvider(): SummaryProvider {
           key: 'damages.repaired',
           label: 'Repaired',
           value: data.repaired(),
+          unit: 'Damages',
+          tone: 'positive',
+        },
+        {
+          key: 'damages.total',
+          label: 'Repaired',
+          value: data.totalDamages(),
           unit: 'Damages',
           tone: 'positive',
         },

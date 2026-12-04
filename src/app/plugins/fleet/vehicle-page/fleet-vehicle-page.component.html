@@ -62,7 +62,7 @@
       </div>
 
       <div class="hero-media">
-        <app-image [src]="mainImageProfile()" alt="Vehicle photo" fit="cover" loading="eager" />
+        <app-image [src]="mainImageProfile()" alt="Vehicle photo" fit="cover" loading="eager"/>
       </div>
 
       <h2 class="vehicle-model-title">{{ vehicle.model ?? 'Vehicle profile' }}</h2>
@@ -105,9 +105,9 @@
       </div>
 
       <app-nav-pill orientation="horizontal" class="actions-pill">
-        <app-nav-button icon="assets/img/qr-code.png" label="Show QR code" />
-        <app-nav-button icon="assets/img/edit-pencil.png" label="Edit vehicle" />
-        <app-nav-button icon="assets/img/delete.png" label="Delete vehicle" />
+        <app-nav-button icon="assets/img/qr-code.png" label="Show QR code"/>
+        <app-nav-button icon="assets/img/edit-pencil.png" label="Edit vehicle"/>
+        <app-nav-button icon="assets/img/delete.png" label="Delete vehicle"/>
       </app-nav-pill>
     </div>
   </app-capsule>
@@ -130,7 +130,7 @@
         @for (damage of damages(); track damage.id) {
           <app-damage-row
             [damage]="damage"
-            [expanded]="expandedDamageId() === damage.id"
+            [expanded]="damageExpendedId() === damage.id"
             (rowClick)="toggleDamage($event)"
           />
         }
@@ -141,19 +141,28 @@
   </section>
 
   <section class="section">
-    <app-section-header title="Reports"/>
-    <div class="reports-list">
-      <!--
-      @for (entry of reportRows(); track entry.report.id) {
-        <app-expandable-row
-          [row]="entry.row"
-          [expanded]="expandedReportId() === entry.report.id"
-          (rowClick)="toggle(entry.report)"
-        />
-      }
-      -->
-    </div>
+    <app-section-header title="Inspections"/>
+    @if (inspectionsLoading()) {
+      <div class="damages-list">
+        @for (row of skeletonRows; track row) {
+          <app-skeleton-row/>
+        }
+      </div>
+    } @else if (inspections().length > 0) {
+      <div class="reports-list" [appAnimateOnChange]="dataVersion()">
+        @for (inspection of inspections(); track inspection.report.id) {
+          <app-report-row
+            [report]="inspection"
+            [expanded]="inspectionExpendedId() === inspection.report.id"
+            (rowClick)="toggleInspection($event)"
+          />
+        }
+      </div>
+    } @else {
+      <p class="empty-state">No damages reported for this vehicle.</p>
+    }
   </section>
+
 } @else {
   <app-page-header
     title="Vehicle not found"

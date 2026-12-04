@@ -100,6 +100,7 @@ export interface VehicleDto {
   registrationDate?: SqlDateInput;
   totalMileage?: number;
   operationalStatus?: OperationalStatus;
+  licensePlate?: string;
   images?: ImageProfileDto[];
 }
 
@@ -194,7 +195,6 @@ export interface ReportAddDto {
   createdAt?: LocalDateTimeInput;
   updatedAt?: LocalDateTimeInput;
   status?: string;
-  type?: string;
   images?: ImageReportDto[];
   vehicle: VehicleDto;
 }
@@ -206,7 +206,6 @@ export interface ReportUpdateDto {
   createdAt?: LocalDateTimeInput;
   updatedAt?: LocalDateTimeInput;
   status?: string;
-  type?: string;
   images?: ImageReportDto[];
   vehicle?: VehicleDto;
 }
@@ -219,7 +218,6 @@ export interface ReportSummaryDto {
   createdAt: LocalDateTime | null;
   updatedAt: LocalDateTime | null;
   status: string | null;
-  type: string | null;
   images: ImageReportDto[];
   vehicle: VehicleDto;
 }
@@ -261,6 +259,7 @@ export interface VehicleEntity {
   ownType: OwnershipType;
   registrationDate: SqlDate | null;
   totalMileage: number | null;
+  licensePlate: string | null;
   images: ImageProfileDto[];
   reportInspections: ReportInspection[];
   reportDamages: ReportDamage[];
@@ -274,7 +273,6 @@ export interface ReportInspection {
   createdAt: LocalDateTime | null;
   updatedAt: LocalDateTime | null;
   status: string | null;
-  type: string | null;
   images: ImageReportEntity[];
   vehicle: VehicleEntity | null;
 }
@@ -287,7 +285,6 @@ export interface ReportDamage {
   createdAt: LocalDateTime | null;
   updatedAt: LocalDateTime | null;
   status: string | null;
-  type: string | null;
   images: ImageReportEntity[];
   vehicle: VehicleEntity | null;
 }

@@ -14,8 +14,14 @@ function toEpoch(value: LocalDateTime | null): number | null {
 /**
  * Projects the owner's `ReportDamage` DTO into the SDK contract exchanged with
  * consumers, so the SDK never depends on the application models.
+ *
+ * `photos` is supplied by the data service once it has resolved the raw-image
+ * endpoint into object URLs; without it the API paths are used as a fallback.
  */
-export function toDamageItem(report: ReportDamage): DamageItem {
+export function toDamageItem(
+  report: ReportDamage,
+  photos?: readonly string[],
+): DamageItem {
   const vehicle = report.vehicle;
 
   return {
@@ -26,12 +32,14 @@ export function toDamageItem(report: ReportDamage): DamageItem {
       : 'Unknown vehicle',
     title: report.title,
     description: report.description,
-    type: report.type,
+    type: null,
     status: report.status,
     reportedAt: toEpoch(report.createdAt),
     updatedAt: toEpoch(report.updatedAt),
-    photos: (report.images ?? [])
-      .map((image) => image.path)
-      .filter((path): path is string => Boolean(path)),
+    photos:
+      photos ??
+      (report.images ?? [])
+        .map((image) => image.path)
+        .filter((path): path is string => Boolean(path)),
   };
 }

@@ -1,5 +1,6 @@
-import type { ExpandableRowModel, RowCell } from '../plugin-sdk';
-import type { LocalDateTime, ReportInspection } from './models';
+import type {ExpandableRowModel, RowCell} from '../../../../plugin-sdk';
+import type {LocalDateTime, ReportInspection} from '../../../../models/models';
+import {ProcessedInspectionReport} from '../../models';
 
 const FALLBACK_IMAGE = 'assets/img/full-image.png';
 
@@ -56,13 +57,15 @@ export function reportStatusLabel(report: ReportInspection): string {
  * fleet-specific types, and every consumer formats the report the same way.
  */
 export function toReportExpandableRow(
-  report: ReportInspection,
+  processedReport: ProcessedInspectionReport,
   primary: 'vehicle' | 'period' = 'vehicle',
 ): ExpandableRowModel {
+  const report = processedReport.report;
+  const images = processedReport.urls;
+
   const status = reportStatusLabel(report);
   const period = reportPeriod(report);
-  const type = report.type ?? 'Inspection';
-  const vehicle = report.vehicle;
+  const vehicle = report.vehicle ?? null;
   const vehicleLabel = vehicle
     ? `${vehicle.brand}${vehicle.model ? ` ${vehicle.model}` : ''}`
     : 'Unknown vehicle';
@@ -70,30 +73,29 @@ export function toReportExpandableRow(
   const cells: RowCell[] =
     primary === 'period'
       ? [
-          { primary: period },
-          { primary: report.title, secondary: type },
-          { primary: vehicleLabel },
-          { primary: status, align: 'end', chevron: true },
-        ]
+        {primary: period},
+        {primary: report.title},
+        {primary: vehicleLabel},
+        {primary: status, align: 'end', chevron: true},
+      ]
       : [
-          { primary: vehicleLabel, secondary: type },
-          { primary: report.title, secondary: report.description ?? undefined },
-          { primary: period },
-          { primary: status, align: 'end', chevron: true },
-        ];
+        {primary: vehicleLabel},
+        {primary: report.title, secondary: report.description ?? undefined},
+        {primary: period},
+        {primary: status, align: 'end', chevron: true},
+      ];
 
-  const images = (report.images ?? [])
-    .map((image) => image.path)
-    .filter((path): path is string => Boolean(path));
+  const media = images.length > 0 ? images : [FALLBACK_IMAGE];
 
   return {
     cells,
     title: vehicleLabel,
     subtitle: report.title,
-    meta: type,
     metaDetail: `(${status})`,
     note: report.description ?? period,
     statusLabel: status,
-    images: images.length > 0 ? images : [FALLBACK_IMAGE],
+    thumbnail: media[0],
+    thumbnailAlt: `${report.title} photo`,
+    images: media,
   };
 }

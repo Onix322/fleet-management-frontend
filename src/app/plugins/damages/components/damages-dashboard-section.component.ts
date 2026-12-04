@@ -7,7 +7,7 @@ import {
 } from '../../../plugin-sdk';
 import type { ReportDamage } from '../../../models/models';
 import { toDamageItem } from '../damage-feed.mapper';
-import { toDamageExpandableRow } from '../../../models/damage-row.mapper';
+import { toDamageExpandableRow } from './damage-row.mapper';
 import { DamageReportsDataService } from '../damage-reports-data.service';
 
 /**
@@ -40,7 +40,10 @@ export class DamagesDashboardSectionComponent {
       .slice(0, 4)
       .map((damage) => ({
         damage,
-        row: toDamageExpandableRow(toDamageItem(damage), 'vehicle'),
+        row: toDamageExpandableRow(
+          toDamageItem(damage, this.data.photos(damage)),
+          'vehicle',
+        ),
       })),
   );
 

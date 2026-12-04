@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {
   AnimateOnChangeDirective,
   PageHeaderComponent,
@@ -7,9 +7,9 @@ import {
   SkeletonRowComponent,
   StatItemComponent,
 } from '../../../plugin-sdk';
-import type { ReportInspection } from '../../../models/models';
 import { ReportRowComponent } from '../components/report-row/report-row.component';
 import { ReportsDataService } from './reports-data.service';
+import {ProcessedInspectionReport} from '../models';
 
 @Component({
   selector: 'app-reports-page',
@@ -30,18 +30,19 @@ export class ReportsPageComponent {
 
   readonly loading = this.data.loading;
   readonly dataVersion = this.data.version;
-  readonly reports = this.data.reports;
-  readonly damageTotal = this.data.totalDamages;
+  readonly reports = this.data.processedReports;
   readonly inProgress = this.data.inProgress;
   readonly statSkeletons = [1, 2, 3];
   readonly skeletonRows = [1, 2, 3, 4];
   readonly expandedReportId = signal<string | null>('r1');
 
+
+
   constructor() {
     this.data.ensureLoaded();
   }
 
-  toggle(report: ReportInspection): void {
-    this.expandedReportId.update((id) => (id === report.id ? null : report.id));
+  toggle(report: ProcessedInspectionReport): void {
+    this.expandedReportId.update((id) => (id === report.report.id ? null : report.report.id));
   }
 }

@@ -1,5 +1,5 @@
-import type { ExpandableRowModel, RowCell } from '../plugin-sdk';
-import type { DamageItem } from '../plugin-sdk';
+import type { ExpandableRowModel, RowCell } from '../../../plugin-sdk';
+import type { DamageItem } from '../../../plugin-sdk';
 
 const FALLBACK_IMAGE = 'assets/img/full-image.png';
 
