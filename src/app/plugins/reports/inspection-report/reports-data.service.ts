@@ -16,9 +16,11 @@ export class ReportsDataService implements OnDestroy {
     },
   );
 
-
-
   readonly reports = computed(() => this.store.data() ?? [])
+
+  readonly logReports = effect(() => {
+    console.log(this.reports())
+  })
 
   /** True only until the first successful fetch; revisits use the cache. */
   readonly loading = this.store.initialLoading;

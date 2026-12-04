@@ -65,10 +65,9 @@ export function toReportExpandableRow(
 
   const status = reportStatusLabel(report);
   const period = reportPeriod(report);
-  const vehicle = report.vehicle ?? null;
-  const vehicleLabel = vehicle
-    ? `${vehicle.brand}${vehicle.model ? ` ${vehicle.model}` : ''}`
-    : 'Unknown vehicle';
+  const vehicle = report.vehicle;
+
+  const vehicleLabel = vehicle?.licensePlate ?? ""
 
   const cells: RowCell[] =
     primary === 'period'

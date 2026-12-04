@@ -274,7 +274,7 @@ export interface ReportInspection {
   updatedAt: LocalDateTime | null;
   status: string | null;
   images: ImageReportEntity[];
-  vehicle: VehicleEntity | null;
+  vehicle: VehicleDto | null;
 }
 
 /** Damage report entity (`GET /report/damage/all`). */
