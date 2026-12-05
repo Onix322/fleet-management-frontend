@@ -10,7 +10,7 @@ import {
 } from '../../plugin-sdk';
 import type { ReportDamage } from '../../models/models';
 import { toDamageItem } from './damage-feed.mapper';
-import { toDamageExpandableRow } from '../../models/damage-row.mapper';
+import { toDamageExpandableRow } from './components/damage-row.mapper';
 import { DamageReportsDataService } from './damage-reports-data.service';
 
 /**
@@ -37,7 +37,7 @@ export class DamageReportsPageComponent {
 
   readonly loading = this.data.loading;
   readonly dataVersion = this.data.version;
-  readonly total = this.data.total;
+  readonly total = this.data.totalDamages;
   readonly newCount = this.data.newCount;
   readonly repaired = this.data.repaired;
   readonly statSkeletons = [1, 2, 3];
@@ -47,7 +47,10 @@ export class DamageReportsPageComponent {
   readonly entries = computed(() =>
     this.data.damages().map((damage) => ({
       damage,
-      row: toDamageExpandableRow(toDamageItem(damage), 'vehicle'),
+      row: toDamageExpandableRow(
+        toDamageItem(damage, this.data.photos(damage)),
+        'vehicle',
+      ),
     })),
   );
 

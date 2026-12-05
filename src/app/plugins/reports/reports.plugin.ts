@@ -2,6 +2,7 @@ import { definePlugin, SDK_VERSION } from '../../plugin-sdk';
 import { ReportsPageComponent } from './inspection-report/reports-page.component';
 import { ReportsDashboardSectionComponent } from './components/reports-dashboard-section.component';
 import { reportsSummaryContribution } from './reports-summary.provider';
+import {inspectionReportFeedContribution} from './reports-feed.provider';
 
 export const reportsPlugin = definePlugin({
   id: 'reports',
@@ -28,7 +29,7 @@ export const reportsPlugin = definePlugin({
     },
   ],
   requires: [],
-  provides: [reportsSummaryContribution],
+  provides: [reportsSummaryContribution, inspectionReportFeedContribution],
   dashboard: [
     {
       id: 'reports-dashboard-section',

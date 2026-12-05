@@ -22,7 +22,7 @@ const HERO_KPI_CATALOG = {
     decimals: 1,
   },
   'reports.total': { label: 'Reports', unit: 'Total' },
-  'reports.damages': { label: 'Total Damages', unit: 'Damages' },
+  'damages.total': { label: 'Total Damages', unit: 'Damages' },
   'reports.inProgress': { label: 'Reports In Progress', unit: 'Reports' },
   'alerts.total': { label: 'Open Alerts', unit: 'Alerts' },
   'alerts.tuv': { label: 'Expiring TÜV', unit: 'Vehicles' },
@@ -38,7 +38,7 @@ type HeroKpiKey = keyof typeof HERO_KPI_CATALOG;
 const HERO_KPIS: readonly HeroKpiKey[] = [
   'fleet.total',
   'fleet.active',
-  'reports.damages',
+  'damages.total',
 ];
 
 @Component({

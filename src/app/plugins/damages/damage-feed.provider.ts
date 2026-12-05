@@ -18,7 +18,9 @@ function createDamageFeedProvider(): DamageFeedProvider {
   return {
     loading: data.loading,
     version: data.version,
-    damages: computed(() => data.damages().map(toDamageItem)),
+    damages: computed(() =>
+      data.damages().map((damage) => toDamageItem(damage, data.photos(damage))),
+    ),
     ensureLoaded: () => data.ensureLoaded(),
     refresh: () => data.refresh(),
   };

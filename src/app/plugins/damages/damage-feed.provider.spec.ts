@@ -16,7 +16,6 @@ const DAMAGE: ReportDamage = {
   createdAt: [2026, 11, 14, 9, 0, 0, 0],
   updatedAt: null,
   status: 'NEW',
-  type: 'Damage',
   images: [
     {
       id: 'i1',

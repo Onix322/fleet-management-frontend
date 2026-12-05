@@ -1,12 +1,12 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {
   AnimateOnChangeDirective,
   SectionHeaderComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
-import type { ReportInspection } from '../../../models/models';
-import { ReportRowComponent } from './report-row/report-row.component';
-import { ReportsDataService } from '../inspection-report/reports-data.service';
+import {ReportRowComponent} from './report-row/report-row.component';
+import {ReportsDataService} from '../inspection-report/reports-data.service';
+import {ProcessedInspectionReport} from '../models';
 
 /**
  * Dashboard section owned by the Reports plugin: the latest report starts
@@ -28,19 +28,21 @@ export class ReportsDashboardSectionComponent {
 
   readonly loading = this.data.loading;
   readonly dataVersion = this.data.version;
-  readonly reports = this.data.reports;
+  readonly reports = this.data.processedReports;
   readonly skeletonRows = [1, 2, 3, 4];
   readonly expandedReportId = signal<string | null>(null);
 
   constructor() {
     this.data.ensureLoaded();
-    const reports = this.reports();
-    if (reports.length > 0) {
-      this.expandedReportId.set(reports[0].id);
+    const report = this.reports()[0];
+    if (report) {
+      this.expandedReportId.set(report.report.id);
     }
   }
 
-  toggle(report: ReportInspection): void {
-    this.expandedReportId.update((id) => (id === report.id ? null : report.id));
+  toggle(report: ProcessedInspectionReport): void {
+    this.expandedReportId.update((id) =>
+      id === report.report.id ? null : report.report.id,
+    );
   }
 }

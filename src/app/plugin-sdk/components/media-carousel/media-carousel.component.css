@@ -15,12 +15,8 @@
 
 /* Compact variant: smaller tiles, used inside expanded rows. */
 :host(.compact) .gallery {
-  --tile-height: clamp(93px, calc(100 * var(--u)), 100px);
+  --tile-height: clamp(93px, calc(170 * var(--u)), 170px);
   --tile-gap: clamp(8px, calc(22 * var(--u)), 22px);
-}
-
-:host(.compact) .tile app-image {
-  filter: var(--thumb-image-filter);
 }
 
 .viewport {

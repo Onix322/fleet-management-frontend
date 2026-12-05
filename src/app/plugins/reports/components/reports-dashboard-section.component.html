@@ -11,10 +11,10 @@
         <app-skeleton-row />
       }
     } @else {
-      @for (report of reports(); track report.id) {
+      @for (report of reports(); track report.report.id) {
         <app-report-row
           [report]="report"
-          [expanded]="expandedReportId() === report.id"
+          [expanded]="expandedReportId() === report.report.id"
           (rowClick)="toggle($event)"
         />
       }

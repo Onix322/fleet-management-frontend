@@ -28,13 +28,6 @@ function createReportsSummaryProvider(): SummaryProvider {
           unit: 'Total',
         },
         {
-          key: 'reports.damages',
-          label: 'Damages',
-          value: data.totalDamages(),
-          unit: 'Total',
-          tone: 'danger',
-        },
-        {
           key: 'reports.inProgress',
           label: 'In progress',
           value: data.inProgress(),

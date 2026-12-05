@@ -1,4 +1,5 @@
-import type { ReportInspection } from './models';
+import type { ReportInspection } from '../../../../models/models';
+import type { ProcessedInspectionReport } from '../../models';
 import { reportPeriod, toReportExpandableRow } from './report-row.mapper';
 
 const REPORT: ReportInspection = {
@@ -8,7 +9,6 @@ const REPORT: ReportInspection = {
   createdAt: [2026, 10, 20, 9, 0, 0, 0],
   updatedAt: [2026, 10, 27, 9, 0, 0, 0],
   status: 'InProgress',
-  type: 'Weekly',
   images: [
     {
       id: 'i1',
@@ -34,14 +34,18 @@ const REPORT: ReportInspection = {
   },
 };
 
+const PROCESSED: ProcessedInspectionReport = {
+  report: REPORT,
+  urls: ['blob:a.png'],
+};
+
 describe('toReportExpandableRow', () => {
   it('projects the contract into generic row cells', () => {
-    const row = toReportExpandableRow(REPORT);
+    const row = toReportExpandableRow(PROCESSED);
 
     expect(row.cells).toHaveLength(4);
     expect(row.cells[0]).toEqual({
       primary: 'Mercedes-Benz Sprinter',
-      secondary: 'Weekly',
     });
     expect(row.cells[1]).toEqual({
       primary: 'Weekly inspection',
@@ -56,17 +60,16 @@ describe('toReportExpandableRow', () => {
   });
 
   it('can lead with the report period instead of the vehicle', () => {
-    const row = toReportExpandableRow(REPORT, 'period');
+    const row = toReportExpandableRow(PROCESSED, 'period');
 
     expect(row.cells[0]).toEqual({ primary: '20 Oct 2026 – 27 Oct 2026' });
   });
 
   it('describes the expanded panel', () => {
-    const row = toReportExpandableRow(REPORT);
+    const row = toReportExpandableRow(PROCESSED);
 
     expect(row.title).toBe('Mercedes-Benz Sprinter');
     expect(row.subtitle).toBe('Weekly inspection');
-    expect(row.meta).toBe('Weekly');
     expect(row.metaDetail).toBe('(In Progress)');
     expect(row.note).toBe('Routine inspection of the van.');
     expect(row.statusLabel).toBe('In Progress');
@@ -76,43 +79,18 @@ describe('toReportExpandableRow', () => {
     expect(reportPeriod(REPORT)).toBe('20 Oct 2026 – 27 Oct 2026');
   });
 
-  it('falls back to the placeholder image when the report has none', () => {
-    expect(toReportExpandableRow({ ...REPORT, images: [] }).images).toEqual([
-      'assets/img/full-image.png',
-    ]);
+  it('falls back to the placeholder image when no photo resolved', () => {
+    const row = toReportExpandableRow({ ...PROCESSED, urls: [] });
+
+    expect(row.images).toEqual(['assets/img/full-image.png']);
+    expect(row.thumbnail).toBe('assets/img/full-image.png');
   });
 
-  it('prefers the report images and skips empty paths', () => {
-    const row = toReportExpandableRow({
-      ...REPORT,
-      images: [
-        {
-          id: 'a',
-          path: 'a.png',
-          width: null,
-          height: null,
-          aspectRatioHeight: null,
-          aspectRatioWidth: null,
-        },
-        {
-          id: 'b',
-          path: null,
-          width: null,
-          height: null,
-          aspectRatioHeight: null,
-          aspectRatioWidth: null,
-        },
-        {
-          id: 'c',
-          path: 'b.png',
-          width: null,
-          height: null,
-          aspectRatioHeight: null,
-          aspectRatioWidth: null,
-        },
-      ],
-    });
+  it('uses the resolved photo URLs for the row and the thumbnail', () => {
+    const row = toReportExpandableRow(PROCESSED);
 
-    expect(row.images).toEqual(['a.png', 'b.png']);
+    expect(row.images).toEqual(['blob:a.png']);
+    expect(row.thumbnail).toBe('blob:a.png');
+    expect(row.thumbnailAlt).toBe('Weekly inspection photo');
   });
 });

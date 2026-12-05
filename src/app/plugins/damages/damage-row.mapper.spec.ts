@@ -1,5 +1,5 @@
-import type { DamageItem } from '../plugin-sdk';
-import { damageDate, toDamageExpandableRow } from './damage-row.mapper';
+import type { DamageItem } from '../../plugin-sdk';
+import { damageDate, toDamageExpandableRow } from './components/damage-row.mapper';
 
 const DAMAGE: DamageItem = {
   id: 'd1',
