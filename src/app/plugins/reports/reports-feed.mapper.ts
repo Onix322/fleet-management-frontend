@@ -11,9 +11,7 @@ export function toInspectionReportItem(report: ReportInspection): InspectionRepo
   return {
     id: report.id,
     vehicle: vehicle ?? null,
-    vehicleLabel: vehicle
-      ? `${vehicle.brand}${vehicle.model ? ` ${vehicle.model}` : ''}`
-      : 'Unknown vehicle',
+    vehicleLabel: vehicle?.licensePlate ?? "UNKNOWN",
     title: report.title,
     description: report.description,
     status: report.status,

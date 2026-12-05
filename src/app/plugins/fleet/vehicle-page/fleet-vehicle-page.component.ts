@@ -113,7 +113,7 @@ export class FleetVehiclePageComponent {
       return [];
     }
     return (this.inspectionFeed?.reports() ?? []).filter(
-      (report) => report.report.vehicle?.id === vehicleId,
+      (inspection: ProcessedInspectionReport) => inspection.report.vehicle?.vehicleId === vehicleId,
     );
   })
 

@@ -185,6 +185,17 @@ export interface VanPageDto {
 }
 
 // ---------------------------------------------------------------------------
+// ReportVehicle — /report
+// ---------------------------------------------------------------------------
+
+export interface ReportVehicleDto{
+  vin: string;
+  totalMileage?: number;
+  licensePlate?: string;
+  vehicleId: VehicleDto;
+}
+
+// ---------------------------------------------------------------------------
 // Reports — /report
 // ---------------------------------------------------------------------------
 
@@ -219,7 +230,7 @@ export interface ReportSummaryDto {
   updatedAt: LocalDateTime | null;
   status: string | null;
   images: ImageReportDto[];
-  vehicle: VehicleDto;
+  vehicle: ReportVehicleDto;
 }
 
 // ---------------------------------------------------------------------------
@@ -274,7 +285,7 @@ export interface ReportInspection {
   updatedAt: LocalDateTime | null;
   status: string | null;
   images: ImageReportEntity[];
-  vehicle: VehicleDto | null;
+  vehicle: ReportVehicleDto | null;
 }
 
 /** Damage report entity (`GET /report/damage/all`). */
