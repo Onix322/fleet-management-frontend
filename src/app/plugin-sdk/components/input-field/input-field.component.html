@@ -1,0 +1,33 @@
+<label class="field" [attr.for]="controlId()">
+  <span class="field-label">
+    {{ label() }}
+    @if (required()) {
+      <span class="required" aria-hidden="true">*</span>
+    }
+  </span>
+
+  <input
+    class="control"
+    [id]="controlId()"
+    [type]="type()"
+    [name]="name() ?? controlId()"
+    [value]="value()"
+    [placeholder]="placeholder() ?? ''"
+    [attr.autocomplete]="autocomplete()"
+    [attr.min]="min()"
+    [attr.max]="max()"
+    [attr.step]="step()"
+    [attr.maxlength]="maxlength()"
+    [attr.inputmode]="inputmode()"
+    [attr.spellcheck]="spellcheck()"
+    [attr.aria-describedby]="hint() ? hintId() : null"
+    [required]="required()"
+    [disabled]="formDisabled()"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+  />
+
+  @if (hint()) {
+    <span [id]="hintId()" class="field-hint">{{ hint() }}</span>
+  }
+</label>

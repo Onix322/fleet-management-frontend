@@ -15,6 +15,7 @@ export class SectionHeaderComponent {
   readonly linkText = input<string>();
   readonly linkHref = input<string>();
   readonly gap = input<number>();
+  readonly actionButtons = input<boolean>(false)
 
   protected readonly linkGap = computed(() => {
     const gap = this.gap();

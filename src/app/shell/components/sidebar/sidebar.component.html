@@ -1,4 +1,4 @@
-<app-nav-pill orientation="vertical" class="nav">
+<app-pill orientation="vertical" class="nav">
   @for (item of navItems(); track item.id) {
     @if (item.children?.length) {
       <div class="nav-group">
@@ -12,12 +12,12 @@
         <!-- Desktop / tablet: a separate vertical pill floats beside the rail,
              anchored to the group button. -->
         @if (isExpanded(item)) {
-          <app-nav-pill orientation="horizontal" class="sub-nav sub-nav-desktop">
+          <app-pill orientation="horizontal" class="sub-nav sub-nav-desktop">
             <ng-container
               [ngTemplateOutlet]="childrenTpl"
               [ngTemplateOutletContext]="{ $implicit: item.children }"
             />
-          </app-nav-pill>
+          </app-pill>
         }
       </div>
     } @else {
@@ -29,16 +29,16 @@
       />
     }
   }
-</app-nav-pill>
+</app-pill>
 
 <!-- Phone: the same submenu as a separate horizontal pill above the tab bar. -->
 @if (expandedGroup(); as group) {
-  <app-nav-pill orientation="horizontal" class="sub-nav sub-nav-mobile">
+  <app-pill orientation="horizontal" class="sub-nav sub-nav-mobile">
     <ng-container
       [ngTemplateOutlet]="childrenTpl"
       [ngTemplateOutletContext]="{ $implicit: group.children }"
     />
-  </app-nav-pill>
+  </app-pill>
 }
 
 <ng-template #childrenTpl let-children>

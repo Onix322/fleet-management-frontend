@@ -446,7 +446,8 @@ app.
 - **Data**: `SkeletonComponent`, `SkeletonRowComponent`,
   `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `MediaCarouselComponent`
 - **Rows/theme**: `CapsuleComponent`, `RowComponent`, `ExpandableRowComponent`,
-  `StatItemComponent`, `HeroComponent`, `NavPillComponent`
+  `StatItemComponent`, `HeroComponent`, `PillComponent`
+- **Forms**: `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent`
 - **Settings**: `PluginSettingsPanelComponent`
 
 The SDK is **domain-free**. `RowComponent` and `ExpandableRowComponent` accept

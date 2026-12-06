@@ -11,8 +11,8 @@
 /* Hug the icons instead of stretching them over a tall rail; this is the
    compact rhythm the tablet layout already uses. */
 .nav {
-  --nav-pill-padding: 12px 0;
-  --nav-pill-gap: 8px;
+  --pill-padding: 12px 0;
+  --pill-gap: 8px;
   width: 100%;
   height: auto;
   justify-content: flex-start;
@@ -27,14 +27,14 @@
   align-items: center;
 }
 
-app-nav-pill.sub-nav {
+app-pill.sub-nav {
   z-index: 101;
   padding: 12px;
 }
 
-app-nav-pill.sub-nav-desktop {
-  --nav-pill-padding: 10px 0;
-  --nav-pill-gap: 6px;
+app-pill.sub-nav-desktop {
+  --pill-padding: 10px 0;
+  --pill-gap: 6px;
   position: absolute;
   top: 0;
   left: calc(100% + 12px);
@@ -46,12 +46,12 @@ app-nav-pill.sub-nav-desktop {
 
 /* Submenu entries read as children: smaller hit area and icon, no extra border
    on the active state. */
-app-nav-pill.sub-nav-desktop app-nav-button {
+app-pill.sub-nav-desktop app-nav-button {
   --nav-button-size: calc(var(--size-icon-button) * 0.78);
   --nav-button-icon-size: calc(var(--size-icon) * 0.8);
 }
 
-app-nav-pill.sub-nav-mobile {
+app-pill.sub-nav-mobile {
   display: none;
 }
 
@@ -66,7 +66,7 @@ app-nav-pill.sub-nav-mobile {
   .nav {
     height: auto;
   }
-  app-nav-pill.sub-nav-desktop {
+  app-pill.sub-nav-desktop {
     left: calc(100% + 10px);
   }
 }
@@ -83,21 +83,21 @@ app-nav-pill.sub-nav-mobile {
     height: 64px;
   }
   .nav {
-    --nav-pill-padding: 0 8px;
-    --nav-pill-gap: 12px;
+    --pill-padding: 0 8px;
+    --pill-gap: 12px;
     width: fit-content;
     height: 100%;
     justify-content: space-around;
   }
 
-  app-nav-pill.sub-nav-desktop {
+  app-pill.sub-nav-desktop {
     display: none;
   }
 
-  app-nav-pill.sub-nav-mobile {
-    --nav-pill-padding: 8px 14px;
-    --nav-pill-gap: 10px;
-    --nav-pill-radius: calc(var(--radius-pill) * 2);
+  app-pill.sub-nav-mobile {
+    --pill-padding: 8px 14px;
+    --pill-gap: 10px;
+    --pill-radius: calc(var(--radius-pill) * 2);
     display: flex;
     position: fixed;
     left: 50%;

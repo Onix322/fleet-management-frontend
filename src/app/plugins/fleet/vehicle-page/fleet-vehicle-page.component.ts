@@ -10,14 +10,14 @@ import {
   ImageComponent,
   MediaCarouselComponent,
   NavButtonComponent,
-  NavPillComponent,
+  PillComponent,
   PageHeaderComponent,
   SectionHeaderComponent,
   SkeletonComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
 import type {DamageItem} from '../../../plugin-sdk';
-import {FleetDataService} from '../fleet-page/fleet-data.service';
+import {FleetDataService} from '../fleet-data.service';
 import {DamageRowComponent} from '../components/damage-row/damage-row.component';
 import {INSPECTION_REPORT_FEED_CAPABILITY, ProcessedInspectionReport} from '../../reports/reports-feed';
 import {ReportRowComponent} from '../../reports/components/report-row/report-row.component';
@@ -32,7 +32,7 @@ import {ReportRowComponent} from '../../reports/components/report-row/report-row
     ImageComponent,
     MediaCarouselComponent,
     NavButtonComponent,
-    NavPillComponent,
+    PillComponent,
     PageHeaderComponent,
     SectionHeaderComponent,
     SkeletonComponent,

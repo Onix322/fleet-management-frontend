@@ -1,0 +1,118 @@
+/**
+ * Shared form-field styles for the SDK controls.
+ *
+ * Each control imports this file, so the label, hint and control treatment is
+ * identical everywhere while Angular still scopes the rules to the component.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--line-height-body);
+  color: var(--color-text-muted);
+}
+
+.control {
+  width: 100%;
+  min-height: calc(50 * var(--u));
+  padding: calc(10 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-thumb);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.control:focus-visible {
+  border-color: var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Native validation only marks a field after the user interacted with it. */
+.control:user-invalid {
+  border-color: var(--color-danger);
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* File picker: the native button follows the pill language of the SDK. */
+.control[type='file'] {
+  padding: calc(8 * var(--u));
+  cursor: pointer;
+}
+
+.control[type='file']::file-selector-button {
+  margin-right: var(--space-sm);
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-hover);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+/* Hover only on mouse/trackpad devices, like the rest of the design system. */
+@media (hover: hover) and (pointer: fine) {
+  .control:hover {
+    background: var(--color-hover);
+  }
+
+  .control[type='file']:hover::file-selector-button {
+    background: var(--color-overlay);
+  }
+}
+
+/* Tablet and small laptop */
+@media (max-width: 1279px) {
+  .control {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+}
+
+/* Phone */
+@media (max-width: 767px) {
+  .control {
+    min-height: 44px;
+  }
+}

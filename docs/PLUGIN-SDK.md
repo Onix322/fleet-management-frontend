@@ -123,7 +123,10 @@ Page components offered by the SDK:
 - `RowComponent` – generic row fed with `RowCell[]`
 - `ExpandableRowComponent` – expandable row fed with `ExpandableRowModel`
 - `MediaCarouselComponent`
-- `NavPillComponent`
+- `PillComponent` – shared pill surface used by nav groups, button groups and toolbars
+- `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent` – themed
+  form controls with label, required marker, hint and `ControlValueAccessor`
+  support, so they work with `ngModel` and reactive forms
 
 Rows are generic: the plugin formats its own data and maps it to `RowCell`
 (`{ primary, secondary?, align?, chevron? }`) or `ExpandableRowModel`. The SDK

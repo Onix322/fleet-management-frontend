@@ -123,7 +123,7 @@
 }
 
 .actions-pill {
-  --nav-pill-gap: clamp(10px, calc(18 * var(--u)), 18px);
+  --pill-gap: clamp(10px, calc(18 * var(--u)), 18px);
   grid-column: 2;
   grid-row: 4;
   align-self: end;
@@ -225,7 +225,7 @@
   }
 
   .actions-pill {
-    --nav-pill-gap: 12px;
+    --pill-gap: 12px;
     height: 56px;
     margin-top: 8px;
   }

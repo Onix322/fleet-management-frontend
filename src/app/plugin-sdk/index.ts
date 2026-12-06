@@ -35,13 +35,17 @@ export * from './components/hero/hero.models';
 export * from './components/row/row.models';
 export * from './components/expandable-row/expandable-row.models';
 export * from './components/image/image.models';
+export * from './components/form/form.models';
 
 // Generic UI components
 export { AnimatedNumberComponent } from './components/animated-number/animated-number.component';
 export { AnimateOnChangeDirective } from './directives/animate-on-change.directive';
 export { CapsuleComponent } from './components/capsule/capsule.component';
-export { NavPillComponent } from './components/nav-pill/nav-pill.component';
+export { PillComponent } from './components/pill/pill.component';
 export { NavButtonComponent } from './components/nav-button/nav-button.component';
+export { InputFieldComponent } from './components/input-field/input-field.component';
+export { SelectFieldComponent } from './components/select-field/select-field.component';
+export { FileFieldComponent } from './components/file-field/file-field.component';
 export { HeroComponent } from './components/hero/hero.component';
 export { SectionHeaderComponent } from './components/section-header/section-header.component';
 export { StatItemComponent } from './components/stat-item/stat-item.component';

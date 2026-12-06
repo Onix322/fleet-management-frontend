@@ -21,7 +21,21 @@
 </app-page-header>
 
 <section class="section">
-  <app-section-header title="All vehicles" />
+  <app-section-header title="All vehicles" [actionButtons]="true">
+    <app-pill>
+      <app-nav-button class="nav-button"
+                      [icon]="'assets/img/add.png'"
+                      [label]="'Add'"
+                      [link]="addLink ?? '/'"
+                      [exact]="addLink == '/'"/>
+
+      <app-nav-button class="nav-button"
+                      [icon]="'assets/img/edit.png'"
+                      [label]="'Edit'"
+                      [link]="null"
+                      [exact]="true" />
+    </app-pill>
+  </app-section-header>
   <div class="list" [attr.aria-busy]="loading()" [appAnimateOnChange]="dataVersion()">
     @if (loading()) {
       @for (row of skeletonRows; track row) {

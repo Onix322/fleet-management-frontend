@@ -26,7 +26,7 @@ export const damagesPlugin = definePlugin({
       component: DamageReportsPageComponent,
       nav: {
         label: 'Damages',
-        icon: 'assets/img/damage.svg',
+        icon: 'assets/img/logo.png',
         order: 11,
         group: 'reports',
       },

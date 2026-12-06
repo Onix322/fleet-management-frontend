@@ -5,7 +5,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import {
   NavButtonComponent,
-  NavPillComponent,
+  PillComponent,
   PluginRegistryService,
   ShellNavItem,
 } from '../../../plugin-sdk';
@@ -22,7 +22,7 @@ const CORE_NAV: readonly ShellNavItem[] = [
 
 @Component({
   selector: 'app-sidebar',
-  imports: [NgTemplateOutlet, NavButtonComponent, NavPillComponent],
+  imports: [NgTemplateOutlet, NavButtonComponent, PillComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
 })

@@ -16,6 +16,16 @@ a {
   font-weight: var(--font-weight-regular);
   text-decoration: underline;
 }
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.section-header ::ng-deep app-pill {
+  padding: calc(6 * var(--u));
+}
 
 /* Tablet and small laptop */
 @media (max-width: 1279px) {

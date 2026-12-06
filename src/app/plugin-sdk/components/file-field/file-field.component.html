@@ -1,0 +1,42 @@
+<label class="field" [attr.for]="controlId()">
+  <span class="field-label">
+    {{ label() }}
+    @if (required()) {
+      <span class="required" aria-hidden="true">*</span>
+    }
+  </span>
+
+  <span
+    class="file-picker"
+    [class.has-file]="hasFile()"
+    [class.is-disabled]="formDisabled()"
+  >
+    <input
+      class="file-input"
+      type="file"
+      [id]="controlId()"
+      [name]="name() ?? controlId()"
+      [attr.accept]="accept()"
+      [attr.aria-describedby]="hint() ? hintId() : null"
+      [required]="required()"
+      [disabled]="formDisabled()"
+      (change)="onFileChange($event)"
+      (blur)="onBlur()"
+    />
+
+    <span class="file-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+
+    <span class="file-copy" aria-live="polite">
+      <span class="file-title">{{ selectedFile()?.name ?? 'Choose a photo' }}</span>
+      <span class="file-meta">{{ fileDetails() }}</span>
+    </span>
+  </span>
+
+  @if (hint()) {
+    <span [id]="hintId()" class="field-hint">{{ hint() }}</span>
+  }
+</label>

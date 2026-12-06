@@ -1,6 +1,6 @@
 import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
-import {LazyDataStore} from '../../../plugin-sdk';
-import type {ImageProfileDto, VanGetAllDto, VanPageDto} from '../../../models/models';
+import {LazyDataStore} from '../../plugin-sdk';
+import type {ImageProfileDto, VanGetAllDto, VanPageDto} from '../../models/models';
 import {HttpClient} from '@angular/common/http';
 import {Subscribable, Unsubscribable, map} from 'rxjs';
 

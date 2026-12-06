@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import {Component, computed, inject, input, output} from '@angular/core';
+import {Router} from '@angular/router';
 import {
-  AnimateOnChangeDirective,
+  AnimateOnChangeDirective, NavButtonComponent, PillComponent,
   PageHeaderComponent,
   SectionHeaderComponent,
   SkeletonComponent,
@@ -9,8 +9,8 @@ import {
   StatItemComponent,
 } from '../../../plugin-sdk';
 import type {VanGetAllDto} from '../../../models/models';
-import { VehicleRowComponent } from '../components/vehicle-row/vehicle-row.component';
-import { FleetDataService } from './fleet-data.service';
+import {VehicleRowComponent} from '../components/vehicle-row/vehicle-row.component';
+import {FleetDataService} from '../fleet-data.service';
 
 @Component({
   selector: 'app-fleet-page',
@@ -22,6 +22,8 @@ import { FleetDataService } from './fleet-data.service';
     SkeletonComponent,
     SkeletonRowComponent,
     AnimateOnChangeDirective,
+    NavButtonComponent,
+    PillComponent,
   ],
   templateUrl: './fleet-page.component.html',
   styleUrl: './fleet-page.component.css',
@@ -29,6 +31,8 @@ import { FleetDataService } from './fleet-data.service';
 export class FleetPageComponent {
   private readonly data = inject(FleetDataService);
   private readonly router = inject(Router);
+
+  readonly addLink: string = "/plugins/fleet/vehicle-add";
 
   readonly loading = this.data.loadingVans;
   readonly dataVersion = this.data.version;

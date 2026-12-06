@@ -1,0 +1,87 @@
+<div class="field">
+  <span class="field-label" [id]="labelId()">
+    {{ label() }}
+    @if (required()) {
+      <span class="required" aria-hidden="true">*</span>
+    }
+  </span>
+
+  <button
+    #trigger
+    type="button"
+    class="control select-trigger"
+    [id]="controlId()"
+    role="combobox"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="listboxId()"
+    [attr.aria-labelledby]="labelId()"
+    [attr.aria-describedby]="hint() ? hintId() : null"
+    [attr.aria-activedescendant]="activeDescendant()"
+    [attr.aria-required]="required() ? 'true' : null"
+    [disabled]="formDisabled()"
+    (click)="toggle()"
+    (keydown)="onKeydown($event)"
+  >
+    <span class="select-value" [class.is-placeholder]="!selectedOption()">
+      {{ selectedOption()?.label ?? placeholder() }}
+    </span>
+
+    <span class="select-chevron" aria-hidden="true">
+      <svg viewBox="0 0 12 8" fill="none">
+        <path
+          d="M1 1.5 6 6.5l5-5"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </button>
+
+  @if (hint()) {
+    <span [id]="hintId()" class="field-hint">{{ hint() }}</span>
+  }
+
+  <div
+    #panel
+    class="select-menu"
+    popover="manual"
+    role="listbox"
+    [id]="listboxId()"
+    [attr.aria-labelledby]="labelId()"
+    tabindex="-1"
+  >
+    @for (option of options(); track option.value; let index = $index) {
+      <div
+        class="select-option"
+        role="option"
+        [id]="optionId(index)"
+        [class.is-selected]="option.value === value()"
+        [class.is-active]="activeIndex() === index"
+        [class.is-disabled]="option.disabled ?? false"
+        [attr.aria-selected]="option.value === value()"
+        [attr.aria-disabled]="option.disabled ? 'true' : null"
+        (click)="choose(index)"
+        (mouseenter)="setActive(index)"
+      >
+        <span class="select-option-label">{{ option.label }}</span>
+
+        @if (option.value === value()) {
+          <svg class="select-check" viewBox="0 0 12 10" fill="none" aria-hidden="true">
+            <path
+              d="M1 5.2 4.4 8.6 11 1.4"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        }
+      </div>
+    } @empty {
+      <div class="select-empty">No options available</div>
+    }
+  </div>
+</div>
