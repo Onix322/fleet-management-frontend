@@ -20,17 +20,10 @@ const REPORT: ReportInspection = {
     },
   ],
   vehicle: {
-    id: 'v1',
-    operationalStatus: 'ACTIVE',
-    brand: 'Mercedes-Benz',
-    model: 'Sprinter',
-    constructionYear: 1614556800000,
-    ownType: 'OWNED',
-    registrationDate: 1614556800000,
+    vin: 'WVWZZZ1JZXW000001',
     totalMileage: 120000,
-    images: [],
-    reportInspections: [],
-    reportDamages: [],
+    licensePlate: 'B-123-FLEET',
+    vehicleId: { id: 'v1' },
   },
 };
 
@@ -45,7 +38,8 @@ describe('toReportExpandableRow', () => {
 
     expect(row.cells).toHaveLength(4);
     expect(row.cells[0]).toEqual({
-      primary: 'Mercedes-Benz Sprinter',
+      primary: 'B-123-FLEET',
+      secondary: 'WVWZZZ1JZXW000001',
     });
     expect(row.cells[1]).toEqual({
       primary: 'Weekly inspection',
@@ -68,10 +62,10 @@ describe('toReportExpandableRow', () => {
   it('describes the expanded panel', () => {
     const row = toReportExpandableRow(PROCESSED);
 
-    expect(row.title).toBe('Mercedes-Benz Sprinter');
-    expect(row.subtitle).toBe('Weekly inspection');
-    expect(row.metaDetail).toBe('(In Progress)');
-    expect(row.note).toBe('Routine inspection of the van.');
+    expect(row.title).toBe('B-123-FLEET');
+    expect(row.subtitle).toBe('WVWZZZ1JZXW000001');
+    expect(row.metaDetail).toBe('Weekly inspection (In Progress)');
+    expect(row.note).toBe('20 Oct 2026 – 27 Oct 2026 | Routine inspection of the van.');
     expect(row.statusLabel).toBe('In Progress');
   });
 

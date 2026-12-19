@@ -43,6 +43,7 @@ const DAMAGE: ReportDamage = {
     ownType: 'OWNED',
     registrationDate: 1614556800000,
     totalMileage: 124300,
+    licensePlate: 'B-123-FLEET',
     images: [],
     reportInspections: [],
     reportDamages: [],
