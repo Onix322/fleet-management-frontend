@@ -38,6 +38,7 @@
   --color-shadow-capsule: rgba(0, 0, 0, 0.13);
   --color-shadow-raised: rgba(0, 0, 0, 0.15);
   --color-shadow-workspace: rgba(0, 0, 0, 0.09);
+  --color-backdrop: rgba(0, 0, 0, 0.48);
 
   /* Focus ring */
   --focus-ring-color: var(--color-accent);
@@ -75,6 +76,7 @@
   --color-shadow-capsule: rgba(0, 0, 0, 0.55);
   --color-shadow-raised: rgba(0, 0, 0, 0.6);
   --color-shadow-workspace: rgba(0, 0, 0, 0.5);
+  --color-backdrop: rgba(0, 0, 0, 0.65);
 
   /* Focus ring */
   --focus-ring-color: var(--color-accent);

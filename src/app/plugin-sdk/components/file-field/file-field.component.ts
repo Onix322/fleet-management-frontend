@@ -1,5 +1,6 @@
 import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ImageComponent } from '../image/image.component';
 
 let nextFileId = 0;
 
@@ -13,6 +14,7 @@ let nextFileId = 0;
   selector: 'app-file-field',
   templateUrl: './file-field.component.html',
   styleUrl: './file-field.component.css',
+  imports: [ImageComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -28,10 +30,17 @@ export class FileFieldComponent implements ControlValueAccessor {
   readonly hint = input<string>();
   readonly required = input(false);
   readonly accept = input<string>();
+  readonly preview = input(false);
+  readonly previewSrc = input<string | null>(null);
+  readonly previewAlt = input<string>();
+  readonly previewName = input<string>();
+  readonly previewMeta = input<string | null>(null);
+  readonly previewUploading = input(false);
 
   protected readonly formDisabled = signal(false);
   protected readonly selectedFile = signal<File | null>(null);
   protected readonly hasFile = computed(() => this.selectedFile() !== null);
+  protected readonly hasPreview = computed(() => this.preview());
   protected readonly fileDetails = computed(() => {
     const file = this.selectedFile();
     return file ? `${formatBytes(file.size)} · Click to replace` : 'Click to browse';

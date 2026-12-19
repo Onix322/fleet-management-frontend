@@ -443,8 +443,9 @@ app.
 - **Dashboard**: `PluginDashboardComponent`, `PluginSummaryGridComponent`,
   `PluginSummaryCardComponent`, `WidgetCardComponent`, `WidgetStatComponent`,
   `PluginWidgetGridComponent`
-- **Data**: `SkeletonComponent`, `SkeletonRowComponent`,
-  `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `MediaCarouselComponent`
+- **Data**: `SkeletonComponent`, `SkeletonRowComponent`, `LoadingComponent`,
+  `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `MediaCarouselComponent`,
+  `ConfirmDialogComponent`
 - **Rows/theme**: `CapsuleComponent`, `RowComponent`, `ExpandableRowComponent`,
   `StatItemComponent`, `HeroComponent`, `PillComponent`
 - **Forms**: `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent`

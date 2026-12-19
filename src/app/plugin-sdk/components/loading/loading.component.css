@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: calc(48 * var(--u)) calc(24 * var(--u));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
+}
+
+.spinner {
+  flex: 0 0 auto;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border: calc(3 * var(--u)) solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: var(--radius-circle);
+  animation: loading-spin 700ms linear infinite;
+}
+
+.message {
+  white-space: nowrap;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

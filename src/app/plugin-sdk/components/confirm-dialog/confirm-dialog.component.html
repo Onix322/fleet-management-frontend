@@ -1,0 +1,27 @@
+<dialog
+  #dialog
+  class="confirm-dialog"
+  [class.is-closing]="isClosing()"
+  aria-modal="true"
+  [attr.aria-label]="title()"
+  (cancel)="onCancel($event)"
+  (click)="onBackdropClick($event)"
+>
+  <div class="confirm-card">
+    <h2 class="confirm-title">{{ title() }}</h2>
+    <p class="confirm-message">{{ resolvedMessage() }}</p>
+
+    <app-pill class="confirm-actions">
+      <app-nav-button
+        icon="assets/img/close.png"
+        [label]="cancelLabel()"
+        (pressed)="cancel()"
+      />
+      <app-nav-button
+        icon="assets/img/done.png"
+        [label]="confirmLabel()"
+        (pressed)="confirm()"
+      />
+    </app-pill>
+  </div>
+</dialog>

@@ -57,6 +57,8 @@ export { MediaCarouselComponent } from './components/media-carousel/media-carous
 export { PageHeaderComponent } from './components/page-header/page-header.component';
 export { SkeletonComponent } from './components/skeleton/skeleton.component';
 export { SkeletonRowComponent } from './components/skeleton-row/skeleton-row.component';
+export { LoadingComponent } from './components/loading/loading.component';
+export { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 export { WidgetCardComponent } from './components/widget-card/widget-card.component';
 export { WidgetStatComponent } from './components/widget-stat/widget-stat.component';
 export { PluginWidgetGridComponent } from './components/widget-grid/widget-grid.component';

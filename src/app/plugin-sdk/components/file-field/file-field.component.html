@@ -9,31 +9,55 @@
   <span
     class="file-picker"
     [class.has-file]="hasFile()"
+    [class.has-preview]="hasPreview()"
+    [class.is-uploading]="previewUploading()"
     [class.is-disabled]="formDisabled()"
   >
-    <input
-      class="file-input"
-      type="file"
-      [id]="controlId()"
-      [name]="name() ?? controlId()"
-      [attr.accept]="accept()"
-      [attr.aria-describedby]="hint() ? hintId() : null"
-      [required]="required()"
-      [disabled]="formDisabled()"
-      (change)="onFileChange($event)"
-      (blur)="onBlur()"
-    />
+    @if (hasPreview()) {
+      @if (previewSrc(); as src) {
+        <app-image
+          class="file-preview-image"
+          [src]="src"
+          [alt]="previewAlt() ?? previewName() ?? 'Uploaded photo'"
+          fit="cover"
+          loading="eager"
+          [preview]="!previewUploading()"
+        />
+      } @else {
+        <span class="file-preview-image" aria-hidden="true"></span>
+      }
 
-    <span class="file-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-        <path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </span>
+      <span class="file-copy" aria-live="polite">
+        <span class="file-title">{{ previewName() ?? 'Uploaded photo' }}</span>
+        @if (previewMeta(); as meta) {
+          <span class="file-meta">{{ meta }}</span>
+        }
+      </span>
+    } @else {
+      <input
+        class="file-input"
+        type="file"
+        [id]="controlId()"
+        [name]="name() ?? controlId()"
+        [attr.accept]="accept()"
+        [attr.aria-describedby]="hint() ? hintId() : null"
+        [required]="required()"
+        [disabled]="formDisabled()"
+        (change)="onFileChange($event)"
+        (blur)="onBlur()"
+      />
 
-    <span class="file-copy" aria-live="polite">
-      <span class="file-title">{{ selectedFile()?.name ?? 'Choose a photo' }}</span>
-      <span class="file-meta">{{ fileDetails() }}</span>
-    </span>
+      <span class="file-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+
+      <span class="file-copy" aria-live="polite">
+        <span class="file-title">{{ selectedFile()?.name ?? 'Choose a photo' }}</span>
+        <span class="file-meta">{{ fileDetails() }}</span>
+      </span>
+    }
   </span>
 
   @if (hint()) {

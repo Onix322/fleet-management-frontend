@@ -15,6 +15,7 @@
     type="button"
     class="nav-button"
     [class.active]="active()"
+    [disabled]="disabled()"
     [attr.aria-label]="label()"
     [attr.title]="label()"
     (click)="pressed.emit()"

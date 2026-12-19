@@ -120,6 +120,11 @@ Page components offered by the SDK:
 - `PageHeaderComponent` – hero-style header for the plugin page
 - `SectionHeaderComponent` – section title + optional internal link
 - `CapsuleComponent`, `StatItemComponent`
+- `LoadingComponent` – rotating spinner with a customizable `message` to its right
+- `ConfirmDialogComponent` – native modal confirmation prompt for destructive
+  or reusable confirm actions; `message` overrides the default text, otherwise
+  `item` is appended to `Are you sure you want to delete: {item}?`, and
+  `confirmed` / `cancelled` report the user's choice
 - `RowComponent` – generic row fed with `RowCell[]`
 - `ExpandableRowComponent` – expandable row fed with `ExpandableRowModel`
 - `MediaCarouselComponent`
@@ -127,6 +132,10 @@ Page components offered by the SDK:
 - `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent` – themed
   form controls with label, required marker, hint and `ControlValueAccessor`
   support, so they work with `ngModel` and reactive forms
+  (`FileFieldComponent` also supports a locked upload-preview mode via
+  `preview`, `previewSrc`, `previewAlt`, `previewName`, `previewMeta`, and
+  `previewUploading`; the preview image opens the SDK full-screen viewer once
+  `previewUploading` is false)
 
 Rows are generic: the plugin formats its own data and maps it to `RowCell`
 (`{ primary, secondary?, align?, chevron? }`) or `ExpandableRowModel`. The SDK

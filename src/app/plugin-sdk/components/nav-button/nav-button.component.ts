@@ -30,5 +30,6 @@ export class NavButtonComponent {
   readonly exact = input(true);
   /** Manual active state, used by buttons that only toggle a group. */
   readonly active = input(false);
+  readonly disabled = input(false);
   readonly pressed = output<void>();
 }

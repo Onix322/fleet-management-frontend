@@ -97,6 +97,32 @@ export class LazyDataStore<T> {
     return this.load();
   }
 
+  /** Drop cached data (memory + sessionStorage) so the next read refetches. */
+  invalidate(param?: any): void {
+    const target = param === undefined ? this.param : param;
+    const key = this.resolveCacheKey(target);
+    if (key && typeof sessionStorage !== 'undefined') {
+      try {
+        sessionStorage.removeItem(key);
+      } catch {
+        // Ignore storage failures.
+      }
+    }
+
+    if (param !== undefined && param !== this.param && this.param !== undefined) {
+      return;
+    }
+
+    ++this.loadToken;
+    this.loadPromise?.unsubscribe();
+    this.loadPromise = undefined;
+    this._loading.set(false);
+    this._data.set(null);
+    this._error.set(null);
+    this.savedAt = 0;
+    this.hydrated = false;
+  }
+
   /** Push a value from an observer, polling loop or websocket. */
   set(data: T): void {
     this._data.set(data);
@@ -136,12 +162,16 @@ export class LazyDataStore<T> {
 
   /** Resolves the sessionStorage key for the current param, if any. */
   private cacheKey(): string | undefined {
+    return this.resolveCacheKey(this.param);
+  }
+
+  private resolveCacheKey(param: unknown): string | undefined {
     if (!this.cacheKeyOption) {
       return undefined;
     }
 
     return typeof this.cacheKeyOption === 'function'
-      ? this.cacheKeyOption(this.param)
+      ? this.cacheKeyOption(param)
       : this.cacheKeyOption;
   }
 
