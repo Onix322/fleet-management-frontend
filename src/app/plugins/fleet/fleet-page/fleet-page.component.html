@@ -28,12 +28,6 @@
                       [label]="'Add'"
                       [link]="addLink ?? '/'"
                       [exact]="addLink == '/'"/>
-
-      <app-nav-button class="nav-button"
-                      [icon]="'assets/img/edit.png'"
-                      [label]="'Edit'"
-                      [link]="null"
-                      [exact]="true" />
     </app-pill>
   </app-section-header>
   <div class="list" [attr.aria-busy]="loading()" [appAnimateOnChange]="dataVersion()">

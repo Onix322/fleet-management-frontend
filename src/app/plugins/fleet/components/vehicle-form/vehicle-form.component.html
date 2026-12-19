@@ -1,0 +1,174 @@
+@if (creatingDraft()) {
+  <app-loading message="Creating draft..." />
+} @else {
+<form class="vehicle-form" [formGroup]="form" (ngSubmit)="save()">
+  <app-capsule class="form-card">
+    <app-section-header title="Vehicle identification" [actionButtons]="true">
+      <app-pill class="actions-pill">
+        <app-nav-button
+          icon="assets/img/delete.png"
+          [label]="mode() === 'create' ? 'Delete draft' : 'Close'"
+          [disabled]="deletingDraft() || saving()"
+          (pressed)="mode() === 'create' ? requestDeleteDraft() : deleteDraft()"
+        />
+        <app-nav-button
+          icon="assets/img/done.png"
+          [label]="saving() ? 'Saving' : 'Save'"
+          [disabled]="!canSave() || saving() || deletingDraft()"
+          (pressed)="save()"
+        />
+      </app-pill>
+    </app-section-header>
+
+    <div class="form-grid">
+      <app-input-field
+        class="field--wide"
+        label="VIN"
+        formControlName="vin"
+        hint="17 characters, exactly as written in the registration certificate."
+        placeholder="e.g. 1HGCM82633A004352"
+        [maxlength]="17"
+        [required]="true"
+      />
+
+      <app-input-field
+        label="License plate"
+        formControlName="licensePlate"
+        placeholder="e.g. B-123-ABC"
+        [required]="true"
+      />
+
+      <app-input-field label="Brand" formControlName="brand" placeholder="e.g. Ford" [required]="true"/>
+
+      <app-input-field label="Model" formControlName="model" placeholder="e.g. Transit"/>
+
+      <app-input-field
+        label="Construction date"
+        formControlName="constructionYear"
+        type="date"
+      />
+
+      <app-input-field
+        label="Registration date"
+        formControlName="registrationDate"
+        type="date"
+      />
+
+      <app-input-field
+        label="Total mileage (km)"
+        formControlName="totalMileage"
+        type="number"
+        inputmode="numeric"
+        placeholder="e.g. 84500"
+        [min]="0"
+        [step]="1"
+      />
+    </div>
+  </app-capsule>
+
+  <app-capsule class="form-card">
+    <app-section-header title="Ownership and status"/>
+
+    <div class="form-grid form-grid--three">
+      <app-select-field
+        label="Ownership type"
+        formControlName="ownType"
+        [options]="ownershipOptions"
+        placeholder="Select ownership type"
+        [required]="true"
+      />
+
+      <app-select-field
+        label="Operational status"
+        formControlName="operationalStatus"
+        [options]="statusOptions"
+        placeholder="Select operational status"
+        [required]="true"
+      />
+
+      <app-input-field
+        label="Last PTI"
+        formControlName="lastPTI"
+        type="date"
+        hint="Date of the most recent technical inspection."
+      />
+    </div>
+  </app-capsule>
+
+  @if (mode() === 'create') {
+    <app-capsule class="form-card">
+      <app-section-header title="Photos" [actionButtons]="true">
+        <app-pill class="add-photo-pill">
+          <app-nav-button icon="assets/img/add.png" label="Add image" (pressed)="addPhoto()"/>
+        </app-pill>
+      </app-section-header>
+
+      <p class="section-hint">
+        At least one photo is required. Assign each photo to the inspection perimeter it shows.
+      </p>
+
+      <div class="photo-list" [attr.data-revision]="photoRevision()">
+        @for (photo of photos.controls; track photo; let index = $index) {
+          <div class="photo-row" [formGroup]="photo">
+            <app-file-field
+              label="Photo"
+              formControlName="file"
+              accept="image/jpeg,image/png,image/webp"
+              [required]="true"
+              [preview]="photoPreviewVisible(photo)"
+              [previewSrc]="photoPreviewUrl(photo)"
+              [previewAlt]="photoPreviewName(photo)"
+              [previewName]="photoPreviewName(photo)"
+              [previewMeta]="photoPreviewMeta(photo)"
+              [previewUploading]="photoPreviewUploading(photo)"
+            />
+
+            <app-select-field
+              label="Perimeter"
+              formControlName="inspectionPerimeter"
+              [options]="perimeterOptions"
+              placeholder="Select perimeter"
+              [required]="true"
+            />
+
+            <app-pill class="photo-remove">
+              <app-nav-button
+                icon="assets/img/delete.png"
+                label="Remove photo"
+                [disabled]="!canRemovePhoto(photo)"
+                (pressed)="requestRemovePhoto(photo)"
+              />
+            </app-pill>
+
+          </div>
+        } @empty {
+          <p class="section-hint">No photos yet. Use “Add image” to upload one.</p>
+        }
+      </div>
+    </app-capsule>
+  }
+
+  @if (errorMessage(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
+
+  <footer class="form-actions">
+    <span class="autosave-state" aria-live="polite">
+      @switch (saveState()) {
+        @case ('saving') { Saving… }
+        @case ('saved') { All changes saved }
+        @case ('error') { Could not save }
+      }
+    </span>
+
+
+  </footer>
+</form>
+}
+
+<app-confirm-dialog
+  [open]="pendingDelete() !== null"
+  [item]="pendingDelete()?.item ?? null"
+  (confirmed)="confirmPendingDelete()"
+  (cancelled)="cancelPendingDelete()"
+/>

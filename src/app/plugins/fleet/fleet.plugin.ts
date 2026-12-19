@@ -5,6 +5,7 @@ import {FleetDashboardSectionComponent} from './components/fleet-dashboard/fleet
 import {fleetSummaryContribution} from './fleet-summary.provider';
 import {VehicleAddPage} from './vehicle-add-page/vehicle-add-page';
 import {VehicleEditPage} from './vehicle-edit-page/vehicle-edit-page';
+import {DraftsPage} from './drafts-page/drafts-page';
 
 export const fleetPlugin = definePlugin({
   id: 'fleet',
@@ -39,21 +40,23 @@ export const fleetPlugin = definePlugin({
       id: 'vehicle-add',
       title: 'Vehicle Add',
       component: VehicleAddPage,
+      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+    },
+    {
+      id: 'drafts',
+      title: 'Drafts',
+      component: DraftsPage,
       nav: {
-        label: 'Add',
-        icon: "assets/img/add.png",
-        order: 20,
-      }
+        label: 'Drafts',
+        icon: 'assets/img/edit.png',
+        order: 25,
+      },
     },
     {
       id: 'vehicle-edit',
       title: 'Vehicle Edit',
       component: VehicleEditPage,
-      nav: {
-        label: 'Add',
-        icon: "assets/img/edit.png",
-        order: 30,
-      }
+      buildInputs: (detailId) => ({vehicleId: detailId ?? ''}),
     }
   ],
   requires: [DAMAGE_FEED_CAPABILITY],

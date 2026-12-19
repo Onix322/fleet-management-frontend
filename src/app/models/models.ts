@@ -111,20 +111,54 @@ export interface VanImageDto {
   inspectionPerimeter: InspectionPerimeter;
 }
 
-/** Body for `POST /vehicle/van/create`. */
-export interface VanAddDto {
-  vin: string;
+// ---------------------------------------------------------------------------
+// Draft — /draft (vehicle creation flow)
+// ---------------------------------------------------------------------------
+
+/** Body for `PATCH /draft/{draftId}` (autosave; partial update). */
+export interface VanDraftUpdateDto {
+  vin?: string;
   lastPTI?: SqlDateInput;
-  licensePlate: string;
-  brand: string;
+  licensePlate?: string;
+  brand?: string;
   model?: string;
   constructionYear?: SqlDateInput;
-  ownType: OwnershipType;
+  ownType?: OwnershipType;
   registrationDate?: SqlDateInput;
   totalMileage?: number;
-  operationalStatus: OperationalStatus;
-  /** At least one image is required. */
-  images: VanImageDto[];
+  operationalStatus?: OperationalStatus;
+}
+
+/** Image uploaded to a draft through `POST /draft/{draftId}/images`. */
+export interface VanDraftImageDto {
+  id: UUID;
+  path?: string;
+  name?: string;
+  inspectionPerimeter: InspectionPerimeter;
+  width?: number;
+  height?: number;
+  aspectRatioWidth?: number;
+  aspectRatioHeight?: number;
+}
+
+/** Response of `POST /draft/create`. */
+export interface VanDraftCreatedDto {
+  id: UUID;
+  draftStatus: string;
+}
+
+/** Response of `PATCH /draft/{draftId}`. */
+export interface VanDraftUpdatedDto extends VanDraftUpdateDto {
+  id: UUID;
+  draftStatus: string;
+  images: VanDraftImageDto[];
+}
+
+/** Item of `GET /draft/all` and response of `GET /draft/{draftId}`. */
+export interface VanDraftDto extends VanDraftUpdateDto {
+  id: UUID;
+  draftStatus: string;
+  images: VanDraftImageDto[];
 }
 
 /** Body for `PUT /vehicle/van/{id}` (partial update; null fields are ignored). */
@@ -142,7 +176,7 @@ export interface VanUpdateDto {
   images?: VanImageDto[];
 }
 
-/** Response of create/update van. */
+/** Response of `POST /vehicle/van/from-draft/{draftId}` and `PUT /vehicle/van/{id}`. */
 export interface VehicleMotorizedDto {
   id: UUID;
   vin: string;

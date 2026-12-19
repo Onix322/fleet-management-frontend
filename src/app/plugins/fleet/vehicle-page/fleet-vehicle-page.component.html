@@ -106,8 +106,17 @@
 
       <app-pill orientation="horizontal" class="actions-pill">
         <app-nav-button icon="assets/img/qr-code.png" label="Show QR code"/>
-        <app-nav-button icon="assets/img/edit.png" label="Edit vehicle"/>
-        <app-nav-button icon="assets/img/delete.png" label="Delete vehicle"/>
+        <app-nav-button
+          icon="assets/img/edit.png"
+          label="Edit vehicle"
+          [link]="'/plugins/fleet/vehicle-edit/' + vehicle.id"
+        />
+        <app-nav-button
+          icon="assets/img/delete.png"
+          label="Delete vehicle"
+          [disabled]="deleting()"
+          (pressed)="requestDelete()"
+        />
       </app-pill>
     </div>
   </app-capsule>
@@ -151,10 +160,10 @@
     } @else if (inspections().length > 0) {
       <div class="reports-list" [appAnimateOnChange]="dataVersion()">
         @for (inspection of inspections(); track inspection.report.id) {
-          <app-report-row
-            [report]="inspection"
+          <app-expandable-row
+            [row]="inspectionRow(inspection)"
             [expanded]="inspectionExpendedId() === inspection.report.id"
-            (rowClick)="toggleInspection($event)"
+            (rowClick)="toggleInspection(inspection)"
           />
         }
       </div>
@@ -171,3 +180,10 @@
     <a class="back-link" routerLink="/plugins/fleet/overview">← Back to fleet</a>
   </app-page-header>
 }
+
+<app-confirm-dialog
+  [open]="confirmingDelete()"
+  [item]="vehicle()?.licensePlate ?? null"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

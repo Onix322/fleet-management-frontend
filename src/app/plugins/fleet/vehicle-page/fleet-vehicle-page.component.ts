@@ -1,10 +1,11 @@
 import {DecimalPipe} from '@angular/common';
 import {Component, computed, effect, inject, input, signal} from '@angular/core';
-import {RouterLink} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {
   AnimateOnChangeDirective,
   CapabilityRegistryService,
   CapsuleComponent,
+  ConfirmDialogComponent,
   DAMAGE_FEED_CAPABILITY,
   ExpandableRowComponent,
   ImageComponent,
@@ -19,8 +20,12 @@ import {
 import type {DamageItem} from '../../../plugin-sdk';
 import {FleetDataService} from '../fleet-data.service';
 import {DamageRowComponent} from '../components/damage-row/damage-row.component';
-import {INSPECTION_REPORT_FEED_CAPABILITY, ProcessedInspectionReport} from '../../reports/reports-feed';
-import {ReportRowComponent} from '../../reports/components/report-row/report-row.component';
+import {
+  INSPECTION_REPORT_FEED_CAPABILITY,
+  ProcessedInspectionReport,
+} from '../../../models/inspection-feed';
+import {toReportExpandableRow} from '../../../models/report-row.mapper';
+import type {ExpandableRowModel} from '../../../plugin-sdk';
 
 @Component({
   selector: 'app-fleet-vehicle-page',
@@ -28,6 +33,7 @@ import {ReportRowComponent} from '../../reports/components/report-row/report-row
     DecimalPipe,
     RouterLink,
     CapsuleComponent,
+    ConfirmDialogComponent,
     DamageRowComponent,
     ImageComponent,
     MediaCarouselComponent,
@@ -38,7 +44,7 @@ import {ReportRowComponent} from '../../reports/components/report-row/report-row
     SkeletonComponent,
     SkeletonRowComponent,
     AnimateOnChangeDirective,
-    ReportRowComponent,
+    ExpandableRowComponent,
   ],
   templateUrl: './fleet-vehicle-page.component.html',
   styleUrl: './fleet-vehicle-page.component.css',
@@ -48,6 +54,9 @@ export class FleetVehiclePageComponent {
 
   private readonly data = inject(FleetDataService);
   private readonly capabilities = inject(CapabilityRegistryService);
+  private readonly router = inject(Router);
+  readonly deleting = signal(false);
+  readonly confirmingDelete = signal(false);
 
 
   // VEHICLE
@@ -113,7 +122,8 @@ export class FleetVehiclePageComponent {
       return [];
     }
     return (this.inspectionFeed?.reports() ?? []).filter(
-      (inspection: ProcessedInspectionReport) => inspection.report.vehicle?.vehicleId === vehicleId,
+      (inspection: ProcessedInspectionReport) =>
+        inspection.report.vehicle?.vehicleId?.id === vehicleId,
     );
   })
 
@@ -135,10 +145,42 @@ export class FleetVehiclePageComponent {
   }
 
 
+  protected inspectionRow(inspection: ProcessedInspectionReport): ExpandableRowModel {
+    return toReportExpandableRow(inspection);
+  }
+
   toggleInspection(inspection: ProcessedInspectionReport): void {
     this.inspectionExpendedId.update((id) =>
       id === inspection.report.id ? null : inspection.report.id,
     );
+  }
+
+  requestDelete(): void {
+    if (!this.deleting()) {
+      this.confirmingDelete.set(true);
+    }
+  }
+
+  confirmDelete(): void {
+    this.confirmingDelete.set(false);
+    this.deleteVehicle();
+  }
+
+  cancelDelete(): void {
+    this.confirmingDelete.set(false);
+  }
+
+  deleteVehicle(): void {
+    const id = this.vehicleId();
+    if (!id || this.deleting()) {
+      return;
+    }
+
+    this.deleting.set(true);
+    this.data.deleteVan(id).subscribe({
+      next: () => void this.router.navigate(['/plugins', 'fleet']),
+      error: () => this.deleting.set(false),
+    });
   }
 
   parseDate(date: number | null): string {

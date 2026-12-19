@@ -1,8 +1,20 @@
 import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
 import {LazyDataStore} from '../../plugin-sdk';
-import type {ImageProfileDto, VanGetAllDto, VanPageDto} from '../../models/models';
-import {HttpClient} from '@angular/common/http';
-import {Subscribable, Unsubscribable, map} from 'rxjs';
+import type {
+  ImageProfileDto,
+  InspectionPerimeter,
+  VanDraftCreatedDto,
+  VanDraftDto,
+  VanDraftImageDto,
+  VanDraftUpdateDto,
+  VanDraftUpdatedDto,
+  VanGetAllDto,
+  VanPageDto,
+  VanUpdateDto,
+  VehicleMotorizedDto,
+} from '../../models/models';
+import {HttpClient, HttpEventType, HttpRequest, HttpResponse} from '@angular/common/http';
+import {Observable, Subscribable, Unsubscribable, filter, map, tap} from 'rxjs';
 
 @Service()
 export class FleetDataService implements OnDestroy {
@@ -16,12 +28,19 @@ export class FleetDataService implements OnDestroy {
     cacheKey: (id?: string) => (id ? `fleet.vehicle.${id}` : undefined),
   });
 
+  private readonly storeDrafts = new LazyDataStore<readonly VanDraftDto[]>(() => this.getDrafts(), {
+    cacheKey: 'fleet.plugin.drafts',
+  });
+
 
   /**
    * One store per image id, otherwise each load would evict the previous image.
    * Each store holds the object URL of the fetched blob, ready for `<img src>`.
    */
   private readonly imageStores = new Map<string, LazyDataStore<string>>();
+  private readonly draftImageUrls = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly draftImageSizes = signal<ReadonlyMap<string, number>>(new Map());
+  private readonly draftImageRequests = new Map<string, Unsubscribable>();
   private readonly imageObjectUrls = new Map<string, string>();
   private readonly imageIds = signal<readonly string[]>([]);
   private readonly imagePlaceHolder: ImageProfileDto = {
@@ -42,6 +61,10 @@ export class FleetDataService implements OnDestroy {
   readonly hasData = this.storeVans.hasData;
 
   readonly loadingVanPage = this.storeVanPage.initialLoading;
+  readonly loadingDrafts = this.storeDrafts.initialLoading;
+  readonly drafts = computed(() => this.storeDrafts.data() ?? []);
+  readonly loadedDraftImages = this.draftImageUrls.asReadonly();
+  readonly loadedDraftImageSizes = this.draftImageSizes.asReadonly();
 
   readonly vehicles = computed(() => this.storeVans.data() ?? []);
 
@@ -107,7 +130,39 @@ export class FleetDataService implements OnDestroy {
     store.ensureLoaded();
   }
 
+  ensureLoadedDraftImage(draftId: string, imageId: string): void {
+    const key = `${draftId}:${imageId}`;
+    if (this.draftImageUrls().has(key) || this.draftImageRequests.has(key)) {
+      return;
+    }
+
+    const sub = this.getDraftImageBlob(draftId, imageId).subscribe({
+      next: (blob) => {
+        const url = this.toObjectUrl(key, blob);
+        this.draftImageUrls.update((current) => new Map(current).set(key, url));
+        this.draftImageSizes.update((current) => new Map(current).set(key, blob.size));
+      },
+      error: () => {
+        // A missing draft image should never break the list.
+      },
+      complete: () => this.draftImageRequests.delete(key),
+    });
+    this.draftImageRequests.set(key, sub);
+  }
+
+  draftImageUrl(draftId: string, imageId: string): string | null {
+    return this.draftImageUrls().get(`${draftId}:${imageId}`) ?? null;
+  }
+
+  draftImageSize(draftId: string, imageId: string): number | null {
+    return this.draftImageSizes().get(`${draftId}:${imageId}`) ?? null;
+  }
+
   ngOnDestroy(): void {
+    for (const sub of this.draftImageRequests.values()) {
+      sub.unsubscribe();
+    }
+    this.draftImageRequests.clear();
     for (const url of this.imageObjectUrls.values()) {
       URL.revokeObjectURL(url);
     }
@@ -122,12 +177,162 @@ export class FleetDataService implements OnDestroy {
     return this.storeVanPage.refresh();
   }
 
+  ensureLoadedDrafts(): void {
+    this.storeDrafts.ensureLoaded();
+  }
+
+  refreshDrafts(): Unsubscribable {
+    return this.storeDrafts.refresh();
+  }
+
+  /** Draft-based creation: a new empty van draft, filled in by autosave. */
+  createDraft(): Observable<VanDraftCreatedDto> {
+    return this.http
+      .post<VanDraftCreatedDto>('/api/draft/create', {})
+      .pipe(tap(() => this.storeDrafts.invalidate()));
+  }
+
+  getDraft(id: string): Observable<VanDraftDto> {
+    return this.http.get<VanDraftDto>(`/api/draft/${id}`);
+  }
+
+  getDrafts(): Observable<VanDraftDto[]> {
+    return this.http.get<VanDraftDto[]>('/api/draft/all');
+  }
+
+  /** Autosave: PATCH only the fields the user changed. */
+  updateDraft(id: string, patch: VanDraftUpdateDto): Observable<VanDraftUpdatedDto> {
+    return this.http
+      .patch<VanDraftUpdatedDto>(`/api/draft/${id}`, patch)
+      .pipe(tap(() => this.storeDrafts.invalidate()));
+  }
+
+  /** Uploads a photo and stores it on the backend disk; the response is its DB record. */
+  uploadDraftImage(
+    draftId: string,
+    file: File,
+    inspectionPerimeter: InspectionPerimeter,
+    onProgress?: (percent: number) => void,
+  ): Observable<VanDraftImageDto> {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    body.append('inspectionPerimeter', inspectionPerimeter);
+    const req = new HttpRequest('POST', `/api/draft/${draftId}/images`, body, {
+      reportProgress: true,
+    });
+    return this.http.request<VanDraftImageDto>(req).pipe(
+      tap((event) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          const total = event.total ?? 0;
+          onProgress?.(total ? Math.round((event.loaded / total) * 100) : 0);
+        }
+      }),
+      filter(
+        (event): event is HttpResponse<VanDraftImageDto> =>
+          event.type === HttpEventType.Response,
+      ),
+      map((event) => event.body as VanDraftImageDto),
+      tap(() => this.storeDrafts.invalidate()),
+    );
+  }
+
+  deleteDraftImage(draftId: string, imageId: string): Observable<void> {
+    return this.http
+      .delete<void>(`/api/draft/${draftId}/images/${imageId}`)
+      .pipe(tap(() => this.storeDrafts.invalidate()));
+  }
+
+  deleteDraft(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/draft/${id}`).pipe(
+      tap(() => {
+        const current = this.storeDrafts.data();
+        if (current) {
+          this.storeDrafts.set(current.filter((draft) => draft.id !== id));
+        } else {
+          this.storeDrafts.invalidate();
+        }
+      }),
+    );
+  }
+
+  /** Promotes a completed draft to a real van. */
+  createFromDraft(draftId: string): Observable<VehicleMotorizedDto> {
+    return this.http
+      .post<VehicleMotorizedDto>(`/api/vehicle/van/from-draft/${draftId}`, null)
+      .pipe(
+        tap((vehicle) => {
+          this.storeDrafts.invalidate();
+          this.syncVanInCache(vehicle);
+        }),
+      );
+  }
+
+  /** Autosaved edit of an existing van. */
+  updateVan(id: string, patch: VanUpdateDto): Observable<VehicleMotorizedDto> {
+    return this.http
+      .put<VehicleMotorizedDto>(`/api/vehicle/van/${id}`, patch)
+      .pipe(
+        tap((vehicle) => {
+          this.storeVanPage.invalidate(id);
+          this.syncVanInCache(vehicle);
+        }),
+      );
+  }
+
+  deleteVan(id: string): Observable<unknown> {
+    return this.http.delete(`/api/vehicle/van/${id}`).pipe(
+      tap(() => {
+        this.storeVanPage.invalidate(id);
+        this.removeVanFromCache(id);
+      }),
+    );
+  }
+
+  getVanPage(id: string): Observable<VanPageDto> {
+    return this.http.get<VanPageDto>(`/api/vehicle/van/${id}`);
+  }
+
   private getVans(): Subscribable<VanGetAllDto[]> {
     return this.http.get<VanGetAllDto[]>('/api/vehicle/van/all');
   }
 
-  private getVanPage(id: string): Subscribable<VanPageDto> {
-    return this.http.get<VanPageDto>(`/api/vehicle/van/${id}`)
+  private syncVanInCache(vehicle: VehicleMotorizedDto): void {
+    const current = this.storeVans.data();
+    if (!current) {
+      this.storeVans.invalidate();
+      return;
+    }
+
+    const item: VanGetAllDto = {
+      id: vehicle.id,
+      licensePlate: vehicle.licensePlate,
+      vin: vehicle.vin,
+      ownershipType: vehicle.ownType,
+      totalMileage: vehicle.totalMileage,
+      operationalStatus: vehicle.operationalStatus,
+    };
+
+    const exists = current.some((entry) => entry.id === vehicle.id);
+    this.storeVans.set(
+      exists
+        ? current.map((entry) => (entry.id === vehicle.id ? item : entry))
+        : [...current, item],
+    );
+  }
+
+  private removeVanFromCache(id: string): void {
+    const current = this.storeVans.data();
+    if (current) {
+      this.storeVans.set(current.filter((entry) => entry.id !== id));
+    } else {
+      this.storeVans.invalidate();
+    }
+  }
+
+  private getDraftImageBlob(draftId: string, imageId: string): Observable<Blob> {
+    return this.http.get(`/api/draft/${draftId}/images/${imageId}/raw`, {
+      responseType: 'blob',
+    });
   }
 
   private getImageUrl(id: string): Subscribable<string> {
