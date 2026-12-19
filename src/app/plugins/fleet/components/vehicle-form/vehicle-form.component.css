@@ -111,6 +111,10 @@
     gap: 16px 20px;
   }
 
+  .photo-row {
+    padding: 16px;
+  }
+
 }
 
 /* Phone */
@@ -139,6 +143,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 16px;
+  }
+
+  .photo-remove {
+    justify-self: end;
   }
 
   .add-photo-pill .action {

@@ -226,8 +226,14 @@
 
   .actions-pill {
     --pill-gap: 12px;
+    width: 180px;
     height: 56px;
     margin-top: 8px;
+  }
+
+  .actions-pill app-nav-button {
+    --nav-button-size: 44px;
+    --nav-button-icon-size: var(--size-icon);
   }
 
   .section {
@@ -257,7 +263,8 @@
   }
 
   .actions-pill {
-    width: clamp(140px, 60%, 200px);
+    width: 180px;
+    max-width: 100%;
     height: 48px;
     gap: 10px;
   }
@@ -280,10 +287,5 @@
 
   .facts {
     gap: 16px;
-  }
-
-  .actions-pill {
-    width: clamp(120px, 56%, 160px);
-    height: 48px;
   }
 }

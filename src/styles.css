@@ -40,3 +40,10 @@ app-root {
 *::after {
   box-sizing: border-box;
 }
+
+@media (max-width: 767px) {
+  /* Reserve space for the floating sub-pill above the bottom tab bar. */
+  app-shell:has(.sub-nav-mobile) .workspace {
+    padding-bottom: calc(172px + env(safe-area-inset-bottom));
+  }
+}

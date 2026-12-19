@@ -32,6 +32,10 @@ a {
   :host {
     gap: 12px !important;
   }
+
+  .section-header ::ng-deep app-pill {
+    padding: 6px;
+  }
 }
 
 /* Phone */
@@ -40,5 +44,9 @@ a {
     flex-wrap: wrap;
     gap: 4px 8px !important;
     white-space: normal;
+  }
+
+  .section-header ::ng-deep app-pill {
+    padding: 4px;
   }
 }
