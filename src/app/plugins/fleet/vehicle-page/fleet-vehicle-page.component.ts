@@ -105,6 +105,7 @@ export class FleetVehiclePageComponent {
   });
   readonly damagesLoading = computed(() => this.damageFeed?.loading() ?? false);
   readonly damageExpendedId = signal<string | null>(null);
+  readonly activeHistory = signal<'inspections' | 'damages'>('inspections');
 
 
   // INSPECTIONS

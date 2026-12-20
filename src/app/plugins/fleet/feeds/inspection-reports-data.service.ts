@@ -3,11 +3,11 @@ import {LazyDataStore} from '../../../plugin-sdk';
 import type {ReportInspection} from '../../../models/models';
 import {HttpClient} from '@angular/common/http';
 import {map, Subscribable, Unsubscribable} from 'rxjs';
-import {ProcessedInspectionReport} from '../models';
+import {ProcessedInspectionReport} from '../../../models/inspection-feed';
 
 
 @Service()
-export class ReportsDataService implements OnDestroy {
+export class InspectionReportsDataService implements OnDestroy {
 
   private readonly store = new LazyDataStore<readonly ReportInspection[]>(
     () => this.fetchReports(),
@@ -17,10 +17,6 @@ export class ReportsDataService implements OnDestroy {
   );
 
   readonly reports = computed(() => this.store.data() ?? [])
-
-  readonly logReports = effect(() => {
-    console.log(this.reports())
-  })
 
   /** True only until the first successful fetch; revisits use the cache. */
   readonly loading = this.store.initialLoading;

@@ -21,9 +21,6 @@ const HERO_KPI_CATALOG = {
     unit: 'Damages',
     decimals: 1,
   },
-  'reports.total': { label: 'Reports', unit: 'Total' },
-  'damages.total': { label: 'Total Damages', unit: 'Damages' },
-  'reports.inProgress': { label: 'Reports In Progress', unit: 'Reports' },
 } satisfies Record<string, Omit<KpiItem, 'value'>>;
 
 type HeroKpiKey = keyof typeof HERO_KPI_CATALOG;
@@ -35,7 +32,7 @@ type HeroKpiKey = keyof typeof HERO_KPI_CATALOG;
 const HERO_KPIS: readonly HeroKpiKey[] = [
   'fleet.total',
   'fleet.active',
-  'damages.total',
+  'fleet.workshop',
 ];
 
 @Component({

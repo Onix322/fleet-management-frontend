@@ -5,9 +5,9 @@ import {
   CapabilityRegistryService,
   DAMAGE_FEED_CAPABILITY,
   provideFleetPlugins,
-} from '../../plugin-sdk';
-import type { ReportDamage } from '../../models/models';
-import { damagesPlugin } from './damages.plugin';
+} from '../../../plugin-sdk';
+import type { ReportDamage } from '../../../models/models';
+import { fleetPlugin } from '../fleet.plugin';
 
 const DAMAGE: ReportDamage = {
   id: 'd1',
@@ -59,7 +59,7 @@ describe('damage feed capability', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideFleetPlugins([damagesPlugin]),
+        provideFleetPlugins([fleetPlugin]),
       ],
     });
     http = TestBed.inject(HttpTestingController);

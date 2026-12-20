@@ -1,5 +1,5 @@
-import type { ReportInspection } from '../../../../models/models';
-import type { ProcessedInspectionReport } from '../../models';
+import type { ReportInspection } from './models';
+import type { ProcessedInspectionReport } from './inspection-feed';
 import { reportPeriod, toReportExpandableRow } from './report-row.mapper';
 
 const REPORT: ReportInspection = {

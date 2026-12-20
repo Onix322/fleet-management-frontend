@@ -1,5 +1,5 @@
-import type { DamageItem } from '../../plugin-sdk';
-import type { LocalDateTime, ReportDamage } from '../../models/models';
+import type { DamageItem } from '../../../plugin-sdk';
+import type { LocalDateTime, ReportDamage } from '../../../models/models';
 
 /** `LocalDateTime` response tuple → epoch milliseconds. */
 function toEpoch(value: LocalDateTime | null): number | null {

@@ -60,9 +60,9 @@
   --row-padding-x-expanded: calc(52 * var(--u));
 
   /* Control sizes */
-  --size-icon-button: calc(50 * var(--u));
-  --size-icon: calc(32 * var(--u));
-  --size-icon-sm: calc(26 * var(--u));
+  --size-icon-button: clamp(36px, calc(50 * var(--u)), 50px);
+  --size-icon: clamp(20px, calc(32 * var(--u)), 32px);
+  --size-icon-sm: clamp(16px, calc(26 * var(--u)), 26px);
   --image-aspect-ratio: 16 / 9;
 
   /* Motion / transitions
@@ -112,10 +112,6 @@
     --space-icon-gap: 8px;
     --row-padding-x: 20px;
     --row-padding-x-expanded: 20px;
-
-    --size-icon-button: 40px;
-    --size-icon: 24px;
-    --size-icon-sm: 22px;
   }
 }
 
@@ -137,10 +133,6 @@
     --space-md: 10px;
     --row-padding-x: 16px;
     --row-padding-x-expanded: 16px;
-
-    --size-icon-button: 44px;
-    --size-icon: 22px;
-    --size-icon-sm: 22px;
   }
 }
 
