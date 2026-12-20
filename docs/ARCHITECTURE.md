@@ -35,7 +35,7 @@ main.ts
   └─ bootstrapApplication(App, appConfig)
        ├─ appConfig.providers
        │    ├─ provideRouter(routes)
-       │    └─ provideFleetPlugins([dashboard, reports, fleet])
+       │    └─ provideFleetPlugins([dashboard, fleet])
        │         └─ each plugin becomes a value on the FLEET_PLUGINS token
        │
        └─ <app-shell>
@@ -51,7 +51,7 @@ main.ts
 
 ```ts
 // app.config.ts
-provideFleetPlugins([dashboardPlugin, reportsPlugin, fleetPlugin])
+provideFleetPlugins([dashboardPlugin, fleetPlugin])
 ```
 
 The function turns each plugin object into a `multi` provider on the
@@ -158,7 +158,6 @@ export const appConfig: ApplicationConfig = {
     /* ... */
     provideFleetPlugins([
       dashboardPlugin,
-      reportsPlugin,
       fleetPlugin,
       myPlugin, // <- add the new plugin here
     ]),
@@ -218,15 +217,14 @@ parent entry that expands into its pages. A page can also join another plugin's
 group explicitly:
 
 ```ts
-nav: { label: 'Damages', icon: 'assets/img/damage.svg', order: 11, group: 'reports' }
+nav: { label: 'Drafts', icon: 'assets/img/edit.png', order: 11, group: 'fleet' }
 ```
 
 This keeps a full plugin inside a sibling's submenu without adding a top-level
 icon. If the target group is not installed, the page falls back to a flat
 entry, so it never disappears.
 
-Current order: Dashboard (0) → Reports (10, containing Inspections and
-Damages) → Fleet (30).
+Current order: Dashboard (0) → Fleet (30).
 
 ---
 
@@ -240,11 +238,11 @@ everything through the registry and the summary capability.
 ```
 ┌────────────────────────────────────────────────────────────┐
 │  HERO  — KPIs aggregated from all summaries                │
-│  (fleet.total, fleet.active, reports.damages, ...)         │
+│  (fleet.total, fleet.active, fleet.workshop, ...)           │
 ├────────────────────────────────────────────────────────────┤
 │  SECTIONS — plugin-owned components                        │
 │  ordered by `order`:                                       │
-│    20 Reports  · 30 Fleet                                  │
+│    30 Fleet                                                │
 ├────────────────────────────────────────────────────────────┤
 │  FALLBACK — summary cards for plugins that participate     │
 │  but have no section of their own                          │
@@ -275,11 +273,11 @@ catalog:
 const HERO_KPI_CATALOG = {
   'fleet.total':   { label: 'Fleet Total', unit: 'Vehicles' },
   'fleet.active':  { label: 'Fleet Active Vehicles', unit: 'Vehicles' },
-  'reports.damages': { label: 'Total Damages', unit: 'Damages' },
+  'fleet.workshop':  { label: 'In Workshop', unit: 'Vehicles' },
   // ...
 };
 
-const HERO_KPIS = ['fleet.total', 'fleet.active', 'reports.damages']; // display order
+const HERO_KPIS = ['fleet.total', 'fleet.active', 'fleet.workshop']; // display order
 ```
 
 The value is read through `findSummaryMetric(summaries, key)`. If missing, the
@@ -491,7 +489,7 @@ Example: a "Drivers" plugin.
    `app.config.ts` (see [section 5](#5-installing-an-internal-plugin)):
 
    ```ts
-   provideFleetPlugins([dashboardPlugin, reportsPlugin, fleetPlugin, driversPlugin])
+   provideFleetPlugins([dashboardPlugin, fleetPlugin, driversPlugin])
    ```
 
 9. **(Optional) hero KPI**: add the key to `HERO_KPI_CATALOG` and to

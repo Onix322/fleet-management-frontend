@@ -1,5 +1,5 @@
-import type { DamageItem } from '../../plugin-sdk';
-import type { LocalDateTime, ReportDamage } from '../../models/models';
+import type { DamageItem } from '../../../plugin-sdk';
+import type { LocalDateTime, ReportDamage } from '../../../models/models';
 
 /** `LocalDateTime` response tuple → epoch milliseconds. */
 function toEpoch(value: LocalDateTime | null): number | null {
@@ -23,13 +23,16 @@ export function toDamageItem(
   photos?: readonly string[],
 ): DamageItem {
   const vehicle = report.vehicle;
+  const vehicleLabel = vehicle
+    ? [vehicle.licensePlate, vehicle.vin]
+        .filter((value): value is string => Boolean(value))
+        .join(' · ')
+    : '';
 
   return {
     id: report.id,
-    vehicleId: vehicle?.id ?? null,
-    vehicleLabel: vehicle
-      ? `${vehicle.brand}${vehicle.model ? ` ${vehicle.model}` : ''}`
-      : 'Unknown vehicle',
+    vehicleId: vehicle?.vehicleId ?? null,
+    vehicleLabel: vehicleLabel || 'Unknown vehicle',
     title: report.title,
     description: report.description,
     type: null,

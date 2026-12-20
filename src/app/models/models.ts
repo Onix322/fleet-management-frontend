@@ -222,27 +222,17 @@ export interface VanPageDto {
 // ReportVehicle — /report
 // ---------------------------------------------------------------------------
 
-export interface ReportVehicleDto{
-  vin: string;
-  totalMileage?: number;
-  licensePlate?: string;
-  vehicleId: VehicleDto;
+/** Vehicle summary embedded in `ReportSummaryDto` / report entities. */
+export interface ReportVehicleDto {
+  vehicleId: UUID;
+  totalMileage: number | null;
+  licensePlate: string | null;
+  vin: string | null;
 }
 
 // ---------------------------------------------------------------------------
 // Reports — /report
 // ---------------------------------------------------------------------------
-
-/** Body for `POST /report/create`. */
-export interface ReportAddDto {
-  title: string;
-  description?: string;
-  createdAt?: LocalDateTimeInput;
-  updatedAt?: LocalDateTimeInput;
-  status?: string;
-  images?: ImageReportDto[];
-  vehicle: VehicleDto;
-}
 
 /** Body for `PUT /report/{id}` (partial update). */
 export interface ReportUpdateDto {
@@ -255,7 +245,7 @@ export interface ReportUpdateDto {
   vehicle?: VehicleDto;
 }
 
-/** Response of create/update report. */
+/** Response of `POST /report/from-draft/{id}`, `POST /report/damage/from-draft/{id}` and report update. */
 export interface ReportSummaryDto {
   id: UUID;
   title: string;
@@ -268,11 +258,41 @@ export interface ReportSummaryDto {
 }
 
 // ---------------------------------------------------------------------------
-// Report damage — /report/damage
+// Draft report — /draft/report/{damage|inspection}
 // ---------------------------------------------------------------------------
 
-/** Body for `POST /report/damage/create` (same shape as `ReportAddDto`). */
-export type DamageReportAddDto = ReportAddDto;
+/** Image on a report draft (inside draft responses). */
+export interface DraftReportImageDto {
+  id: UUID;
+  path?: string;
+  name?: string;
+  inspectionPerimeter: InspectionPerimeter;
+  width?: number;
+  height?: number;
+  aspectRatioWidth?: number;
+  aspectRatioHeight?: number;
+}
+
+/** Body for `POST /draft/report/{kind}/create` and `PATCH .../{id}` (partial update). */
+export interface DraftReportDto {
+  title?: string;
+  description?: string;
+  status?: string;
+  vehicleId?: UUID;
+}
+
+/** Item of `GET /draft/report/{kind}/all` and response of create/get/update. */
+export interface DraftReportGetDto {
+  id: UUID;
+  title: string | null;
+  description: string | null;
+  status: string | null;
+  vehicleId: UUID | null;
+  draftStatus: string;
+  /** `java.time.Instant` serialized as epoch seconds with fraction. */
+  createdAt?: number | null;
+  images: DraftReportImageDto[];
+}
 
 // ---------------------------------------------------------------------------
 // Entity responses (GET /report/all, GET /report/{id}, GET /report/damage/all)
@@ -286,7 +306,10 @@ export type DamageReportAddDto = ReportAddDto;
  */
 export interface ImageReportEntity {
   id: UUID;
+  reportId: UUID | null;
   path: string | null;
+  name: string | null;
+  inspectionPerimeter: InspectionPerimeter | null;
   width: number | null;
   height: number | null;
   aspectRatioHeight: number | null;
@@ -331,7 +354,7 @@ export interface ReportDamage {
   updatedAt: LocalDateTime | null;
   status: string | null;
   images: ImageReportEntity[];
-  vehicle: VehicleEntity | null;
+  vehicle: ReportVehicleDto | null;
 }
 
 // ---------------------------------------------------------------------------

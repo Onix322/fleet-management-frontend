@@ -3,12 +3,11 @@ import { createCapability } from './capability';
 import { CapabilityRegistryService } from './capability-registry.service';
 import type { FleetPlugin } from './plugin.models';
 import { provideFleetPlugins } from './provide-plugins';
-import { damagesPlugin } from '../plugins/damages/damages.plugin';
 import { dashboardPlugin } from '../plugins/dashboard/dashboard.plugin';
 import { fleetPlugin } from '../plugins/fleet/fleet.plugin';
-import { reportsPlugin } from '../plugins/reports/reports.plugin';
 import { SUMMARY_CAPABILITY } from './summary';
 import { DAMAGE_FEED_CAPABILITY } from './damage-feed';
+import { INSPECTION_REPORT_FEED_CAPABILITY } from '../models/inspection-feed';
 
 function plugin(definition: Partial<FleetPlugin> & Pick<FleetPlugin, 'id'>): FleetPlugin {
   return {
@@ -122,8 +121,6 @@ describe('CapabilityRegistryService', () => {
       providers: [
         provideFleetPlugins([
           dashboardPlugin,
-          reportsPlugin,
-          damagesPlugin,
           fleetPlugin,
         ]),
       ],
@@ -133,8 +130,6 @@ describe('CapabilityRegistryService', () => {
 
     for (const installed of [
       dashboardPlugin,
-      reportsPlugin,
-      damagesPlugin,
       fleetPlugin,
     ]) {
       for (const required of installed.requires ?? []) {
@@ -144,5 +139,6 @@ describe('CapabilityRegistryService', () => {
 
     expect(registry.has(SUMMARY_CAPABILITY)).toBe(true);
     expect(registry.has(DAMAGE_FEED_CAPABILITY)).toBe(true);
+    expect(registry.has(INSPECTION_REPORT_FEED_CAPABILITY)).toBe(true);
   });
 });

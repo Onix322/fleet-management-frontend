@@ -1,10 +1,10 @@
 import { computed, effect, inject, OnDestroy, Service, signal } from '@angular/core';
-import { LazyDataStore } from '../../plugin-sdk';
-import type { ReportDamage } from '../../models/models';
+import { LazyDataStore } from '../../../plugin-sdk';
+import type { ReportDamage } from '../../../models/models';
 import { Subscribable, Unsubscribable, map } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
-/** Fleet-wide damage feed, owned by the Damages plugin. */
+/** Fleet-wide damage feed, owned by the Fleet plugin. */
 @Service()
 export class DamageReportsDataService implements OnDestroy {
   private readonly store = new LazyDataStore<readonly ReportDamage[]>(
@@ -55,9 +55,13 @@ export class DamageReportsDataService implements OnDestroy {
     this.imageObjectUrls.clear();
   }
 
-  /** Lazy: called when the damages page is entered. */
+  /** Lazy: called by a page or widget that needs damages. */
   ensureLoaded(): void {
     this.store.ensureLoaded();
+  }
+
+  invalidate(): void {
+    this.store.invalidate();
   }
 
   /**
@@ -105,7 +109,7 @@ export class DamageReportsDataService implements OnDestroy {
 
   private getImageUrl(id: string): Subscribable<string> {
     return this.http
-      .get(`/api/image/profile/raw/${id}`, { responseType: 'blob' })
+      .get(`/api/image/report/raw/${id}`, { responseType: 'blob' })
       .pipe(map((blob) => URL.createObjectURL(blob)));
   }
 }

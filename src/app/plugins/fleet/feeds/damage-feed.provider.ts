@@ -2,8 +2,8 @@ import { computed, inject } from '@angular/core';
 import type {
   DamageFeedProvider,
   PluginCapabilityContribution,
-} from '../../plugin-sdk';
-import { DAMAGE_FEED_CAPABILITY } from '../../plugin-sdk';
+} from '../../../plugin-sdk';
+import { DAMAGE_FEED_CAPABILITY } from '../../../plugin-sdk';
 import { DamageReportsDataService } from './damage-reports-data.service';
 import { toDamageItem } from './damage-feed.mapper';
 

@@ -1,11 +1,14 @@
-import {definePlugin, DAMAGE_FEED_CAPABILITY, SDK_VERSION} from '../../plugin-sdk';
+import {definePlugin, SDK_VERSION} from '../../plugin-sdk';
 import {FleetPageComponent} from './fleet-page/fleet-page.component';
 import {FleetVehiclePageComponent} from './vehicle-page/fleet-vehicle-page.component';
 import {FleetDashboardSectionComponent} from './components/fleet-dashboard/fleet-dashboard-section.component';
 import {fleetSummaryContribution} from './fleet-summary.provider';
+import {damageFeedContribution} from './feeds/damage-feed.provider';
+import {inspectionReportFeedContribution} from './feeds/inspection-report-feed.provider';
 import {VehicleAddPage} from './vehicle-add-page/vehicle-add-page';
 import {VehicleEditPage} from './vehicle-edit-page/vehicle-edit-page';
 import {DraftsPage} from './drafts-page/drafts-page';
+import {ReportAddPage} from './report-add-page/report-add-page';
 
 export const fleetPlugin = definePlugin({
   id: 'fleet',
@@ -53,14 +56,28 @@ export const fleetPlugin = definePlugin({
       },
     },
     {
+      id: 'damage-add',
+      title: 'Damage Report',
+      component: ReportAddPage,
+      inputs: {kind: 'damage'},
+      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+    },
+    {
+      id: 'inspection-add',
+      title: 'Inspection Report',
+      component: ReportAddPage,
+      inputs: {kind: 'inspection'},
+      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+    },
+    {
       id: 'vehicle-edit',
       title: 'Vehicle Edit',
       component: VehicleEditPage,
       buildInputs: (detailId) => ({vehicleId: detailId ?? ''}),
     }
   ],
-  requires: [DAMAGE_FEED_CAPABILITY],
-  provides: [fleetSummaryContribution],
+  requires: [],
+  provides: [fleetSummaryContribution, damageFeedContribution, inspectionReportFeedContribution],
   dashboard: [
     {
       id: 'fleet-dashboard-section',

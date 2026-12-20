@@ -58,27 +58,21 @@ export function toDamageExpandableRow(
   const status = damageStatusLabel(damage.status);
   const reported = damageDate(damage.reportedAt);
   const type = damage.type ?? 'Damage';
+  const [licensePlate, ...vinParts] = damage.vehicleLabel.split(' · ');
+  const vin = vinParts.join(' · ');
 
-  const cells: RowCell[] =
-    primary === 'vehicle'
-      ? [
-          { primary: damage.vehicleLabel, secondary: type },
-          {
-            primary: damage.title,
-            secondary: damage.description ?? undefined,
-          },
-          { primary: reported },
-          { primary: status, align: 'end', chevron: true },
-        ]
-      : [
-          {
-            primary: damage.title,
-            secondary: damage.description ?? undefined,
-          },
-          { primary: reported, secondary: 'Reported' },
-          { primary: damage.vehicleLabel },
-          { primary: status, align: 'end', chevron: true },
-        ];
+  const cells: RowCell[] = [
+    {
+      primary: licensePlate || 'Unknown vehicle',
+      secondary: vin || undefined,
+    },
+    { primary: reported },
+    {
+      primary: damage.title,
+      secondary: damage.description ?? undefined,
+    },
+    { primary: status, align: 'end', chevron: true },
+  ];
 
   const filtered = damage.photos.filter(Boolean);
   const images = filtered.length > 0 ? filtered : [FALLBACK_IMAGE];

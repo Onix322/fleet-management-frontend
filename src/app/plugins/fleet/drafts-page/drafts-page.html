@@ -1,6 +1,6 @@
 <app-page-header
   title="Drafts"
-  subtitle="Vehicles being registered. Resume an unfinished draft to complete it."
+  subtitle="Unfinished vehicles, damages and inspections. Resume a draft to complete it."
 />
 
 <section class="section">
@@ -8,93 +8,161 @@
     <app-pill>
       <app-nav-button
         icon="assets/img/add.png"
-        label="Add vehicle"
-        link="/plugins/fleet/vehicle-add"
+        [label]="addLabel()"
+        [link]="addLink()"
       />
-      <app-nav-button icon="assets/img/edit.png" label="Refresh" (pressed)="refresh()"/>
     </app-pill>
   </app-section-header>
 
-  <div class="draft-list" [attr.aria-busy]="loading()">
-    @if (loading()) {
-      @for (row of skeletonRows; track row) {
-        <app-skeleton-row/>
-      }
-    } @else if (drafts().length > 0) {
-      <div class="draft-head" aria-hidden="true">
-        @for (column of columns; track column) {
-          <span>{{ column }}</span>
-        }
-      </div>
-
-      @for (draft of drafts(); track draft.id) {
-        <app-capsule class="draft-row" [appAnimateOnChange]="draft.id">
-          <div class="draft-cell">
-            <strong>{{ title(draft) }}</strong>
-            <span class="draft-id">{{ draft.id }}</span>
-          </div>
-          <div class="draft-cell">{{ draft.vin || '—' }}</div>
-          <div class="draft-cell">
-            {{ draft.brand || '—' }}
-            @if (draft.model) {
-              <span class="draft-id">{{ draft.model }}</span>
-            }
-          </div>
-          <div class="draft-cell">
-            @if (draft.images?.length) {
-              <div class="draft-photos">
-                @for (image of draft.images; track image.id) {
-                  @if (draftImageUrl(draft.id, image.id); as src) {
-                    <app-image
-                      class="draft-photo"
-                      [src]="src"
-                      [alt]="image.name ?? 'Draft photo'"
-                      fit="cover"
-                      loading="eager"
-                    />
-                  }
-                }
-              </div>
-            } @else {
-              <span>0</span>
-            }
-          </div>
-          <div class="draft-cell">
-            <span
-              class="draft-status"
-              [class.draft-status--completed]="!isInProgress(draft)"
-            >
-              {{ draft.draftStatus }}
-            </span>
-          </div>
-          @if (isInProgress(draft)) {
-            <div class="draft-cell draft-actions">
-              <app-pill class="continue-pill">
-                <app-nav-button
-                  icon="assets/img/edit.png"
-                  label="Continue"
-                  [link]="continueLink(draft)"
-                />
-                <app-nav-button
-                  icon="assets/img/delete.png"
-                  [label]="'Delete draft ' + title(draft)"
-                  [disabled]="isDeleting(draft.id)"
-                  (pressed)="requestDeleteDraft(draft)"
-                />
-              </app-pill>
-            </div>
-          }
-        </app-capsule>
-      }
-    } @else {
-      <p class="empty-state">No drafts yet. Start one from “Add vehicle”.</p>
+  <app-pill class="draft-tabs-pill" role="tablist" aria-label="Draft types">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        role="tab"
+        class="draft-tab"
+        [class.is-active]="activeTab() === tab.id"
+        [attr.aria-selected]="activeTab() === tab.id"
+        (click)="selectTab(tab.id)"
+      >
+        {{ tab.label }}
+      </button>
     }
-  </div>
+  </app-pill>
+
+  @if (activeTab() === 'vehicles') {
+    <div class="draft-list" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        @for (row of skeletonRows; track row) {
+          <app-skeleton-row/>
+        }
+      } @else if (drafts().length > 0) {
+        <div class="draft-head" aria-hidden="true">
+          @for (column of columns; track column) {
+            <span>{{ column }}</span>
+          }
+        </div>
+
+        @for (draft of drafts(); track draft.id) {
+          <app-capsule class="draft-row" [appAnimateOnChange]="draft.id">
+            <div class="draft-cell">
+              <strong>{{ draftCell(draft.licensePlate) }}</strong>
+              <span class="draft-vin">{{ draftCell(draft.vin) }}</span>
+            </div>
+            <div class="draft-cell">{{ draftCell(draft.brand) }}</div>
+            <div class="draft-cell">{{ draftCell(draft.model) }}</div>
+            <div class="draft-cell">
+              @if (draft.images?.length) {
+                <app-media-carousel
+                  class="draft-photos"
+                  [items]="draftPhotos(draft)"
+                  [label]="'Photos for ' + title(draft)"
+                  [compact]="true"
+                />
+              } @else {
+                <span class="draft-empty">—</span>
+              }
+            </div>
+            <div class="draft-cell">
+              <span
+                class="draft-status"
+                [class.draft-status--completed]="!isInProgress(draft)"
+              >
+                {{ draft.draftStatus }}
+              </span>
+            </div>
+            @if (isInProgress(draft)) {
+              <div class="draft-cell draft-actions">
+                <app-pill class="continue-pill">
+                  <app-nav-button
+                    icon="assets/img/edit.png"
+                    label="Continue"
+                    [link]="continueLink(draft)"
+                  />
+                  <app-nav-button
+                    icon="assets/img/delete.png"
+                    [label]="'Delete draft ' + title(draft)"
+                    [disabled]="isDeleting(draft.id)"
+                    (pressed)="requestDeleteDraft(draft)"
+                  />
+                </app-pill>
+              </div>
+            }
+          </app-capsule>
+        }
+      } @else {
+        <p class="empty-state">No drafts yet. Start one from “Add vehicle”.</p>
+      }
+    </div>
+  } @else {
+    <div class="draft-list" [attr.aria-busy]="reportLoading()">
+      @if (reportLoading()) {
+        @for (row of skeletonRows; track row) {
+          <app-skeleton-row/>
+        }
+      } @else if (reportDrafts().length > 0) {
+        <div class="draft-head" aria-hidden="true">
+          @for (column of reportColumns; track column) {
+            <span>{{ column }}</span>
+          }
+        </div>
+
+        @for (draft of reportDrafts(); track draft.id) {
+          <app-capsule class="draft-row" [appAnimateOnChange]="draft.id">
+            <div class="draft-cell">
+              <strong>{{ reportTitle(draft) }}</strong>
+              <span class="draft-vin">{{ draftCell(draft.description) }}</span>
+            </div>
+            <div class="draft-cell">{{ vehicleLabel(draft.vehicleId) }}</div>
+            <div class="draft-cell">{{ draftCell(draft.status) }}</div>
+            <div class="draft-cell">
+              @if (draft.images?.length) {
+                <app-media-carousel
+                  class="draft-photos"
+                  [items]="reportDraftPhotos(draft)"
+                  [label]="'Photos for ' + reportTitle(draft)"
+                  [compact]="true"
+                />
+              } @else {
+                <span class="draft-empty">—</span>
+              }
+            </div>
+            <div class="draft-cell">
+              <span
+                class="draft-status"
+                [class.draft-status--completed]="!isInProgress(draft)"
+              >
+                {{ draft.draftStatus }}
+              </span>
+            </div>
+            @if (isInProgress(draft)) {
+              <div class="draft-cell draft-actions">
+                <app-pill class="continue-pill">
+                  <app-nav-button
+                    icon="assets/img/edit.png"
+                    label="Continue"
+                    [link]="continueReportLink(draft)"
+                  />
+                  <app-nav-button
+                    icon="assets/img/delete.png"
+                    [label]="'Delete draft ' + reportTitle(draft)"
+                    [disabled]="isDeleting(draft.id)"
+                    (pressed)="requestDeleteReportDraft(draft)"
+                  />
+                </app-pill>
+              </div>
+            }
+          </app-capsule>
+        }
+      } @else {
+        <p class="empty-state">No {{ activeTab() }} drafts yet. Start one from “{{ addLabel() }}”.</p>
+      }
+    </div>
+  }
 </section>
 
 <app-confirm-dialog
   [open]="pendingDelete() !== null"
-  [item]="pendingDelete()?.licensePlate || null"
+  [item]="pendingLabel()"
   (confirmed)="confirmDelete()"
   (cancelled)="cancelDelete()"
 />

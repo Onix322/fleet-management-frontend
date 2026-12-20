@@ -4,9 +4,10 @@
 
 .gallery {
   /* Filmstrip: a common height keeps the row aligned, while each tile takes
-     its width from the photo's own aspect ratio. */
-  --tile-height: clamp(113px, calc(170 * var(--u)), 170px);
-  --tile-gap: clamp(16px, calc(31 * var(--u)), 31px);
+     its width from the photo's own aspect ratio. Consumers can size it via
+     --media-tile-height / --media-tile-gap (e.g. a compact list row). */
+  --tile-height: var(--media-tile-height, clamp(113px, calc(170 * var(--u)), 170px));
+  --tile-gap: var(--media-tile-gap, clamp(16px, calc(31 * var(--u)), 31px));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -15,8 +16,8 @@
 
 /* Compact variant: smaller tiles, used inside expanded rows. */
 :host(.compact) .gallery {
-  --tile-height: clamp(93px, calc(170 * var(--u)), 170px);
-  --tile-gap: clamp(8px, calc(22 * var(--u)), 22px);
+  --tile-height: var(--media-tile-height, clamp(93px, calc(170 * var(--u)), 170px));
+  --tile-gap: var(--media-tile-gap, clamp(8px, calc(22 * var(--u)), 22px));
 }
 
 .viewport {
@@ -110,6 +111,6 @@
 @media (max-width: 767px) {
   .gallery,
   :host(.compact) .gallery {
-    --tile-gap: 16px;
+    --tile-gap: var(--media-tile-gap, 16px);
   }
 }

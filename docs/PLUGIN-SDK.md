@@ -83,7 +83,7 @@ export const myPlugin = definePlugin({
 ```ts
 // src/app/app.config.ts
 providers: [
-  provideFleetPlugins([reportsPlugin, fleetPlugin, myPlugin]),
+  provideFleetPlugins([fleetPlugin, myPlugin]),
 ];
 ```
 
@@ -135,7 +135,7 @@ raw values so plugins follow the active theme automatically.
 ## Dashboard sections
 
 The dashboard is a composition of full-width sections, each owned by a plugin:
-Reports Overview, Fleet Overview. The plugin delivers its section as its
+Fleet Overview. The plugin delivers its section as its
 own component, and the SDK places it in `order` order and guarantees only the
 slot and the spacing between sections.
 

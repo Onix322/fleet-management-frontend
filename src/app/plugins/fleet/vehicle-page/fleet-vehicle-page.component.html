@@ -37,17 +37,31 @@
   </section>
 
   <section class="section">
-    <app-section-header title="Damages"/>
-    <div class="damages-list">
-      @for (row of skeletonRows; track row) {
-        <app-skeleton-row/>
-      }
-    </div>
-  </section>
-
-  <section class="section">
-    <app-section-header title="Reports"/>
-    <div class="reports-list">
+    <app-section-header title="History" [actionButtons]="true">
+      <app-pill class="history-tabs" role="tablist" aria-label="Vehicle history">
+        <button
+          type="button"
+          role="tab"
+          class="history-tab"
+          [class.is-active]="activeHistory() === 'inspections'"
+          [attr.aria-selected]="activeHistory() === 'inspections'"
+          (click)="activeHistory.set('inspections')"
+        >
+          Inspections
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="history-tab"
+          [class.is-active]="activeHistory() === 'damages'"
+          [attr.aria-selected]="activeHistory() === 'damages'"
+          (click)="activeHistory.set('damages')"
+        >
+          Damages
+        </button>
+      </app-pill>
+    </app-section-header>
+    <div class="history-list">
       @for (row of skeletonRows; track row) {
         <app-skeleton-row/>
       }
@@ -127,48 +141,78 @@
   </section>
 
   <section class="section">
-    <app-section-header title="Damages"/>
-    @if (damagesLoading()) {
-      <div class="damages-list">
-        @for (row of skeletonRows; track row) {
-          <app-skeleton-row/>
-        }
-      </div>
-    } @else if (damages().length > 0) {
-      <div class="damages-list" [appAnimateOnChange]="dataVersion()">
-        @for (damage of damages(); track damage.id) {
-          <app-damage-row
-            [damage]="damage"
-            [expanded]="damageExpendedId() === damage.id"
-            (rowClick)="toggleDamage($event)"
-          />
-        }
-      </div>
-    } @else {
-      <p class="empty-state">No damages reported for this vehicle.</p>
-    }
-  </section>
+    <app-section-header title="History" [actionButtons]="true">
+      <app-pill class="history-tabs" role="tablist" aria-label="Vehicle history">
+        <button
+          type="button"
+          role="tab"
+          class="history-tab"
+          [class.is-active]="activeHistory() === 'inspections'"
+          [attr.aria-selected]="activeHistory() === 'inspections'"
+          (click)="activeHistory.set('inspections')"
+        >
+          Inspections
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="history-tab"
+          [class.is-active]="activeHistory() === 'damages'"
+          [attr.aria-selected]="activeHistory() === 'damages'"
+          (click)="activeHistory.set('damages')"
+        >
+          Damages
+        </button>
+      </app-pill>
+      <app-pill>
+        <app-nav-button
+          icon="assets/img/add.png"
+          [label]="activeHistory() === 'inspections' ? 'Add inspection' : 'Add damage'"
+          [link]="activeHistory() === 'inspections' ? '/plugins/fleet/inspection-add' : '/plugins/fleet/damage-add'"
+        />
+      </app-pill>
+    </app-section-header>
 
-  <section class="section">
-    <app-section-header title="Inspections"/>
-    @if (inspectionsLoading()) {
-      <div class="damages-list">
-        @for (row of skeletonRows; track row) {
-          <app-skeleton-row/>
-        }
-      </div>
-    } @else if (inspections().length > 0) {
-      <div class="reports-list" [appAnimateOnChange]="dataVersion()">
-        @for (inspection of inspections(); track inspection.report.id) {
-          <app-expandable-row
-            [row]="inspectionRow(inspection)"
-            [expanded]="inspectionExpendedId() === inspection.report.id"
-            (rowClick)="toggleInspection(inspection)"
-          />
-        }
-      </div>
+    @if (activeHistory() === 'inspections') {
+      @if (inspectionsLoading()) {
+        <div class="history-list">
+          @for (row of skeletonRows; track row) {
+            <app-skeleton-row/>
+          }
+        </div>
+      } @else if (inspections().length > 0) {
+        <div class="history-list" [appAnimateOnChange]="dataVersion()">
+          @for (inspection of inspections(); track inspection.report.id) {
+            <app-expandable-row
+              [row]="inspectionRow(inspection)"
+              [expanded]="inspectionExpendedId() === inspection.report.id"
+              (rowClick)="toggleInspection(inspection)"
+            />
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No inspections reported for this vehicle.</p>
+      }
     } @else {
-      <p class="empty-state">No damages reported for this vehicle.</p>
+      @if (damagesLoading()) {
+        <div class="history-list">
+          @for (row of skeletonRows; track row) {
+            <app-skeleton-row/>
+          }
+        </div>
+      } @else if (damages().length > 0) {
+        <div class="history-list" [appAnimateOnChange]="dataVersion()">
+          @for (damage of damages(); track damage.id) {
+            <app-damage-row
+              [damage]="damage"
+              [expanded]="damageExpendedId() === damage.id"
+              (rowClick)="toggleDamage($event)"
+            />
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No damages reported for this vehicle.</p>
+      }
     }
   </section>
 

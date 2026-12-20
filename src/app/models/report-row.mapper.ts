@@ -74,11 +74,11 @@ export function toReportExpandableRow(
       ? [
           { primary: period },
           { primary: report.title },
-          { primary: vehicleLabel, secondary: vehicle?.vin },
+          { primary: vehicleLabel, secondary: vehicle?.vin ?? undefined },
           { primary: status, align: 'end', chevron: true },
         ]
       : [
-          { primary: vehicleLabel, secondary: vehicle?.vin },
+          { primary: vehicleLabel, secondary: vehicle?.vin ?? undefined },
           { primary: report.title, secondary: report.description ?? undefined },
           { primary: period },
           { primary: status, align: 'end', chevron: true },
@@ -89,7 +89,7 @@ export function toReportExpandableRow(
   return {
     cells,
     title: vehicleLabel,
-    subtitle: vehicle?.vin,
+    subtitle: vehicle?.vin ?? undefined,
     metaDetail: `${report.title} (${status})`,
     note: `${period} | ${report.description}`,
     statusLabel: status,

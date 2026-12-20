@@ -5,9 +5,9 @@ import {
   CapabilityRegistryService,
   DAMAGE_FEED_CAPABILITY,
   provideFleetPlugins,
-} from '../../plugin-sdk';
-import type { ReportDamage } from '../../models/models';
-import { damagesPlugin } from './damages.plugin';
+} from '../../../plugin-sdk';
+import type { ReportDamage } from '../../../models/models';
+import { fleetPlugin } from '../fleet.plugin';
 
 const DAMAGE: ReportDamage = {
   id: 'd1',
@@ -19,6 +19,9 @@ const DAMAGE: ReportDamage = {
   images: [
     {
       id: 'i1',
+      reportId: 'd1',
+      name: 'a.png',
+      inspectionPerimeter: 'FRONT',
       path: 'a.png',
       width: 100,
       height: 100,
@@ -27,6 +30,9 @@ const DAMAGE: ReportDamage = {
     },
     {
       id: 'i2',
+      reportId: 'd1',
+      name: null,
+      inspectionPerimeter: null,
       path: null,
       width: null,
       height: null,
@@ -35,18 +41,10 @@ const DAMAGE: ReportDamage = {
     },
   ],
   vehicle: {
-    id: 'v1',
-    operationalStatus: 'ACTIVE',
-    brand: 'Mercedes-Benz',
-    model: 'Sprinter',
-    constructionYear: 1614556800000,
-    ownType: 'OWNED',
-    registrationDate: 1614556800000,
+    vehicleId: 'v1',
     totalMileage: 124300,
     licensePlate: 'B-123-FLEET',
-    images: [],
-    reportInspections: [],
-    reportDamages: [],
+    vin: 'WVWZZZ1JZXW000001',
   },
 };
 
@@ -59,7 +57,7 @@ describe('damage feed capability', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideFleetPlugins([damagesPlugin]),
+        provideFleetPlugins([fleetPlugin]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -82,7 +80,7 @@ describe('damage feed capability', () => {
     const damages = feed!.damages();
     expect(damages).toHaveLength(1);
     expect(damages[0].vehicleId).toBe('v1');
-    expect(damages[0].vehicleLabel).toBe('Mercedes-Benz Sprinter');
+    expect(damages[0].vehicleLabel).toBe('B-123-FLEET · WVWZZZ1JZXW000001');
     expect(damages[0].photos).toEqual(['a.png']);
   });
 

@@ -1,9 +1,10 @@
-import { computed, inject } from '@angular/core';
-import {INSPECTION_REPORT_FEED_CAPABILITY, InspectionReportFeedProvider} from './reports-feed';
-import {ReportsDataService} from './inspection-report/reports-data.service';
-import {PluginCapabilityContribution} from '../../plugin-sdk';
-
-
+import { inject } from '@angular/core';
+import {
+  INSPECTION_REPORT_FEED_CAPABILITY,
+  InspectionReportFeedProvider,
+} from '../../../models/inspection-feed';
+import { InspectionReportsDataService } from './inspection-reports-data.service';
+import { PluginCapabilityContribution } from '../../../plugin-sdk';
 
 /**
  * Exposes the fleet-wide inspection-report feed to other plugins (the vehicle
@@ -11,7 +12,7 @@ import {PluginCapabilityContribution} from '../../plugin-sdk';
  * platform injector, so it can inject this plugin's own service.
  */
 function createInspectionReportFeedProvider(): InspectionReportFeedProvider {
-  const data = inject(ReportsDataService);
+  const data = inject(InspectionReportsDataService);
 
   return {
     loading: data.loading,
