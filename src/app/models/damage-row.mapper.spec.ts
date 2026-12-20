@@ -4,7 +4,7 @@ import { damageDate, toDamageExpandableRow } from './damage-row.mapper';
 const DAMAGE: DamageItem = {
   id: 'd1',
   vehicleId: 'v1',
-  vehicleLabel: 'Mercedes-Benz Sprinter',
+  vehicleLabel: 'B-123-FLEET · WVWZZZ1JZXW000001',
   title: 'Scratch on the rear right door',
   description: 'Paint chipped.',
   type: 'Damage',
@@ -20,11 +20,14 @@ describe('toDamageExpandableRow', () => {
 
     expect(row.cells).toHaveLength(4);
     expect(row.cells[0]).toEqual({
+      primary: 'B-123-FLEET',
+      secondary: 'WVWZZZ1JZXW000001',
+    });
+    expect(row.cells[1]).toEqual({ primary: '14 Nov 2026' });
+    expect(row.cells[2]).toEqual({
       primary: 'Scratch on the rear right door',
       secondary: 'Paint chipped.',
     });
-    expect(row.cells[1]).toEqual({ primary: '14 Nov 2026', secondary: 'Reported' });
-    expect(row.cells[2]).toEqual({ primary: 'Mercedes-Benz Sprinter' });
     expect(row.cells[3]).toEqual({ primary: 'New', align: 'end', chevron: true });
   });
 
@@ -32,7 +35,7 @@ describe('toDamageExpandableRow', () => {
     const row = toDamageExpandableRow(DAMAGE);
 
     expect(row.title).toBe('Scratch on the rear right door');
-    expect(row.subtitle).toBe('Mercedes-Benz Sprinter');
+    expect(row.subtitle).toBe('B-123-FLEET · WVWZZZ1JZXW000001');
     expect(row.meta).toBe('14 Nov 2026');
     expect(row.metaDetail).toBe('(Damage)');
     expect(row.note).toBe('Paint chipped.');
@@ -57,13 +60,18 @@ describe('toDamageExpandableRow', () => {
   it('can lead with the vehicle for a fleet-wide damage list', () => {
     const row = toDamageExpandableRow(DAMAGE, 'vehicle');
 
-    expect(row.cells[0]).toEqual({ primary: 'Mercedes-Benz Sprinter', secondary: 'Damage' });
-    expect(row.cells[1]).toEqual({
+    expect(row.cells[0]).toEqual({
+      primary: 'B-123-FLEET',
+      secondary: 'WVWZZZ1JZXW000001',
+    });
+    expect(row.cells[2]).toEqual({
       primary: 'Scratch on the rear right door',
       secondary: 'Paint chipped.',
     });
-    expect(row.title).toBe('Mercedes-Benz Sprinter');
-    expect(row.subtitle).toBe('Scratch on the rear right door · Mercedes-Benz Sprinter');
+    expect(row.title).toBe('B-123-FLEET · WVWZZZ1JZXW000001');
+    expect(row.subtitle).toBe(
+      'Scratch on the rear right door · B-123-FLEET · WVWZZZ1JZXW000001',
+    );
   });
 
   it('formats missing dates and unknown statuses', () => {
