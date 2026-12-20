@@ -8,6 +8,7 @@ import {inspectionReportFeedContribution} from './feeds/inspection-report-feed.p
 import {VehicleAddPage} from './vehicle-add-page/vehicle-add-page';
 import {VehicleEditPage} from './vehicle-edit-page/vehicle-edit-page';
 import {DraftsPage} from './drafts-page/drafts-page';
+import {ReportAddPage} from './report-add-page/report-add-page';
 
 export const fleetPlugin = definePlugin({
   id: 'fleet',
@@ -53,6 +54,20 @@ export const fleetPlugin = definePlugin({
         icon: 'assets/img/edit.png',
         order: 25,
       },
+    },
+    {
+      id: 'damage-add',
+      title: 'Damage Report',
+      component: ReportAddPage,
+      inputs: {kind: 'damage'},
+      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+    },
+    {
+      id: 'inspection-add',
+      title: 'Inspection Report',
+      component: ReportAddPage,
+      inputs: {kind: 'inspection'},
+      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
     },
     {
       id: 'vehicle-edit',

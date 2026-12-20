@@ -1,6 +1,6 @@
 import {DecimalPipe} from '@angular/common';
 import {Component, computed, effect, inject, input, signal} from '@angular/core';
-import {Router, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {
   AnimateOnChangeDirective,
   CapabilityRegistryService,
@@ -55,6 +55,7 @@ export class FleetVehiclePageComponent {
   private readonly data = inject(FleetDataService);
   private readonly capabilities = inject(CapabilityRegistryService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   readonly deleting = signal(false);
   readonly confirmingDelete = signal(false);
 
@@ -124,7 +125,7 @@ export class FleetVehiclePageComponent {
     }
     return (this.inspectionFeed?.reports() ?? []).filter(
       (inspection: ProcessedInspectionReport) =>
-        inspection.report.vehicle?.vehicleId?.id === vehicleId,
+        inspection.report.vehicle?.vehicleId === vehicleId,
     );
   })
 
@@ -135,6 +136,13 @@ export class FleetVehiclePageComponent {
   readonly skeletonTiles = [1, 2, 3, 4, 5];
   readonly skeletonFacts = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly skeletonRows = [1, 2];
+
+  constructor() {
+    const history = this.route.snapshot.queryParamMap.get('history');
+    if (history === 'damages' || history === 'inspections') {
+      this.activeHistory.set(history);
+    }
+  }
 
   // data version
   readonly dataVersion = computed(

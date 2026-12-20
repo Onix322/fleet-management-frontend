@@ -60,6 +60,10 @@ export class DamageReportsDataService implements OnDestroy {
     this.store.ensureLoaded();
   }
 
+  invalidate(): void {
+    this.store.invalidate();
+  }
+
   /**
    * Renderable URLs for a damage's photos, in API order.
    *
@@ -105,7 +109,7 @@ export class DamageReportsDataService implements OnDestroy {
 
   private getImageUrl(id: string): Subscribable<string> {
     return this.http
-      .get(`/api/image/profile/raw/${id}`, { responseType: 'blob' })
+      .get(`/api/image/report/raw/${id}`, { responseType: 'blob' })
       .pipe(map((blob) => URL.createObjectURL(blob)));
   }
 }

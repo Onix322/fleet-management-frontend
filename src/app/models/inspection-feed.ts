@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { Unsubscribable } from 'rxjs';
 import { createCapability } from '../plugin-sdk';
-import { ImageReportEntity, LocalDateTime, ReportInspection, VehicleDto } from './models';
+import { ImageReportEntity, LocalDateTime, ReportInspection, ReportVehicleDto } from './models';
 
 /**
  * An inspection report together with the URLs its photos can actually be
@@ -16,7 +16,7 @@ export interface ProcessedInspectionReport {
 
 export interface InspectionReportItem {
   id: string;
-  vehicle: VehicleDto | null;
+  vehicle: ReportVehicleDto | null;
   vehicleLabel: string;
   title: string;
   description: string | null;

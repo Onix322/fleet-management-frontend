@@ -16,10 +16,48 @@
   gap: var(--space-md);
 }
 
+.draft-tabs-pill {
+  --pill-padding: 4px;
+  --pill-gap: 4px;
+  align-self: flex-start;
+}
+
+.draft-tab {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.draft-tab:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.draft-tab.is-active {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.draft-tab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .draft-head,
 .draft-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(110px, 160px) 110px 140px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(200px, 300px) 110px 140px;
   align-items: center;
   gap: var(--space-md);
 }
@@ -42,19 +80,16 @@
 }
 
 .draft-photos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+  --media-tile-height: 64px;
+  --media-tile-gap: 8px;
+  min-width: 0;
 }
 
-.draft-photo {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-thumb);
-  overflow: hidden;
+.draft-empty {
+  color: var(--color-text-muted);
 }
 
-.draft-id {
+.draft-vin {
   overflow: hidden;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
@@ -120,6 +155,10 @@
   .draft-row {
     grid-template-columns: 1fr;
     padding: 16px;
+  }
+
+  .draft-actions {
+    align-items: flex-end;
   }
 }
 

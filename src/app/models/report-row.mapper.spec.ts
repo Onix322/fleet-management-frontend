@@ -12,6 +12,9 @@ const REPORT: ReportInspection = {
   images: [
     {
       id: 'i1',
+      reportId: 'r1',
+      name: 'a.png',
+      inspectionPerimeter: 'FRONT',
       path: 'a.png',
       width: 100,
       height: 100,
@@ -23,7 +26,7 @@ const REPORT: ReportInspection = {
     vin: 'WVWZZZ1JZXW000001',
     totalMileage: 120000,
     licensePlate: 'B-123-FLEET',
-    vehicleId: { id: 'v1' },
+    vehicleId: 'v1',
   },
 };
 

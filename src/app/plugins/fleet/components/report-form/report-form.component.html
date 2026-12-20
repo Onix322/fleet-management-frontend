@@ -1,0 +1,136 @@
+@if (loading()) {
+  <app-loading [message]="'Loading ' + kindLabel() + ' draft...'" />
+} @else {
+<form class="vehicle-form" [formGroup]="form" (ngSubmit)="save()">
+  <app-capsule class="form-card">
+    <app-section-header
+      [title]="kind() === 'damage' ? 'Damage report' : 'Inspection report'"
+      [actionButtons]="true"
+    >
+      <app-pill class="actions-pill">
+        <app-nav-button
+          icon="assets/img/delete.png"
+          label="Delete draft"
+          [disabled]="deletingDraft() || saving()"
+          (pressed)="requestDeleteDraft()"
+        />
+        <app-nav-button
+          icon="assets/img/done.png"
+          [label]="saving() ? 'Saving' : 'Finish'"
+          [disabled]="!canSave() || saving() || deletingDraft()"
+          (pressed)="save()"
+        />
+      </app-pill>
+    </app-section-header>
+
+    <div class="form-grid">
+      <app-input-field
+        class="field--wide"
+        label="Title"
+        formControlName="title"
+        [placeholder]="kind() === 'damage' ? 'e.g. Front bumper scratch' : 'e.g. Annual technical inspection'"
+        [required]="true"
+      />
+
+      <app-select-field
+        label="Vehicle"
+        formControlName="vehicleId"
+        [options]="vehicleOptions()"
+        placeholder="Select vehicle"
+        [required]="true"
+      />
+
+      <app-select-field
+        label="Status"
+        formControlName="status"
+        [options]="statusOptions()"
+        placeholder="Select status"
+      />
+
+      <app-input-field
+        class="field--wide"
+        label="Description"
+        formControlName="description"
+        placeholder="Details about the report"
+      />
+    </div>
+  </app-capsule>
+
+  <app-capsule class="form-card">
+    <app-section-header title="Photos" [actionButtons]="true">
+      <app-pill class="add-photo-pill">
+        <app-nav-button icon="assets/img/add.png" label="Add image" (pressed)="addPhoto()"/>
+      </app-pill>
+    </app-section-header>
+
+    <p class="section-hint">
+      Optional photos, one per inspection perimeter.
+    </p>
+
+    <div class="photo-list" [attr.data-revision]="photoRevision()">
+      @for (photo of photos.controls; track photo; let index = $index) {
+        <div class="photo-row" [formGroup]="photo">
+          <app-file-field
+            label="Photo"
+            formControlName="file"
+            accept="image/jpeg,image/png,image/webp"
+            [required]="true"
+            [preview]="photoPreviewVisible(photo)"
+            [previewSrc]="photoPreviewUrl(photo)"
+            [previewAlt]="photoPreviewName(photo)"
+            [previewName]="photoPreviewName(photo)"
+            [previewMeta]="photoPreviewMeta(photo)"
+            [previewUploading]="photoPreviewUploading(photo)"
+          />
+
+          <app-select-field
+            label="Perimeter"
+            formControlName="inspectionPerimeter"
+            [options]="perimeterOptions"
+            placeholder="Select perimeter"
+            [required]="true"
+          />
+
+          <app-pill class="photo-remove">
+            <app-nav-button
+              icon="assets/img/delete.png"
+              label="Remove photo"
+              [disabled]="!canRemovePhoto(photo)"
+              (pressed)="requestRemovePhoto(photo)"
+            />
+          </app-pill>
+        </div>
+      } @empty {
+        <p class="section-hint">No photos yet. Use “Add image” to upload one.</p>
+      }
+    </div>
+  </app-capsule>
+
+  @if (errorMessage(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
+
+  <footer class="form-actions">
+    <span class="autosave-state" aria-live="polite">
+      @if (creatingDraft()) {
+        Creating draft…
+      } @else if (!hasDraft()) {
+        Select a vehicle to start saving
+      } @else {
+        @switch (saveState()) {
+          @case ('saving') { Saving… }
+          @case ('saved') { All changes saved }
+          @case ('error') { Could not save }
+        }
+      }
+    </span>
+  </footer>
+</form>
+}
+
+<app-confirm-dialog
+  [open]="pendingDelete() !== null"
+  [item]="pendingDelete()?.item ?? null"
+  (confirmed)="confirmPendingDelete()"
+  (cancelled)="cancelPendingDelete()"
+/>

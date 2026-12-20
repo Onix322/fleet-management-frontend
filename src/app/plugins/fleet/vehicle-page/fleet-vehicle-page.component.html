@@ -164,6 +164,13 @@
           Damages
         </button>
       </app-pill>
+      <app-pill>
+        <app-nav-button
+          icon="assets/img/add.png"
+          [label]="activeHistory() === 'inspections' ? 'Add inspection' : 'Add damage'"
+          [link]="activeHistory() === 'inspections' ? '/plugins/fleet/inspection-add' : '/plugins/fleet/damage-add'"
+        />
+      </app-pill>
     </app-section-header>
 
     @if (activeHistory() === 'inspections') {

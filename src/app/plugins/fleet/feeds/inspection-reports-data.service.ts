@@ -73,6 +73,10 @@ export class InspectionReportsDataService implements OnDestroy {
     this.store.ensureLoaded();
   }
 
+  invalidate(): void {
+    this.store.invalidate();
+  }
+
   refresh(): Unsubscribable {
     return this.store.refresh();
   }
@@ -104,7 +108,7 @@ export class InspectionReportsDataService implements OnDestroy {
   }
 
   private getImageUrl(id: string): Subscribable<string> {
-    return this.http.get(`/api/image/profile/raw/${id}`, {responseType: 'blob'})
+    return this.http.get(`/api/image/report/raw/${id}`, {responseType: 'blob'})
       .pipe(map(blob => URL.createObjectURL(blob)));
   }
 }
