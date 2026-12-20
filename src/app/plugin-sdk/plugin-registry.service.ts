@@ -1,12 +1,7 @@
 import { computed, inject, isDevMode, Service } from '@angular/core';
 import { CapabilityRegistryService } from './capability-registry.service';
 import { FLEET_PLUGINS } from './provide-plugins';
-import {
-  FleetPlugin,
-  PluginDashboardWidget,
-  PluginPage,
-  PluginSettingsContribution,
-} from './plugin.models';
+import { FleetPlugin, PluginDashboardWidget, PluginPage } from './plugin.models';
 import { PluginSummary, SUMMARY_CAPABILITY, SummaryProvider } from './summary';
 import {of, Subscription} from 'rxjs';
 
@@ -32,10 +27,6 @@ export interface ShellNavItem {
 }
 
 export interface RegisteredDashboardWidget extends PluginDashboardWidget {
-  pluginId: string;
-}
-
-export interface RegisteredSettingsSection extends PluginSettingsContribution {
   pluginId: string;
 }
 
@@ -183,12 +174,6 @@ export class PluginRegistryService {
 
     return summaries;
   });
-
-  readonly settingsSections = computed<RegisteredSettingsSection[]>(() =>
-    this.plugins
-      .filter((plugin) => plugin.settings != null)
-      .map((plugin) => ({ ...plugin.settings!, pluginId: plugin.id })),
-  );
 
   constructor() {
     if (isDevMode()) {

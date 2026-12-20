@@ -2,12 +2,6 @@ import { InjectionToken, Signal, signal } from '@angular/core';
 import type { CapabilityApi } from './capability-registry.service';
 import type { EventBusApi } from './platform-bus';
 
-/** Settings scoped to the calling plugin; keys of other plugins are unreachable. */
-export interface PluginSettingsApi {
-  get<T>(key: string, fallback: T): T;
-  set(key: string, value: unknown): void;
-}
-
 /**
  * What a plugin receives when the platform activates it.
  *
@@ -19,7 +13,6 @@ export interface PluginContext {
   readonly sdkVersion: string;
   readonly capabilities: CapabilityApi;
   readonly bus: EventBusApi;
-  readonly settings: PluginSettingsApi;
   navigate(route: string): Promise<boolean>;
   readonly permissions: Signal<ReadonlySet<string>>;
 }

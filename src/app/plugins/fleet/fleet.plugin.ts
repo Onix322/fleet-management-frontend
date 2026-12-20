@@ -75,26 +75,4 @@ export const fleetPlugin = definePlugin({
       void context.navigate(`/plugins/fleet/vehicle/${vehicleId}`);
     });
   },
-  settings: {
-    title: 'Fleet',
-    description: 'Adjust how fleet values are shown.',
-    fields: [
-      {
-        key: 'distanceUnit',
-        label: 'Distance unit',
-        type: 'select',
-        defaultValue: 'km',
-        options: [
-          {label: 'Kilometres', value: 'km'},
-          {label: 'Miles', value: 'mi'},
-        ],
-      },
-      {
-        key: 'workshopThreshold',
-        label: 'Workshop warning after (days)',
-        type: 'text',
-        defaultValue: '14',
-      },
-    ],
-  },
 });

@@ -12,7 +12,7 @@ All documentation lives in [``](docs/README.md). Start with the index:
   reading order for every document).
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — **Architecture — how
   everything works**: shell, plugins, routes, dashboard, capabilities, event
-  bus, data/cache, settings.
+  bus, data/cache.
 - [`PLUGIN-SDK.md`](PLUGIN-SDK.md) — **Plugin SDK — the contract for
   writing a plugin.**
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — **Development — run, build,
@@ -22,8 +22,8 @@ All documentation lives in [``](docs/README.md). Start with the index:
 
 The app is a **shell** (topbar + sidebar + workspace) plus **plugins** registered
 in `app/app.config.ts` through `provideFleetPlugins([...])`. The shell does
-not know the plugins: it discovers pages, navigation, dashboard sections and
-settings from their definitions. Plugins communicate exclusively through
+not know the plugins: it discovers pages, navigation and dashboard sections
+from their definitions. Plugins communicate exclusively through
 **capabilities** (pull) and the **event bus** (push), without importing each
 other.
 

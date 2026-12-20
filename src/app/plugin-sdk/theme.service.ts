@@ -23,7 +23,7 @@ export class ThemeService {
   private readonly scope = signal<string | null>(null);
   private readonly current = signal<ThemeMode>(DEFAULT_THEME);
 
-  /** The active theme. Drives the Settings UI in the future. */
+  /** The active theme. */
   readonly mode = this.current.asReadonly();
 
   constructor() {

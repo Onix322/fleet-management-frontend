@@ -56,29 +56,7 @@ export interface PluginPage {
   buildInputs?: (detailId: string | null) => Record<string, unknown>;
   /** When present, the page appears in the nav pill. */
   nav?: PluginNavItem;
-}export type PluginSettingFieldType = 'toggle' | 'text' | 'select';
-
-export interface PluginSettingOption {
-  label: string;
-  value: string;
 }
-
-/** A setting a plugin adds to the settings area. */
-export interface PluginSettingField {
-  key: string;
-  label: string;
-  type: PluginSettingFieldType;
-  description?: string;
-  defaultValue?: string | boolean;
-  options?: PluginSettingOption[];
-}
-
-export interface PluginSettingsContribution {
-  title: string;
-  description?: string;
-  fields: PluginSettingField[];
-}
-
 /**
  * How a plugin participates in the dashboard summary area.
  *
@@ -116,8 +94,6 @@ export interface FleetPlugin {
   provides?: readonly PluginCapabilityContribution[];
   /** Quick-info widgets for the main dashboard. */
   dashboard?: PluginDashboardWidget[];
-  /** Settings shown under Settings. */
-  settings?: PluginSettingsContribution;
   /**
    * Runs once when the platform starts, before any page is rendered.
    * The place for event subscriptions and other side effects.

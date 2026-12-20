@@ -16,7 +16,6 @@
 export * from './plugin.models';
 export * from './provide-plugins';
 export * from './plugin-registry.service';
-export * from './plugin-settings.service';
 export * from './theme.service';
 export * from './lazy-data-store';
 
@@ -65,4 +64,3 @@ export { PluginWidgetGridComponent } from './components/widget-grid/widget-grid.
 export { PluginSummaryCardComponent } from './components/summary-card/summary-card.component';
 export { PluginSummaryGridComponent } from './components/summary-grid/summary-grid.component';
 export { PluginDashboardComponent } from './components/plugin-dashboard/plugin-dashboard.component';
-export { PluginSettingsPanelComponent } from './components/settings-panel/settings-panel.component';

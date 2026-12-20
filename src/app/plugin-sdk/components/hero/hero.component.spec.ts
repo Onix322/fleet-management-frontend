@@ -6,7 +6,7 @@ const KPIS: readonly KpiItem[] = [
   { label: 'Fleet Total', value: 38, unit: 'Vehicles' },
   { label: 'Fleet Active Vehicles', value: 30, unit: 'Vehicles' },
   { label: 'Total Damages', value: 7, unit: 'Damages' },
-  { label: 'Open Alerts', value: 2, unit: 'Alerts' },
+  { label: 'Open Reports', value: 2, unit: 'Reports' },
 ];
 
 function render(kpis: readonly KpiItem[], loading = false): HTMLElement {

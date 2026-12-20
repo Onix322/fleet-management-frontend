@@ -67,23 +67,23 @@
               {{ draft.draftStatus }}
             </span>
           </div>
-          <div class="draft-cell draft-actions">
-            <app-pill class="continue-pill">
-              @if (isInProgress(draft)) {
+          @if (isInProgress(draft)) {
+            <div class="draft-cell draft-actions">
+              <app-pill class="continue-pill">
                 <app-nav-button
                   icon="assets/img/edit.png"
                   label="Continue"
                   [link]="continueLink(draft)"
                 />
-              }
-              <app-nav-button
-                icon="assets/img/delete.png"
-                [label]="'Delete draft ' + title(draft)"
-                [disabled]="isDeleting(draft.id)"
-                (pressed)="requestDeleteDraft(draft)"
-              />
-            </app-pill>
-          </div>
+                <app-nav-button
+                  icon="assets/img/delete.png"
+                  [label]="'Delete draft ' + title(draft)"
+                  [disabled]="isDeleting(draft.id)"
+                  (pressed)="requestDeleteDraft(draft)"
+                />
+              </app-pill>
+            </div>
+          }
         </app-capsule>
       }
     } @else {

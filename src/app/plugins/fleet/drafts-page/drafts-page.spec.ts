@@ -23,6 +23,15 @@ describe('DraftsPage', () => {
 
     http.expectOne('/api/draft/all').flush([
       {
+        id: 'draft-2',
+        draftStatus: 'FINALIZED',
+        licensePlate: 'B-202-FLT',
+        vin: 'WVWZZZ1JZXW000202',
+        brand: 'Ford',
+        model: 'Transit',
+        images: [],
+      },
+      {
         id: 'draft-1',
         draftStatus: 'IN_PROGRESS',
         licensePlate: 'B-101-FLT',
@@ -43,6 +52,25 @@ describe('DraftsPage', () => {
 
   it('lists the drafts', () => {
     expect(fixture.nativeElement.textContent).toContain('B-101-FLT');
+  });
+
+  it('hides actions for finalized drafts', () => {
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'app-capsule.draft-row',
+    );
+    const finalized = [...rows].find((row) => row.textContent?.includes('B-202-FLT'));
+
+    expect(finalized?.querySelector('button[aria-label^="Delete draft"]')).toBeNull();
+    expect(finalized?.querySelector('button[aria-label="Continue"]')).toBeNull();
+  });
+
+  it('keeps finalized drafts last', () => {
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'app-capsule.draft-row',
+    );
+
+    expect(rows[0].textContent).toContain('B-101-FLT');
+    expect(rows[rows.length - 1].textContent).toContain('B-202-FLT');
   });
 
   it('deletes a draft from the list', () => {

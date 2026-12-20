@@ -10,16 +10,6 @@ import {
   ShellNavItem,
 } from '../../../plugin-sdk';
 
-const CORE_NAV: readonly ShellNavItem[] = [
-  {
-    id: 'settings',
-    label: 'Settings',
-    icon: 'assets/img/settings.png',
-    link: '/settings',
-    order: 1000,
-  },
-];
-
 @Component({
   selector: 'app-sidebar',
   imports: [NgTemplateOutlet, NavButtonComponent, PillComponent],
@@ -39,9 +29,9 @@ export class SidebarComponent {
     { initialValue: this.router.url.split('?')[0] },
   );
 
-  /** Every plugin page that opted into the nav, then Settings. */
+  /** Every plugin page that opted into the nav. */
   readonly navItems = computed<ShellNavItem[]>(() =>
-    [...this.registry.navItems(), ...CORE_NAV].sort((a, b) => a.order - b.order),
+    [...this.registry.navItems()].sort((a, b) => a.order - b.order),
   );
 
   /** Open group on the desktop rail and on the phone sub-pill. */

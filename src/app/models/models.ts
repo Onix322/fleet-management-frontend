@@ -335,27 +335,6 @@ export interface ReportDamage {
 }
 
 // ---------------------------------------------------------------------------
-// Alerts — frontend-only
-// ---------------------------------------------------------------------------
-
-/**
- * Alert shown by the Alerts plugin.
- *
- * There is no backend endpoint for alerts yet; this shape exists so the
- * frontend can follow the design. It will be replaced by the API contract once
- * the backend exposes it.
- */
-export interface Alert {
-  id: UUID;
-  vehicleId: UUID;
-  licensePlate: string;
-  vin: string;
-  type: 'ExpiringTUV' | 'NewDamage' | string;
-  title: string;
-  message: string;
-}
-
-// ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
 

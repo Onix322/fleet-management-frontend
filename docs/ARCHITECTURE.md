@@ -4,7 +4,7 @@
 > [Development](./DEVELOPMENT.md).
 
 This document explains the **full chain**: from the entry file to the pixels on
-screen, through plugins, the dashboard, data, caching, settings and
+screen, through plugins, the dashboard, data, caching and
 cross-plugin communication.
 
 > If you only need the SDK contract (what you can use when writing a plugin),
@@ -35,7 +35,7 @@ main.ts
   └─ bootstrapApplication(App, appConfig)
        ├─ appConfig.providers
        │    ├─ provideRouter(routes)
-       │    └─ provideFleetPlugins([dashboard, reports, alerts, fleet])
+       │    └─ provideFleetPlugins([dashboard, reports, fleet])
        │         └─ each plugin becomes a value on the FLEET_PLUGINS token
        │
        └─ <app-shell>
@@ -51,7 +51,7 @@ main.ts
 
 ```ts
 // app.config.ts
-provideFleetPlugins([dashboardPlugin, reportsPlugin, alertsPlugin, fleetPlugin])
+provideFleetPlugins([dashboardPlugin, reportsPlugin, fleetPlugin])
 ```
 
 The function turns each plugin object into a `multi` provider on the
@@ -85,7 +85,6 @@ Routes are intentionally generic — the shell does not know about plugins:
 
 ```ts
 { path: '', redirectTo: '/plugins/dashboard', pathMatch: 'full' },
-{ path: 'settings', component: SettingsComponent },
 { path: 'plugins/:pluginId', component: PluginPageHostComponent },
 { path: 'plugins/:pluginId/:pageId', component: PluginPageHostComponent },
 { path: 'plugins/:pluginId/:pageId/:detailId', component: PluginPageHostComponent },
@@ -119,7 +118,6 @@ main fields:
 | `requires` | capabilities consumed (validated in dev) |
 | `provides` | capabilities published to other plugins (instantiated lazily) |
 | `dashboard` | own dashboard sections, ordered by `order` |
-| `settings` | fields shown automatically on the Settings page |
 | `activate` | one-time side effects at startup |
 
 ### 4.1 Lifecycle
@@ -131,11 +129,11 @@ definePlugin()  ──>  provideFleetPlugins()  ──>  FLEET_PLUGINS (token)
              ▼                      ▼                   ▼
    PluginRegistryService    PluginRuntimeService   CapabilityRegistry
    (nav, dashboard,          (activate() at         (provides lazy,
-    settings, pages)          startup)               requires in dev)
+    pages)                    startup)               requires in dev)
 ```
 
 - `PluginRegistryService` **reads** the definitions and builds derived lists
-  (nav, dashboard sections, settings sections).
+  (nav, dashboard sections).
 - `PluginRuntimeService` **executes** `activate`.
 - `CapabilityRegistryService` **resolves** capabilities on demand.
 
@@ -161,7 +159,6 @@ export const appConfig: ApplicationConfig = {
     provideFleetPlugins([
       dashboardPlugin,
       reportsPlugin,
-      alertsPlugin,
       fleetPlugin,
       myPlugin, // <- add the new plugin here
     ]),
@@ -180,7 +177,6 @@ definition:
 | `nav` on a page | an entry in the sidebar, sorted by `order` |
 | `dashboard` | a full-width section on the dashboard |
 | `dashboardSummary` + `provides` | a summary card and hero KPIs |
-| `settings` | a section on the Settings page |
 | `activate` | called once at startup with a `PluginContext` |
 
 ### 5.3 Install checklist
@@ -198,7 +194,7 @@ definition:
 ### 5.4 Uninstalling
 
 Remove the plugin from `provideFleetPlugins([...])`. Its routes, nav entry,
-dashboard section and settings disappear automatically, because the registry
+dashboard section disappear automatically, because the registry
 only knows what is registered. No other file needs to change.
 
 ---
@@ -208,11 +204,10 @@ only knows what is registered. No other file needs to change.
 `SidebarComponent` combines two sources:
 
 ```ts
-[...registry.navItems(), ...CORE_NAV].sort((a, b) => a.order - b.order)
+[...registry.navItems()].sort((a, b) => a.order - b.order)
 ```
 
 - `navItems` = every page with `nav` from every plugin, sorted by `order`.
-- `CORE_NAV` = the fixed "Settings" entry (order 1000, so last).
 
 For a plugin's first page, the link is `/plugins/:id` (without `pageId`), so it
 stays active on detail pages too. For the other pages, the link is
@@ -231,7 +226,7 @@ icon. If the target group is not installed, the page falls back to a flat
 entry, so it never disappears.
 
 Current order: Dashboard (0) → Reports (10, containing Inspections and
-Damages) → Alerts (20) → Fleet (30) → Settings (1000).
+Damages) → Fleet (30).
 
 ---
 
@@ -249,7 +244,7 @@ everything through the registry and the summary capability.
 ├────────────────────────────────────────────────────────────┤
 │  SECTIONS — plugin-owned components                        │
 │  ordered by `order`:                                       │
-│    10 Alerts   · 20 Reports   · 30 Fleet                   │
+│    20 Reports  · 30 Fleet                                  │
 ├────────────────────────────────────────────────────────────┤
 │  FALLBACK — summary cards for plugins that participate     │
 │  but have no section of their own                          │
@@ -330,8 +325,8 @@ Events carry **intent and identifiers, never business data**. Data is read
 through capabilities.
 
 ```ts
-// Alerts publishes the intent (it doesn't know the Fleet route):
-bus.publish('fleet:open-vehicle', { vehicleId: alert.vehicleId });
+// Any plugin publishes the intent (it doesn't know the Fleet route):
+bus.publish('fleet:open-vehicle', { vehicleId });
 
 // Fleet, in activate, knows its own route:
 context.bus.on('fleet:open-vehicle', ({ vehicleId }) => {
@@ -394,33 +389,7 @@ In components: `[appAnimateOnChange]="version()"` replays the animation, and
 
 ---
 
-## 10. Settings
-
-Settings are declarative. A plugin declares fields:
-
-```ts
-settings: {
-  title: 'Fleet',
-  fields: [
-    { key: 'distanceUnit', label: 'Distance unit', type: 'select', defaultValue: 'km',
-      options: [{ label: 'Kilometres', value: 'km' }, { label: 'Miles', value: 'mi' }] },
-    { key: 'workshopThreshold', label: 'Workshop warning after (days)', type: 'text' },
-  ],
-}
-```
-
-- `PluginRegistryService.settingsSections` collects them all;
-- the `Settings` page renders them automatically with
-  `PluginSettingsPanelComponent`;
-- `PluginSettingsService` persists values in `localStorage` under
-  `fleet-management.plugin-settings`;
-- a plugin reads in isolation: `context.settings.get('enabled', true)` (or
-  `PluginSettingsService.get(pluginId, key, fallback)`).
-- full/blocked storage never breaks the UI (errors are intentionally swallowed).
-
----
-
-## 11. The component SDK (theme + UI kit)
+## 10. The component SDK (theme + UI kit)
 
 The SDK is a developer kit: generic components **and** the theme they need, so
 a plugin built only against `plugin-sdk/index.ts` looks like the rest of the
@@ -449,11 +418,10 @@ app.
 - **Rows/theme**: `CapsuleComponent`, `RowComponent`, `ExpandableRowComponent`,
   `StatItemComponent`, `HeroComponent`, `PillComponent`
 - **Forms**: `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent`
-- **Settings**: `PluginSettingsPanelComponent`
 
 The SDK is **domain-free**. `RowComponent` and `ExpandableRowComponent` accept
 small local models (`RowCell`, `ExpandableRowModel`); plugins map their own API
-contracts (`Vehicle`, `Report`, `Alert`) to them:
+contracts (`Vehicle`, `Report`) to them:
 
 ```ts
 readonly cells = computed<RowCell[]>(() => [
@@ -476,7 +444,7 @@ Consequences:
 
 ---
 
-## 12. How to add a new plugin (recipe)
+## 11. How to add a new plugin (recipe)
 
 Example: a "Drivers" plugin.
 
@@ -523,7 +491,7 @@ Example: a "Drivers" plugin.
    `app.config.ts` (see [section 5](#5-installing-an-internal-plugin)):
 
    ```ts
-   provideFleetPlugins([dashboardPlugin, reportsPlugin, alertsPlugin, fleetPlugin, driversPlugin])
+   provideFleetPlugins([dashboardPlugin, reportsPlugin, fleetPlugin, driversPlugin])
    ```
 
 9. **(Optional) hero KPI**: add the key to `HERO_KPI_CATALOG` and to
@@ -533,13 +501,13 @@ Done — the shell, routes and dashboard were not touched.
 
 ---
 
-## 13. Boundaries and automated checks
+## 12. Boundaries and automated checks
 
 - **`plugin-boundaries.spec.ts`** statically verifies that each plugin imports
   only from its own folder, from `plugin-sdk` and from `models/`.
 - **`sdk-boundaries.spec.ts`** verifies that the SDK is self-contained (no
   import escapes `plugin-sdk/`) and domain-free (no reference to `Vehicle`,
-  `Report`, `Alert` or `models/`).
+  `Report` or `models/`).
 - **`capability-registry.spec.ts`** and **`plugin-registry.spec.ts`** test
   capability resolution and dashboard policies.
 - In **dev mode** (`isDevMode()`):
@@ -552,7 +520,7 @@ Run the tests with `ng test` (Vitest).
 
 ---
 
-## 14. How to run and debug
+## 13. How to run and debug
 
 ```bash
 cd fleet-management
@@ -575,7 +543,7 @@ Debugging entry points:
 
 ---
 
-## 15. Glossary
+## 14. Glossary
 
 | Term | Meaning |
 | --- | --- |

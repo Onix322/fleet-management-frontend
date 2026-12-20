@@ -5,7 +5,7 @@
 > `src/app/plugin-sdk/index.ts`.
 
 A plugin is a `FleetPlugin` object that describes pages, capabilities,
-dashboard widgets, settings and the nav pill entry. A plugin may import its own
+dashboard widgets and the nav pill entry. A plugin may import its own
 files, the components/contracts exported by `src/app/plugin-sdk/index.ts` and
 the domain contracts in `src/app/models/` (which the SDK intentionally does not
 re-export). Plugins communicate with each other exclusively through
@@ -75,19 +75,6 @@ export const myPlugin = definePlugin({
     },
   ],
 
-  // Settings shown automatically on the Settings page.
-  settings: {
-    title: 'My Plugin',
-    description: 'The plugin settings.',
-    fields: [
-      {
-        key: 'enabled',
-        label: 'Enabled',
-        type: 'toggle',
-        defaultValue: true,
-      },
-    ],
-  },
 });
 ```
 
@@ -96,7 +83,7 @@ export const myPlugin = definePlugin({
 ```ts
 // src/app/app.config.ts
 providers: [
-  provideFleetPlugins([reportsPlugin, alertsPlugin, fleetPlugin, myPlugin]),
+  provideFleetPlugins([reportsPlugin, fleetPlugin, myPlugin]),
 ];
 ```
 
@@ -148,7 +135,7 @@ raw values so plugins follow the active theme automatically.
 ## Dashboard sections
 
 The dashboard is a composition of full-width sections, each owned by a plugin:
-Alerts, Reports Overview, Fleet Overview. The plugin delivers its section as its
+Reports Overview, Fleet Overview. The plugin delivers its section as its
 own component, and the SDK places it in `order` order and guarantees only the
 slot and the spacing between sections.
 
@@ -215,7 +202,7 @@ wraps to the next row, keeping the proportions of the first three columns.
 `'—'`.
 
 For now the selection lives in the Dashboard plugin's code. Once there is a real
-user and persistence, it moves into a settings section without changing
+user and persistence, it moves into a dedicated config without changing
 `HeroComponent` or the data contract.
 
 ## Communication between plugins
@@ -285,8 +272,8 @@ Events carry intents and identifiers, never data. The sender does not know the
 receiver's routes or services.
 
 ```ts
-// Alerts publishes the intent.
-bus.publish('fleet:open-vehicle', { vehicleId: alert.vehicleId });
+// Any plugin publishes the intent.
+bus.publish('fleet:open-vehicle', { vehicleId });
 
 // Fleet, in `activate`, reacts and knows its own route.
 context.bus.on('fleet:open-vehicle', ({ vehicleId }) => {
@@ -300,7 +287,6 @@ context.bus.on('fleet:open-vehicle', ({ vehicleId }) => {
 
 - `capabilities` – `all` / `consume` / `has`
 - `bus` – `publish` / `last` / `on`
-- `settings` – settings isolated per plugin
 - `navigate(route)` – navigation without importing from the shell
 - `permissions` – `Signal<ReadonlySet<string>>`
 - `sdkVersion` – the contract version
@@ -341,14 +327,4 @@ this.store.set(nextItems); // bumps version -> animations replay
   animation on every update
 - `AnimatedNumberComponent` transitions numbers when values change
 
-## Settings
 
-Settings declared in `settings.fields` appear automatically on the Settings
-page. The plugin can read the values through `PluginSettingsService`:
-
-```ts
-private readonly settings = inject(PluginSettingsService);
-const enabled = this.settings.get('my-plugin', 'enabled', true);
-```
-
-Values are persisted in `localStorage`.

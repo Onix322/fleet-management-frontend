@@ -3,7 +3,6 @@ import { createCapability } from './capability';
 import { CapabilityRegistryService } from './capability-registry.service';
 import type { FleetPlugin } from './plugin.models';
 import { provideFleetPlugins } from './provide-plugins';
-import { alertsPlugin } from '../plugins/alerts/alerts.plugin';
 import { damagesPlugin } from '../plugins/damages/damages.plugin';
 import { dashboardPlugin } from '../plugins/dashboard/dashboard.plugin';
 import { fleetPlugin } from '../plugins/fleet/fleet.plugin';
@@ -125,7 +124,6 @@ describe('CapabilityRegistryService', () => {
           dashboardPlugin,
           reportsPlugin,
           damagesPlugin,
-          alertsPlugin,
           fleetPlugin,
         ]),
       ],
@@ -137,7 +135,6 @@ describe('CapabilityRegistryService', () => {
       dashboardPlugin,
       reportsPlugin,
       damagesPlugin,
-      alertsPlugin,
       fleetPlugin,
     ]) {
       for (const required of installed.requires ?? []) {

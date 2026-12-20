@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   AnimateOnChangeDirective,
   CapsuleComponent,
@@ -33,7 +33,14 @@ export class DraftsPage {
   private readonly data = inject(FleetDataService);
 
   readonly loading = this.data.loadingDrafts;
-  readonly drafts = this.data.drafts;
+  readonly drafts = computed(() => {
+    const isFinalized = (draft: VanDraftDto) =>
+      draft.draftStatus === 'FINALIZED' ? 1 : 0;
+
+    return [...this.data.drafts()].sort(
+      (first, second) => isFinalized(first) - isFinalized(second),
+    );
+  });
   readonly skeletonRows = [1, 2, 3];
   readonly columns = ['Draft', 'VIN', 'Brand / model', 'Photos', 'Status', ''];
   private readonly deletingIds = signal<ReadonlySet<string>>(new Set());

@@ -37,27 +37,4 @@ export const reportsPlugin = definePlugin({
       component: ReportsDashboardSectionComponent,
     },
   ],
-  settings: {
-    title: 'Reports',
-    description: 'Configure how reports are grouped and displayed.',
-    fields: [
-      {
-        key: 'defaultFrequency',
-        label: 'Default frequency',
-        type: 'select',
-        defaultValue: 'weekly',
-        options: [
-          { label: 'Daily', value: 'daily' },
-          { label: 'Weekly', value: 'weekly' },
-          { label: 'Monthly', value: 'monthly' },
-        ],
-      },
-      {
-        key: 'expandLatest',
-        label: 'Expand the latest report automatically',
-        type: 'toggle',
-        defaultValue: true,
-      },
-    ],
-  },
 });

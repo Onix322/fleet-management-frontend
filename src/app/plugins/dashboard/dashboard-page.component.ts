@@ -24,9 +24,6 @@ const HERO_KPI_CATALOG = {
   'reports.total': { label: 'Reports', unit: 'Total' },
   'damages.total': { label: 'Total Damages', unit: 'Damages' },
   'reports.inProgress': { label: 'Reports In Progress', unit: 'Reports' },
-  'alerts.total': { label: 'Open Alerts', unit: 'Alerts' },
-  'alerts.tuv': { label: 'Expiring TÜV', unit: 'Vehicles' },
-  'alerts.damages': { label: 'New Damage Alerts', unit: 'Alerts' },
 } satisfies Record<string, Omit<KpiItem, 'value'>>;
 
 type HeroKpiKey = keyof typeof HERO_KPI_CATALOG;

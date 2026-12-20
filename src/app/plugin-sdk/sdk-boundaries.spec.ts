@@ -7,8 +7,8 @@
  * it must stay independent from the application. Two rules are enforced here:
  *
  * 1. every relative import stays inside `plugin-sdk/` (the SDK is extractable);
- * 2. the SDK never references the fleet domain contracts (`Vehicle`, `Report`,
- *    `Alert`), so a change in the API contract never forces an SDK change.
+ * 2. the SDK never references the fleet domain contracts (`Vehicle`, `Report`),
+ *    so a change in the API contract never forces an SDK change.
  */
 const sdkSources = import.meta.glob('/src/app/plugin-sdk/**/*.ts', {
   query: '?raw',
@@ -17,7 +17,7 @@ const sdkSources = import.meta.glob('/src/app/plugin-sdk/**/*.ts', {
 });
 
 const SDK_ROOT = '/src/app/plugin-sdk';
-const DOMAIN_TYPES = /\b(Vehicle|Report|Alert)\b/;
+const DOMAIN_TYPES = /\b(Vehicle|Report)\b/;
 const DOMAIN_MODELS = /models\//;
 
 function normalize(path: string): string {

@@ -9,8 +9,8 @@ import { damagesSummaryContribution } from './damages-summary.provider';
  *
  * Its only visual particularity is the nav placement: the page lives inside
  * the Reports submenu (`nav.group`), so the shell does not grow a sibling
- * top-level icon. Everything else — page, summary, dashboard section,
- * settings and the published damage feed — is a normal plugin contract.
+ * top-level icon. Everything else — page, summary, dashboard section
+ * and the published damage feed — is a normal plugin contract.
  */
 export const damagesPlugin = definePlugin({
   id: 'damages',
@@ -41,27 +41,4 @@ export const damagesPlugin = definePlugin({
       component: DamagesDashboardSectionComponent,
     },
   ],
-  settings: {
-    title: 'Damages',
-    description: 'Configure the damage queue and its dashboard section.',
-    fields: [
-      {
-        key: 'expandLatest',
-        label: 'Expand the latest damage automatically',
-        type: 'toggle',
-        defaultValue: true,
-      },
-      {
-        key: 'defaultStatus',
-        label: 'Default status filter',
-        type: 'select',
-        defaultValue: 'all',
-        options: [
-          { label: 'All damages', value: 'all' },
-          { label: 'New', value: 'NEW' },
-          { label: 'Repaired', value: 'REPAIRED' },
-        ],
-      },
-    ],
-  },
 });
