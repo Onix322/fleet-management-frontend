@@ -95,9 +95,11 @@ Routes are intentionally generic — the shell does not know about plugins:
 
 1. reads `pluginId`, `pageId`, `detailId` from the URL (as signals);
 2. asks `PluginRegistryService.getPage(pluginId, pageId)`;
-3. computes `inputs` (including `buildInputs(detailId)` for detail pages, e.g.
+3. resolves the page component, awaiting `loadComponent()` when the page is
+   code-split (showing `LoadingComponent` meanwhile);
+4. computes `inputs` (including `buildInputs(detailId)` for detail pages, e.g.
    `/plugins/fleet/vehicle/v1` → `{ vehicleId: 'v1' }`);
-4. renders the page component with `NgComponentOutlet`.
+5. renders the page component with `NgComponentOutlet`.
 
 So there is **no route per plugin**. You add a new page purely by declaring it
 in the plugin's `pages`.

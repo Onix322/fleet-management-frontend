@@ -40,6 +40,12 @@
   --color-shadow-workspace: rgba(0, 0, 0, 0.09);
   --color-backdrop: rgba(0, 0, 0, 0.48);
 
+  /* Camera capture overlay (always light-on-dark, independent of theme) */
+  --color-camera-scrim: rgba(51, 51, 51, 0.63);
+  --color-camera-on-image: #fff;
+  --color-camera-control: #fff;
+  --color-camera-control-ink: #000;
+
   /* Focus ring */
   --focus-ring-color: var(--color-accent);
 
@@ -77,6 +83,12 @@
   --color-shadow-raised: rgba(0, 0, 0, 0.6);
   --color-shadow-workspace: rgba(0, 0, 0, 0.5);
   --color-backdrop: rgba(0, 0, 0, 0.65);
+
+  /* Camera capture overlay (always light-on-dark, independent of theme) */
+  --color-camera-scrim: rgba(51, 51, 51, 0.63);
+  --color-camera-on-image: #fff;
+  --color-camera-control: #fff;
+  --color-camera-control-ink: #000;
 
   /* Focus ring */
   --focus-ring-color: var(--color-accent);
