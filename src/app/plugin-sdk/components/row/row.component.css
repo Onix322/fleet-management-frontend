@@ -91,32 +91,35 @@ span {
   }
 }
 
-/* Phone: the first and last cells take the full width. */
+/* Phone: readable stacked rows. Without media, the first and last cells
+   span the full width and the middle cells pair up in two columns. With a
+   thumbnail, the first cell sits beside it and the rest take full rows. */
 @media (max-width: 767px) {
   .row {
-    grid-template-rows: 1fr 1fr;
-    grid-template-columns: repeat(calc(var(--row-columns) - 1), minmax(0, 1fr));
-    gap: 6px 12px;
-    padding: 12px var(--row-padding-x);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    min-height: 72px;
+    padding: 14px var(--row-padding-x);
   }
-  .cell:first-child {
-    grid-row-start: 1;
-    grid-column-start: 1;
-    grid-column-end: calc(var(--row-columns) + 1);
+  .row:not(.has-media) .cell:first-child,
+  .row:not(.has-media) .cell:last-child {
+    grid-column: 1 / -1;
   }
 
-  /* Thumbnail spans both rows on the left; the first cell takes the top row
-     and the remaining cells flow below it. */
   .row.has-media {
-    grid-template-columns: auto repeat(calc(var(--row-columns) - 1), minmax(0, 1fr));
-    grid-template-rows: auto auto;
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
   .row.has-media .row-media {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
   .row.has-media .cell:first-child {
     grid-column: 2 / -1;
     grid-row: 1;
+    align-self: center;
+  }
+  .row.has-media .cell:not(:first-child) {
+    grid-column: 1 / -1;
   }
 }

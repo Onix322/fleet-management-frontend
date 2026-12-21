@@ -1,6 +1,8 @@
-@if (page(); as page) {
+@if (loading()) {
+  <app-loading message="Loading page…" />
+} @else if (component(); as component) {
   <ng-container
-    [ngComponentOutlet]="page.component"
+    [ngComponentOutlet]="component"
     [ngComponentOutletInputs]="inputs()"
   />
 } @else {

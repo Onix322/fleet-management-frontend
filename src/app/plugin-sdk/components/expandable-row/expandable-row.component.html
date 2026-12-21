@@ -9,7 +9,6 @@
       class="state state-collapsed"
       #collapsedPanel
       [class.state-active]="!expanded()"
-      [attr.aria-hidden]="expanded() ? 'true' : null"
       [attr.inert]="expanded() ? '' : null"
     >
       <app-row
@@ -26,7 +25,6 @@
       class="state state-expanded"
       #expandedPanel
       [class.state-active]="expanded()"
-      [attr.aria-hidden]="expanded() ? null : 'true'"
       [attr.inert]="expanded() ? null : ''"
     >
       <div class="expanded">

@@ -47,7 +47,10 @@ export interface PluginNavItem {
 export interface PluginPage {
   id: string;
   title: string;
-  component: Type<unknown>;
+  /** Page component, bundled eagerly. Either this or `loadComponent` is required. */
+  component?: Type<unknown>;
+  /** Lazily loaded page component, code-split into its own chunk. */
+  loadComponent?: () => Promise<Type<unknown>>;
   inputs?: Record<string, unknown>;
   /**
    * Maps the optional detail segment of a plugin URL to component inputs.

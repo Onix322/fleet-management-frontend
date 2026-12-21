@@ -78,6 +78,20 @@ export const myPlugin = definePlugin({
 });
 ```
 
+For code-split pages, provide `loadComponent` instead of `component`:
+
+```ts
+{
+  id: 'heavy-page',
+  title: 'Heavy Page',
+  loadComponent: () =>
+    import('./heavy-page/heavy-page.component').then((m) => m.HeavyPageComponent),
+}
+```
+
+The shell shows a loading indicator while the chunk resolves. Either
+`component` or `loadComponent` is required for every page.
+
 ## Registration
 
 ```ts
