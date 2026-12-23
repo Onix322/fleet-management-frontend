@@ -7,7 +7,9 @@
       </div>
 
       <div class="hero-media">
-        <app-skeleton width="100%" height="100%" radius="var(--radius-thumb)" />
+        <div class="hero-media-state" aria-hidden="true">
+          <app-skeleton width="100%" height="100%" radius="var(--radius-thumb)" />
+        </div>
       </div>
 
       <app-skeleton class="vehicle-model-title" width="70%" height="30px" />
@@ -76,7 +78,21 @@
       </div>
 
       <div class="hero-media">
-        <app-image [src]="mainImageProfile()" alt="Vehicle photo" fit="cover" loading="eager" />
+        @if (mainImageProfile(); as src) {
+          <app-image [src]="src" alt="Vehicle photo" fit="cover" loading="eager" />
+        } @else if (mainImageProfileState() === 'loading') {
+          <div class="hero-media-state" aria-hidden="true">
+            <app-skeleton width="100%" height="100%" radius="var(--radius-thumb)" />
+          </div>
+        } @else {
+          <div
+            class="hero-media-state hero-media-placeholder"
+            role="img"
+            aria-label="Vehicle photo placeholder"
+          >
+            <img src="assets/img/camera.png" alt="" aria-hidden="true" />
+          </div>
+        }
       </div>
 
       <h2 class="vehicle-model-title">{{ vehicle.model ?? 'Vehicle profile' }}</h2>

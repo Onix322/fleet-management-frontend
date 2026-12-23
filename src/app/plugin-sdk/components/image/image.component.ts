@@ -1,14 +1,19 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component, computed,
   DestroyRef,
   ElementRef,
+  effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type {ImageFit} from './image.models';
+import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 /** Must stay in sync with `--duration-base`, the fade used by the preview. */
 const PREVIEW_FADE_MS = 240;
@@ -16,6 +21,9 @@ const MAX_ZOOM = 5;
 const ZOOM_STEP = 1.05;
 /** Double click zoom-in level: noticeable, but not overwhelming. */
 const DOUBLE_CLICK_ZOOM = 2;
+const DEFAULT_LOAD_TIMEOUT_MS = 15_000;
+
+type ImageLoadState = 'loading' | 'loaded' | 'error';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -37,13 +45,15 @@ function round(value: number): number {
  *
  * The preview is a native `<dialog>`, so focus trapping, Escape handling and
  * the backdrop come from the platform instead of custom code. While it is
- * open the page behind is locked, and on mouse devices the wheel zooms the
- * image around the cursor. Touch devices keep their native pinch behaviour.
+ * open the page behind is locked. Mouse devices zoom with the wheel around the
+ * cursor; touch devices pinch with two fingers and pan with one finger inside
+ * the preview, so the browser never zooms the page behind it.
  */
 @Component({
   selector: 'app-image',
   templateUrl: './image.component.html',
   styleUrl: './image.component.css',
+  imports: [NgTemplateOutlet, SkeletonComponent],
   host: {
     '[class.clickable]': 'preview()',
     '[style.aspect-ratio]': 'cssAspectRatio()',
@@ -54,12 +64,26 @@ export class ImageComponent {
   readonly alt = input('');
   /** Whether clicking the image opens the full-size preview. */
   readonly preview = input(true);
+  /** Open the preview automatically once the image has loaded. */
+  readonly autoOpen = input(false);
   /** Object-fit treatment of the inline image. */
   readonly fit = input<ImageFit>('cover');
   /** Native loading strategy; lazy by default so long lists stay cheap. */
   readonly loading = input<'lazy' | 'eager'>('lazy');
   /** Accessible label of the preview trigger. */
   readonly label = input('Open image preview');
+  /** Placeholder shown when the image fails or times out. */
+  readonly placeholder = input('assets/img/camera.png');
+  /** Max time to wait for the image before showing the placeholder; 0 disables. */
+  readonly loadTimeoutMs = input(DEFAULT_LOAD_TIMEOUT_MS);
+
+  protected readonly loadState = linkedSignal<string, ImageLoadState>({
+    source: this.src,
+    computation: () => 'loading',
+  });
+  protected readonly isLoading = computed(() => this.loadState() === 'loading');
+  protected readonly isLoaded = computed(() => this.loadState() === 'loaded');
+  protected readonly isError = computed(() => this.loadState() === 'error');
 
   /**
    * Aspect ratio from the image metadata. The two values are passed in the
@@ -87,14 +111,21 @@ export class ImageComponent {
       return `${natural[0]} / ${natural[1]}`;
     }
 
-    return '4 / 3';
+    return '16 / 9';
   });
 
   protected onImageLoad(event: Event): void {
+    this.clearLoadGuards();
+    this.loadState.set('loaded');
     const image = event.target as HTMLImageElement;
     if (image.naturalWidth && image.naturalHeight) {
       this.naturalRatio.set([image.naturalWidth, image.naturalHeight]);
     }
+  }
+
+  protected onImageError(): void {
+    this.clearLoadGuards();
+    this.loadState.set('error');
   }
 
   /** Emitted after the preview modal is shown. */
@@ -122,8 +153,25 @@ export class ImageComponent {
     originY: number;
   } | null = null;
 
+  private readonly touchPointers = new Map<number, { x: number; y: number }>();
+  private pinch: {
+    startZoom: number;
+    startPanX: number;
+    startPanY: number;
+    startDistance: number;
+    startMidX: number;
+    startMidY: number;
+    layoutLeft: number;
+    layoutTop: number;
+    layoutWidth: number;
+    layoutHeight: number;
+  } | null = null;
+
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly host = inject(ElementRef<HTMLElement>);
   private closeTimer: ReturnType<typeof setTimeout> | null = null;
+  private loadTimer: ReturnType<typeof setTimeout> | null = null;
+  private visibilityObserver: IntersectionObserver | null = null;
   private readonly destroyRef = inject(DestroyRef);
 
   private scrollLocked = false;
@@ -131,7 +179,31 @@ export class ImageComponent {
   private previousPaddingRight = '';
 
   constructor() {
+    effect(() => {
+      if (this.autoOpen() && this.preview() && this.loadState() === 'loaded') {
+        untracked(() => this.openPreview());
+      }
+    });
+
+    effect((onCleanup) => {
+      const src = this.src();
+      const timeoutMs = this.loadTimeoutMs();
+      const loading = this.loading();
+
+      this.clearLoadGuards();
+      if (src && timeoutMs > 0) {
+        if (loading === 'eager' || typeof IntersectionObserver === 'undefined') {
+          this.startLoadTimer(timeoutMs);
+        } else {
+          this.observeVisibility(timeoutMs);
+        }
+      }
+
+      onCleanup(() => this.clearLoadGuards());
+    });
+
     this.destroyRef.onDestroy(() => {
+      this.clearLoadGuards();
       this.clearCloseTimer();
       this.unlockBodyScroll();
     });
@@ -145,7 +217,7 @@ export class ImageComponent {
   }
 
   openPreview(): void {
-    if (!this.preview() || this.isPreviewOpen()) {
+    if (!this.preview() || this.isPreviewOpen() || this.loadState() !== 'loaded') {
       return;
     }
 
@@ -454,5 +526,46 @@ export class ImageComponent {
       clearTimeout(this.closeTimer);
       this.closeTimer = null;
     }
+  }
+
+  private startLoadTimer(timeoutMs: number): void {
+    this.clearLoadTimer();
+    this.loadTimer = setTimeout(() => {
+      this.loadTimer = null;
+      if (this.loadState() === 'loading') {
+        this.loadState.set('error');
+      }
+    }, timeoutMs);
+  }
+
+  private observeVisibility(timeoutMs: number): void {
+    this.visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
+        }
+        this.disconnectObserver();
+        this.startLoadTimer(timeoutMs);
+      },
+      { rootMargin: '200px' },
+    );
+    this.visibilityObserver.observe(this.host.nativeElement);
+  }
+
+  private clearLoadGuards(): void {
+    this.clearLoadTimer();
+    this.disconnectObserver();
+  }
+
+  private clearLoadTimer(): void {
+    if (this.loadTimer !== null) {
+      clearTimeout(this.loadTimer);
+      this.loadTimer = null;
+    }
+  }
+
+  private disconnectObserver(): void {
+    this.visibilityObserver?.disconnect();
+    this.visibilityObserver = null;
   }
 }
