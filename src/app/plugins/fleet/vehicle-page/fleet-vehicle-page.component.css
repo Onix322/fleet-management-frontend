@@ -150,7 +150,8 @@
   grid-row: 4;
   align-self: end;
   justify-self: start;
-  width: clamp(160px, calc(212 * var(--u)), 212px);
+  width: auto;
+  max-width: 100%;
   height: clamp(56px, calc(72 * var(--u)), 72px);
 }
 
@@ -279,7 +280,8 @@
 
   .actions-pill {
     --pill-gap: 12px;
-    width: 160px;
+    width: auto;
+    max-width: 100%;
     height: 52px;
     margin-top: 8px;
   }
@@ -311,7 +313,7 @@
   }
 
   .actions-pill {
-    width: 160px;
+    width: auto;
     max-width: 100%;
     height: 52px;
     gap: 10px;

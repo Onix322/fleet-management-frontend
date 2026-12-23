@@ -136,6 +136,16 @@
 
       <app-pill orientation="horizontal" class="actions-pill">
         <app-nav-button
+          icon="assets/img/inspection.svg"
+          label="Add inspection"
+          link="/plugins/fleet/inspection-add"
+        />
+        <app-nav-button
+          icon="assets/img/damage.svg"
+          label="Add damage"
+          link="/plugins/fleet/damage-add"
+        />
+        <app-nav-button
           icon="assets/img/qr-code.png"
           label="Show QR code"
           (pressed)="showQr()"
@@ -183,17 +193,6 @@
         >
           Damages
         </button>
-      </app-pill>
-      <app-pill>
-        <app-nav-button
-          icon="assets/img/add.png"
-          [label]="activeHistory() === 'inspections' ? 'Add inspection' : 'Add damage'"
-          [link]="
-            activeHistory() === 'inspections'
-              ? '/plugins/fleet/inspection-add'
-              : '/plugins/fleet/damage-add'
-          "
-        />
       </app-pill>
     </app-section-header>
 
