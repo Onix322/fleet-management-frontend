@@ -27,7 +27,6 @@
         <span class="corner corner--tr"></span>
         <span class="corner corner--bl"></span>
         <span class="corner corner--br"></span>
-        <span class="scan-line"></span>
       </div>
       @if (scanSuccess(); as vin) {
         <span class="scan-status scan-status--success" role="status" aria-live="polite">
@@ -260,9 +259,8 @@
       </div>
     </header>
 
-    <app-capsule class="panel">
+    <app-capsule class="panel photos-panel">
       <div class="vehicle-line">
-        <span class="vehicle-icon" aria-hidden="true">▰</span>
         <div>
           <strong>{{ vehicle()?.licensePlate }}</strong>
           <span>{{ vehicle()?.vin }}</span>
@@ -294,7 +292,7 @@
       </div>
     </app-capsule>
 
-    <app-capsule class="panel">
+    <app-capsule class="panel notes-panel">
       <app-input-field
         class="notes-input"
         label="Notes (optional)"
@@ -311,14 +309,26 @@
       <p class="error" role="alert">{{ message }}</p>
     }
 
-    <button
-      type="button"
-      class="primary-button finish-button"
-      [disabled]="!canFinish()"
-      (click)="finish()"
-    >
-      {{ finishing() ? 'Saving…' : uploadsPending() ? 'Uploading photos…' : 'Finish inspection' }}
-    </button>
+    <div class="details-actions">
+      <app-pill class="cancel-pill">
+        <app-nav-button
+          icon="assets/img/close.png"
+          [label]="cancelling() ? 'Cancelling…' : 'Cancel inspection'"
+          [disabled]="finishing() || cancelling()"
+          (pressed)="cancel()"
+        />
+      </app-pill>
+      <app-pill class="finish-pill">
+        <app-nav-button
+          icon="assets/img/done.png"
+          [label]="
+            finishing() ? 'Saving…' : uploadsPending() ? 'Uploading photos…' : 'Finish inspection'
+          "
+          [disabled]="!canFinish() || cancelling()"
+          (pressed)="finish()"
+        />
+      </app-pill>
+    </div>
   </section>
 } @else {
   <section class="success-shell">
@@ -337,8 +347,14 @@
       </div>
     </app-capsule>
 
-    <button type="button" class="primary-button" (click)="openVehicle()">Open vehicle</button>
-    <button type="button" class="ghost-button" (click)="exit()">Back to Fleet</button>
+    <div class="success-actions">
+      <app-pill class="success-back-pill">
+        <app-nav-button icon="assets/img/close.png" label="Back to Fleet" (pressed)="exit()" />
+      </app-pill>
+      <app-pill class="success-open-pill">
+        <app-nav-button icon="assets/img/car.png" label="Open vehicle" (pressed)="openVehicle()" />
+      </app-pill>
+    </div>
     <p class="opening-hint">Opening vehicle…</p>
   </section>
 }

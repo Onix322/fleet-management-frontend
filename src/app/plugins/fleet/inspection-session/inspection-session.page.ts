@@ -146,6 +146,7 @@ export class InspectionSessionPage implements OnInit, OnDestroy {
   readonly previewPanY = signal(0);
   readonly resolvingVin = signal(false);
   readonly finishing = signal(false);
+  readonly cancelling = signal(false);
   readonly capturing = signal(false);
   readonly scanStatus = signal('Point the camera at the VIN QR');
   readonly scanSuccess = signal<string | null>(null);
@@ -933,6 +934,26 @@ export class InspectionSessionPage implements OnInit, OnDestroy {
       this.error.set(this.errorText(error));
     } finally {
       this.finishing.set(false);
+    }
+  }
+
+  protected async cancel(): Promise<void> {
+    if (this.cancelling()) {
+      return;
+    }
+    this.cancelling.set(true);
+    this.error.set(null);
+    const draftId = this.draftId();
+    try {
+      await this.uploadChain;
+      if (draftId) {
+        await firstValueFrom(this.drafts.deleteDraft('inspection', draftId));
+      }
+      this.exit();
+    } catch (error) {
+      this.error.set(this.errorText(error));
+    } finally {
+      this.cancelling.set(false);
     }
   }
 
