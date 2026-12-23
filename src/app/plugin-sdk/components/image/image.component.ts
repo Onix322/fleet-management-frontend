@@ -303,7 +303,7 @@ export class ImageComponent {
    * Mouse-wheel zoom around the cursor. The content fraction under the pointer
    * is preserved by moving `transform-origin` to that point, so the image
    * grows toward where the user is looking. Only pointer-fine devices are
-   * handled; touch keeps the platform's native pinch-zoom.
+   * handled; touch uses the pointer pinch handlers below instead.
    */
   protected onWheel(event: WheelEvent): void {
     if (!this.supportsWheelZoom()) {
@@ -333,6 +333,11 @@ export class ImageComponent {
    * native gestures; pointer capture keeps the drag alive outside the image.
    */
   protected onPointerDown(event: PointerEvent): void {
+    if (event.pointerType === 'touch') {
+      this.onTouchPointerDown(event);
+      return;
+    }
+
     if (this.zoom() <= 1 || event.pointerType !== 'mouse' || event.button !== 0) {
       return;
     }
@@ -358,6 +363,11 @@ export class ImageComponent {
   }
 
   protected onPointerMove(event: PointerEvent): void {
+    if (event.pointerType === 'touch') {
+      this.onTouchPointerMove(event);
+      return;
+    }
+
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) {
       return;
@@ -369,6 +379,11 @@ export class ImageComponent {
   }
 
   protected onPointerUp(event: PointerEvent): void {
+    if (event.pointerType === 'touch') {
+      this.onTouchPointerUp(event);
+      return;
+    }
+
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) {
       return;
@@ -385,6 +400,179 @@ export class ImageComponent {
 
     this.drag = null;
     this.isDragging.set(false);
+  }
+
+  private onTouchPointerDown(event: PointerEvent): void {
+    const media = event.currentTarget as HTMLElement | null;
+    if (!media) {
+      return;
+    }
+
+    event.preventDefault();
+    this.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    this.capturePointer(media, event.pointerId);
+
+    if (this.touchPointers.size === 1) {
+      if (this.zoom() > 1) {
+        this.isDragging.set(true);
+        this.drag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          originX: this.panX(),
+          originY: this.panY(),
+        };
+      }
+      return;
+    }
+
+    if (this.touchPointers.size === 2) {
+      this.drag = null;
+      this.isDragging.set(false);
+      const [first, second] = [...this.touchPointers.values()];
+      if (!first || !second) {
+        return;
+      }
+      const rect = media.getBoundingClientRect();
+      const startZoom = this.zoom();
+      this.pinch = {
+        startZoom,
+        startPanX: this.panX(),
+        startPanY: this.panY(),
+        startDistance: Math.hypot(first.x - second.x, first.y - second.y) || 1,
+        startMidX: (first.x + second.x) / 2,
+        startMidY: (first.y + second.y) / 2,
+        layoutLeft: rect.left - this.panX(),
+        layoutTop: rect.top - this.panY(),
+        layoutWidth: rect.width / startZoom,
+        layoutHeight: rect.height / startZoom,
+      };
+    }
+  }
+
+  private onTouchPointerMove(event: PointerEvent): void {
+    const pointer = this.touchPointers.get(event.pointerId);
+    if (!pointer) {
+      return;
+    }
+
+    event.preventDefault();
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+
+    const pinch = this.pinch;
+    if (pinch && this.touchPointers.size >= 2) {
+      const [first, second] = [...this.touchPointers.values()];
+      if (!first || !second) {
+        return;
+      }
+      const distance = Math.hypot(first.x - second.x, first.y - second.y) || 1;
+      const nextZoom = clamp(pinch.startZoom * (distance / pinch.startDistance), 1, MAX_ZOOM);
+      const ratio = nextZoom / pinch.startZoom;
+      this.zoom.set(nextZoom);
+      this.panX.set(
+        round(
+          clamp(
+            pinch.startMidX -
+              pinch.layoutLeft -
+              ratio * (pinch.startMidX - pinch.layoutLeft - pinch.startPanX),
+            pinch.layoutWidth * (1 - nextZoom),
+            0,
+          ),
+        ),
+      );
+      this.panY.set(
+        round(
+          clamp(
+            pinch.startMidY -
+              pinch.layoutTop -
+              ratio * (pinch.startMidY - pinch.layoutTop - pinch.startPanY),
+            pinch.layoutHeight * (1 - nextZoom),
+            0,
+          ),
+        ),
+      );
+      return;
+    }
+
+    const drag = this.drag;
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
+
+    const media = event.currentTarget as HTMLElement | null;
+    const rect = media?.getBoundingClientRect();
+    const zoom = this.zoom();
+    const width = rect ? rect.width / zoom : 0;
+    const height = rect ? rect.height / zoom : 0;
+    if (!width || !height) {
+      return;
+    }
+
+    this.panX.set(
+      round(clamp(drag.originX + (event.clientX - drag.startX), width * (1 - zoom), 0)),
+    );
+    this.panY.set(
+      round(clamp(drag.originY + (event.clientY - drag.startY), height * (1 - zoom), 0)),
+    );
+  }
+
+  private onTouchPointerUp(event: PointerEvent): void {
+    if (!this.touchPointers.has(event.pointerId)) {
+      return;
+    }
+
+    const media = event.currentTarget as HTMLElement | null;
+    this.touchPointers.delete(event.pointerId);
+    if (media) {
+      this.releasePointer(media, event.pointerId);
+    }
+
+    if (this.touchPointers.size < 2) {
+      this.pinch = null;
+    }
+
+    if (this.touchPointers.size === 1 && this.zoom() > 1) {
+      const [remainingId, remaining] = [...this.touchPointers.entries()][0] ?? [];
+      if (remainingId !== undefined && remaining) {
+        this.drag = {
+          pointerId: remainingId,
+          startX: remaining.x,
+          startY: remaining.y,
+          originX: this.panX(),
+          originY: this.panY(),
+        };
+        this.isDragging.set(true);
+        return;
+      }
+    }
+
+    if (this.touchPointers.size === 0) {
+      this.drag = null;
+      this.isDragging.set(false);
+    }
+  }
+
+  private capturePointer(media: HTMLElement, pointerId: number): void {
+    if (typeof media.setPointerCapture !== 'function') {
+      return;
+    }
+    try {
+      media.setPointerCapture(pointerId);
+    } catch {
+      // Pointer capture is a progressive enhancement.
+    }
+  }
+
+  private releasePointer(media: HTMLElement, pointerId: number): void {
+    if (typeof media.releasePointerCapture !== 'function') {
+      return;
+    }
+    try {
+      media.releasePointerCapture(pointerId);
+    } catch {
+      // Pointer capture is a progressive enhancement.
+    }
   }
 
   /** Double click toggles: zooms around the cursor when at rest, and
@@ -442,6 +630,8 @@ export class ImageComponent {
     this.panX.set(0);
     this.panY.set(0);
     this.drag = null;
+    this.touchPointers.clear();
+    this.pinch = null;
     this.isDragging.set(false);
   }
 

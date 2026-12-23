@@ -116,3 +116,10 @@
     min-height: 44px;
   }
 }
+
+/* Prevent iOS Safari from zooming the whole viewport on focus. */
+@media (pointer: coarse) {
+  .control {
+    font-size: 16px;
+  }
+}
