@@ -319,3 +319,7 @@
     padding: 6px 10px;
   }
 }
+.history-body {
+  display: flex;
+  flex-direction: column;
+}

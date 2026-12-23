@@ -1,6 +1,15 @@
-import {DecimalPipe} from '@angular/common';
-import {Component, computed, effect, inject, input, signal} from '@angular/core';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AnimateOnChangeDirective,
   CapabilityRegistryService,
@@ -17,15 +26,15 @@ import {
   SkeletonComponent,
   SkeletonRowComponent,
 } from '../../../plugin-sdk';
-import type {DamageItem} from '../../../plugin-sdk';
-import {FleetDataService} from '../fleet-data.service';
-import {DamageRowComponent} from '../components/damage-row/damage-row.component';
+import type { DamageItem } from '../../../plugin-sdk';
+import { FleetDataService } from '../fleet-data.service';
+import { DamageRowComponent } from '../components/damage-row/damage-row.component';
 import {
   INSPECTION_REPORT_FEED_CAPABILITY,
   ProcessedInspectionReport,
 } from '../../../models/inspection-feed';
-import {toReportExpandableRow} from '../../../models/report-row.mapper';
-import type {ExpandableRowModel} from '../../../plugin-sdk';
+import { toReportExpandableRow } from '../../../models/report-row.mapper';
+import type { ExpandableRowModel } from '../../../plugin-sdk';
 
 @Component({
   selector: 'app-fleet-vehicle-page',
@@ -59,7 +68,6 @@ export class FleetVehiclePageComponent {
   readonly deleting = signal(false);
   readonly confirmingDelete = signal(false);
 
-
   // VEHICLE
   readonly loading = this.data.loadingVanPage;
 
@@ -74,19 +82,17 @@ export class FleetVehiclePageComponent {
   });
 
   private readonly loadImages = effect(() => {
-    this.vehicle()
-      ?.profileImages.forEach((image) => this.data.ensureLoadedProfileImages(image))
-  })
+    this.vehicle()?.profileImages.forEach((image) => this.data.ensureLoadedProfileImages(image));
+  });
 
   readonly photos = computed(() => {
     return this.profileImages().filter((src): src is string => Boolean(src));
   });
 
-  readonly mainImageProfile = computed(() => this.data.mainImageProfileBlob())
+  readonly mainImageProfile = computed(() => this.data.mainImageProfileBlob());
 
   // DAMAGES
   private readonly damageFeed = this.capabilities.consume(DAMAGE_FEED_CAPABILITY);
-
 
   private readonly loadDamages = effect(() => {
     if (this.vehicleId()) {
@@ -100,14 +106,14 @@ export class FleetVehiclePageComponent {
       return [];
     }
 
-    return (this.damageFeed?.damages() ?? []).filter(
-      (damage) => damage.vehicleId === vehicleId,
-    );
+    return (this.damageFeed?.damages() ?? []).filter((damage) => damage.vehicleId === vehicleId);
   });
   readonly damagesLoading = computed(() => this.damageFeed?.loading() ?? false);
   readonly damageExpendedId = signal<string | null>(null);
   readonly activeHistory = signal<'inspections' | 'damages'>('inspections');
-
+  readonly historyMinHeight = signal(0);
+  private readonly historyBody = viewChild<ElementRef<HTMLElement>>('historyBody');
+  private lastHistoryVehicleId = '';
 
   // INSPECTIONS
   private readonly inspectionFeed = this.capabilities.consume(INSPECTION_REPORT_FEED_CAPABILITY);
@@ -116,7 +122,7 @@ export class FleetVehiclePageComponent {
     if (this.vehicleId()) {
       this.inspectionFeed?.ensureLoaded();
     }
-  })
+  });
 
   readonly inspections = computed<readonly ProcessedInspectionReport[]>(() => {
     const vehicleId = this.vehicleId();
@@ -124,10 +130,9 @@ export class FleetVehiclePageComponent {
       return [];
     }
     return (this.inspectionFeed?.reports() ?? []).filter(
-      (inspection: ProcessedInspectionReport) =>
-        inspection.report.vehicle?.vehicleId === vehicleId,
+      (inspection: ProcessedInspectionReport) => inspection.report.vehicle?.vehicleId === vehicleId,
     );
-  })
+  });
 
   readonly inspectionsLoading = computed(() => this.inspectionFeed?.loading() ?? false);
   readonly inspectionExpendedId = signal<string | null>(null);
@@ -136,6 +141,14 @@ export class FleetVehiclePageComponent {
   readonly skeletonTiles = [1, 2, 3, 4, 5];
   readonly skeletonFacts = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly skeletonRows = [1, 2];
+
+  private readonly resetHistoryHeight = effect(() => {
+    const id = this.vehicleId();
+    if (id !== this.lastHistoryVehicleId) {
+      this.lastHistoryVehicleId = id;
+      this.historyMinHeight.set(0);
+    }
+  });
 
   constructor() {
     const history = this.route.snapshot.queryParamMap.get('history');
@@ -146,13 +159,33 @@ export class FleetVehiclePageComponent {
 
   // data version
   readonly dataVersion = computed(
-    () => this.data.version() + (this.damageFeed?.version() ?? 0) + (this.inspectionFeed?.version() ?? 0),
+    () =>
+      this.data.version() +
+      (this.damageFeed?.version() ?? 0) +
+      (this.inspectionFeed?.version() ?? 0),
   );
+
+  protected selectHistory(tab: 'inspections' | 'damages'): void {
+    if (this.activeHistory() === tab) {
+      return;
+    }
+
+    const body = this.historyBody()?.nativeElement;
+    const previousHeight = body?.offsetHeight ?? 0;
+    const previousScroll = window.scrollY;
+    this.historyMinHeight.update((height) => Math.max(height, previousHeight));
+    this.activeHistory.set(tab);
+
+    requestAnimationFrame(() => {
+      const nextHeight = this.historyBody()?.nativeElement.offsetHeight ?? 0;
+      this.historyMinHeight.update((height) => Math.max(height, nextHeight));
+      window.scrollTo({ top: previousScroll });
+    });
+  }
 
   toggleDamage(damage: DamageItem): void {
     this.damageExpendedId.update((id) => (id === damage.id ? null : damage.id));
   }
-
 
   protected inspectionRow(inspection: ProcessedInspectionReport): ExpandableRowModel {
     return toReportExpandableRow(inspection);
@@ -197,6 +230,6 @@ export class FleetVehiclePageComponent {
       return '—';
     }
 
-    return new Date(date).toLocaleDateString('en-US', {formatMatcher: 'basic'});
+    return new Date(date).toLocaleDateString('en-US', { formatMatcher: 'basic' });
   }
 }

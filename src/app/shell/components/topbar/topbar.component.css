@@ -49,7 +49,7 @@
 }
 
 /* Phone */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   :host {
     height: 64px;
     padding: 0 16px;

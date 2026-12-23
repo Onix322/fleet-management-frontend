@@ -1,14 +1,9 @@
 import {definePlugin, SDK_VERSION} from '../../plugin-sdk';
 import {FleetPageComponent} from './fleet-page/fleet-page.component';
-import {FleetVehiclePageComponent} from './vehicle-page/fleet-vehicle-page.component';
 import {FleetDashboardSectionComponent} from './components/fleet-dashboard/fleet-dashboard-section.component';
 import {fleetSummaryContribution} from './fleet-summary.provider';
 import {damageFeedContribution} from './feeds/damage-feed.provider';
 import {inspectionReportFeedContribution} from './feeds/inspection-report-feed.provider';
-import {VehicleAddPage} from './vehicle-add-page/vehicle-add-page';
-import {VehicleEditPage} from './vehicle-edit-page/vehicle-edit-page';
-import {DraftsPage} from './drafts-page/drafts-page';
-import {ReportAddPage} from './report-add-page/report-add-page';
 
 export const fleetPlugin = definePlugin({
   id: 'fleet',
@@ -36,19 +31,24 @@ export const fleetPlugin = definePlugin({
     {
       id: 'vehicle',
       title: 'Vehicle',
-      component: FleetVehiclePageComponent,
+      loadComponent: () =>
+        import('./vehicle-page/fleet-vehicle-page.component').then(
+          (module) => module.FleetVehiclePageComponent,
+        ),
       buildInputs: (detailId) => ({vehicleId: detailId ?? ''}),
     },
     {
       id: 'vehicle-add',
       title: 'Vehicle Add',
-      component: VehicleAddPage,
+      loadComponent: () =>
+        import('./vehicle-add-page/vehicle-add-page').then((module) => module.VehicleAddPage),
       buildInputs: (detailId) => ({draftId: detailId ?? ''}),
     },
     {
       id: 'drafts',
       title: 'Drafts',
-      component: DraftsPage,
+      loadComponent: () =>
+        import('./drafts-page/drafts-page').then((module) => module.DraftsPage),
       nav: {
         label: 'Drafts',
         icon: 'assets/img/edit.png',
@@ -58,21 +58,32 @@ export const fleetPlugin = definePlugin({
     {
       id: 'damage-add',
       title: 'Damage Report',
-      component: ReportAddPage,
+      loadComponent: () =>
+        import('./report-add-page/report-add-page').then((module) => module.ReportAddPage),
       inputs: {kind: 'damage'},
       buildInputs: (detailId) => ({draftId: detailId ?? ''}),
     },
     {
       id: 'inspection-add',
       title: 'Inspection Report',
-      component: ReportAddPage,
+      loadComponent: () =>
+        import('./report-add-page/report-add-page').then((module) => module.ReportAddPage),
       inputs: {kind: 'inspection'},
       buildInputs: (detailId) => ({draftId: detailId ?? ''}),
     },
     {
+      id: 'inspection-session',
+      title: 'Inspection Session',
+      loadComponent: () =>
+        import('./inspection-session/inspection-session.page').then(
+          (module) => module.InspectionSessionPage,
+        ),
+    },
+    {
       id: 'vehicle-edit',
       title: 'Vehicle Edit',
-      component: VehicleEditPage,
+      loadComponent: () =>
+        import('./vehicle-edit-page/vehicle-edit-page').then((module) => module.VehicleEditPage),
       buildInputs: (detailId) => ({vehicleId: detailId ?? ''}),
     }
   ],

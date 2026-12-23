@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -19,6 +19,7 @@ import {
 export class SidebarComponent {
   private readonly registry = inject(PluginRegistryService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -47,17 +48,10 @@ export class SidebarComponent {
   });
 
   constructor() {
-    // Entering a grouped route opens its submenu, so the active child is
-    // visible even when the user arrived from a link instead of the nav.
+    // Route changes (including refresh) always start with the submenu closed.
     effect(() => {
-      const url = this.url();
-      const group = this.navItems().find((item) =>
-        item.children?.some((child) => this.matches(url, child.link)),
-      );
-
-      // Open the group of the current route and close any other, so the
-      // phone sub-pill never floats over an unrelated page.
-      this.expandedGroupId.set(group?.id ?? null);
+      this.url();
+      this.expandedGroupId.set(null);
     });
   }
 
@@ -72,6 +66,22 @@ export class SidebarComponent {
 
   toggleGroup(item: ShellNavItem): void {
     this.expandedGroupId.update((id) => (id === item.id ? null : item.id));
+  }
+
+  selectChild(): void {
+    this.expandedGroupId.set(null);
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDown(event: PointerEvent): void {
+    if (!this.expandedGroupId()) {
+      return;
+    }
+    const target = event.target as Node | null;
+    if (target && this.host.nativeElement.contains(target)) {
+      return;
+    }
+    this.expandedGroupId.set(null);
   }
 
   private matches(url: string, link: string): boolean {

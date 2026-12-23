@@ -120,8 +120,16 @@ h3 {
 @media (max-width: 767px) {
   .expanded {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 16px var(--row-padding-x-expanded);
+    gap: 20px;
+    padding: 20px var(--row-padding-x-expanded) 22px;
+  }
+
+  .summary {
+    gap: 6px;
+  }
+
+  .meta {
+    margin-top: 12px;
   }
 }
 

@@ -73,7 +73,7 @@ app-pill.sub-nav-mobile {
 
 /* Phone: the rail becomes the bottom tab bar and the submenu pill floats
    above it, horizontally. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   :host {
     left: 12px;
     right: 12px;

@@ -1,5 +1,5 @@
-import {computed, inject, OnDestroy, Service, signal} from '@angular/core';
-import {LazyDataStore} from '../../plugin-sdk';
+import { computed, inject, OnDestroy, Service, signal } from '@angular/core';
+import { LazyDataStore } from '../../plugin-sdk';
 import type {
   ImageProfileDto,
   InspectionPerimeter,
@@ -13,8 +13,8 @@ import type {
   VanUpdateDto,
   VehicleMotorizedDto,
 } from '../../models/models';
-import {HttpClient, HttpEventType, HttpRequest, HttpResponse} from '@angular/common/http';
-import {Observable, Subscribable, Unsubscribable, filter, map, tap} from 'rxjs';
+import { HttpClient, HttpEventType, HttpRequest, HttpResponse } from '@angular/common/http';
+import { Observable, Subscribable, Unsubscribable, filter, map, tap } from 'rxjs';
 
 @Service()
 export class FleetDataService implements OnDestroy {
@@ -22,16 +22,18 @@ export class FleetDataService implements OnDestroy {
     cacheKey: 'fleet.plugin.fleet',
   });
 
-  private readonly storeVanPage = new LazyDataStore<VanPageDto>((id: string) => this.getVanPage(id), {
-    // One cache entry per vehicle, so navigating between vans never reuses
-    // another vehicle's page.
-    cacheKey: (id?: string) => (id ? `fleet.vehicle.${id}` : undefined),
-  });
+  private readonly storeVanPage = new LazyDataStore<VanPageDto>(
+    (id: string) => this.getVanPage(id),
+    {
+      // One cache entry per vehicle, so navigating between vans never reuses
+      // another vehicle's page.
+      cacheKey: (id?: string) => (id ? `fleet.vehicle.${id}` : undefined),
+    },
+  );
 
   private readonly storeDrafts = new LazyDataStore<readonly VanDraftDto[]>(() => this.getDrafts(), {
     cacheKey: 'fleet.plugin.drafts',
   });
-
 
   /**
    * One store per image id, otherwise each load would evict the previous image.
@@ -44,12 +46,12 @@ export class FleetDataService implements OnDestroy {
   private readonly imageObjectUrls = new Map<string, string>();
   private readonly imageIds = signal<readonly string[]>([]);
   private readonly imagePlaceHolder: ImageProfileDto = {
-    id: "",
-    path: "assets/img/camera.png",
-    name: "",
+    id: '',
+    path: 'assets/img/camera.png',
+    name: '',
     aspectRatioWidth: 0,
     aspectRatioHeight: 0,
-    inspectionPerimeter: "FRONT",
+    inspectionPerimeter: 'FRONT',
     width: 0,
     height: 0,
   };
@@ -68,27 +70,27 @@ export class FleetDataService implements OnDestroy {
 
   readonly vehicles = computed(() => this.storeVans.data() ?? []);
 
-  readonly loadedVehicle = computed(() => this.storeVanPage.data())
+  readonly loadedVehicle = computed(() => this.storeVanPage.data());
   /** Object URLs for the current vehicle, aligned with `profileImages` order. */
   readonly loadedProfileImages = computed<readonly (string | null)[]>(() =>
     this.imageIds().map((id) => this.imageStores.get(id)?.data() ?? null),
-  )
+  );
 
   readonly mainImageProfile = computed(() => {
     const vehicle = this.loadedVehicle();
 
     if (!vehicle) return this.imagePlaceHolder;
-    const image = vehicle.profileImages.find(img => img.inspectionPerimeter == "FRONT_LEFT")
+    const image = vehicle.profileImages.find((img) => img.inspectionPerimeter == 'FRONT_LEFT');
     if (!image) return this.imagePlaceHolder;
-    return image
-  })
+    return image;
+  });
 
   readonly mainImageProfileBlob = computed(() => {
-    const image = this.mainImageProfile()
+    const image = this.mainImageProfile();
     if (!image) return this.imagePlaceHolder.path;
     const loadedHeroImage = this.imageStores.get(image.id)?.data();
     return loadedHeroImage ?? this.imagePlaceHolder.path;
-  })
+  });
 
   readonly active = computed(
     () => this.vehicles().filter((vehicle) => vehicle.operationalStatus === 'ACTIVE').length,
@@ -228,8 +230,7 @@ export class FleetDataService implements OnDestroy {
         }
       }),
       filter(
-        (event): event is HttpResponse<VanDraftImageDto> =>
-          event.type === HttpEventType.Response,
+        (event): event is HttpResponse<VanDraftImageDto> => event.type === HttpEventType.Response,
       ),
       map((event) => event.body as VanDraftImageDto),
       tap(() => this.storeDrafts.invalidate()),
@@ -257,26 +258,22 @@ export class FleetDataService implements OnDestroy {
 
   /** Promotes a completed draft to a real van. */
   createFromDraft(draftId: string): Observable<VehicleMotorizedDto> {
-    return this.http
-      .post<VehicleMotorizedDto>(`/api/vehicle/van/from-draft/${draftId}`, null)
-      .pipe(
-        tap((vehicle) => {
-          this.storeDrafts.invalidate();
-          this.syncVanInCache(vehicle);
-        }),
-      );
+    return this.http.post<VehicleMotorizedDto>(`/api/vehicle/van/from-draft/${draftId}`, null).pipe(
+      tap((vehicle) => {
+        this.storeDrafts.invalidate();
+        this.syncVanInCache(vehicle);
+      }),
+    );
   }
 
   /** Autosaved edit of an existing van. */
   updateVan(id: string, patch: VanUpdateDto): Observable<VehicleMotorizedDto> {
-    return this.http
-      .put<VehicleMotorizedDto>(`/api/vehicle/van/${id}`, patch)
-      .pipe(
-        tap((vehicle) => {
-          this.storeVanPage.invalidate(id);
-          this.syncVanInCache(vehicle);
-        }),
-      );
+    return this.http.put<VehicleMotorizedDto>(`/api/vehicle/van/${id}`, patch).pipe(
+      tap((vehicle) => {
+        this.storeVanPage.invalidate(id);
+        this.syncVanInCache(vehicle);
+      }),
+    );
   }
 
   deleteVan(id: string): Observable<unknown> {
@@ -290,6 +287,10 @@ export class FleetDataService implements OnDestroy {
 
   getVanPage(id: string): Observable<VanPageDto> {
     return this.http.get<VanPageDto>(`/api/vehicle/van/${id}`);
+  }
+
+  getVanPageByVin(vin: string): Observable<VanPageDto> {
+    return this.http.get<VanPageDto>(`/api/vehicle/van/vin/${encodeURIComponent(vin)}`);
   }
 
   private getVans(): Subscribable<VanGetAllDto[]> {
@@ -337,7 +338,7 @@ export class FleetDataService implements OnDestroy {
 
   private getImageUrl(id: string): Subscribable<string> {
     return this.http
-      .get(`/api/image/profile/raw/${id}`, {responseType: 'blob'})
+      .get(`/api/image/profile/raw/${id}`, { responseType: 'blob' })
       .pipe(map((blob) => this.toObjectUrl(id, blob)));
   }
 
