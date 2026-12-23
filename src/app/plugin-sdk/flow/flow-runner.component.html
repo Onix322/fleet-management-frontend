@@ -1,0 +1,437 @@
+@if (completed()) {
+  @if (flow().success; as success) {
+    <section class="success-shell">
+      <span class="success-mark">✓</span>
+      <h1>{{ success.title }}</h1>
+      @if (successMessage()) {
+        <p>{{ successMessage() }}</p>
+      }
+
+      @let card = successCard();
+      @if (card.title || card.subtitle || card.rows?.length) {
+        <app-capsule class="panel success-panel">
+          <div class="summary-line">
+            @if (card.title || card.subtitle) {
+              <div>
+                @if (card.title) {
+                  <strong>{{ card.title }}</strong>
+                }
+                @if (card.subtitle) {
+                  <span>{{ card.subtitle }}</span>
+                }
+              </div>
+            }
+            @if (card.statusLabel) {
+              <span class="status-pill">{{ card.statusLabel }}</span>
+            }
+          </div>
+          @for (row of card.rows ?? []; track row.label) {
+            <div class="summary-row">
+              <span>{{ row.label }}</span>
+              <strong>{{ row.value }}</strong>
+            </div>
+          }
+        </app-capsule>
+      }
+
+      <div class="success-actions">
+        @if (success.secondaryAction; as secondary) {
+          <app-pill class="secondary-pill">
+            <app-nav-button
+              [icon]="secondary.icon"
+              [label]="secondary.label"
+              (pressed)="runSuccessAction(secondary)"
+            />
+          </app-pill>
+        }
+        @if (success.primaryAction; as primary) {
+          <app-pill class="primary-pill">
+            <app-nav-button
+              [icon]="primary.icon"
+              [label]="primary.label"
+              (pressed)="runSuccessAction(primary)"
+            />
+          </app-pill>
+        }
+      </div>
+      @if (success.hint) {
+        <p class="opening-hint">{{ success.hint }}</p>
+      }
+    </section>
+  }
+} @else if (photoPreview(); as pending) {
+  <section class="session-shell">
+    <div
+      class="photo-preview"
+      (pointerdown)="onGestureStart('preview', $event)"
+      (pointermove)="onGestureMove('preview', $event)"
+      (pointerup)="onGestureEnd('preview', $event)"
+      (pointercancel)="onGestureCancel('preview', $event)"
+    >
+      <app-image
+        [src]="pending.previewUrl"
+        [alt]="pending.label"
+        [preview]="false"
+        [fit]="'cover'"
+        [loading]="'eager'"
+        [style.transform]="
+          'translate(' +
+          previewPanX() +
+          'px, ' +
+          previewPanY() +
+          'px) scale(' +
+          previewZoom() +
+          ')'
+        "
+      />
+    </div>
+
+    <div class="camera-bar preview-bar">
+      <app-pill class="camera-close-pill" (click)="exit()">
+        <app-nav-button icon="assets/img/close.png" label="Exit flow" />
+      </app-pill>
+
+      <div class="camera-step">
+        <span>{{ pending.position }}</span>
+        <strong>{{ pending.label }}</strong>
+      </div>
+
+      <div class="camera-action preview-actions">
+        <app-pill class="camera-shutter-pill">
+          <app-nav-button
+            icon="assets/img/camera.png"
+            label="Retake photo"
+            (pressed)="retakePreview()"
+          />
+        </app-pill>
+        <app-pill class="camera-shutter-pill">
+          <app-nav-button icon="assets/img/done.png" label="Use photo" (pressed)="confirmPreview()" />
+        </app-pill>
+      </div>
+    </div>
+  </section>
+} @else if (currentStep(); as step) {
+  @if (step.kind === 'scan') {
+    <section class="session-shell">
+      <div
+        class="camera-stage"
+        (pointerdown)="onGestureStart('camera', $event)"
+        (pointermove)="onGestureMove('camera', $event)"
+        (pointerup)="onGestureEnd('camera', $event)"
+        (pointercancel)="onGestureCancel('camera', $event)"
+      >
+        <video
+          #cameraVideo
+          autoplay
+          muted
+          playsinline
+          [style.transform]="cameraTransform()"
+        ></video>
+        @if (focusPoint(); as focus) {
+          <span
+            class="focus-ring"
+            [style.left.%]="focus.x"
+            [style.top.%]="focus.y"
+            aria-hidden="true"
+          ></span>
+        }
+        <div class="scan-frame" aria-hidden="true">
+          <span class="corner corner--tl"></span>
+          <span class="corner corner--tr"></span>
+          <span class="corner corner--bl"></span>
+          <span class="corner corner--br"></span>
+        </div>
+        @if (scanSuccess(); as code) {
+          <span class="scan-status scan-status--success" role="status" aria-live="polite">
+            ✓ Scanned: {{ code }}
+          </span>
+        } @else if (cameraReady()) {
+          <span class="scan-status">{{ scanStatus() }}</span>
+        }
+      </div>
+
+      @if (cameraError(); as cameraMessage) {
+        <p class="camera-notice">{{ cameraMessage }}</p>
+      }
+
+      <form class="camera-bar scan-bar" (submit)="submitManual($event)">
+        <app-pill class="camera-close-pill" (click)="exit()">
+          <app-nav-button icon="assets/img/close.png" label="Exit flow" />
+        </app-pill>
+
+        <div class="camera-step">
+          <span>Step {{ stepIndex() + 1 }} of {{ totalSteps() }}</span>
+          <strong>{{ step.title }}</strong>
+        </div>
+
+        <app-input-field
+          class="camera-code"
+          [label]="step.inputLabel ?? 'Code'"
+          name="code"
+          [placeholder]="step.inputPlaceholder ?? 'Enter code'"
+          [maxlength]="step.maxLength ?? null"
+          [formControl]="scanControl"
+        />
+
+        <div class="camera-action">
+          <app-pill class="camera-shutter-pill">
+            <app-nav-button
+              icon="assets/img/done.png"
+              label="Use code"
+              [disabled]="resolving()"
+              (pressed)="submitCode()"
+            />
+          </app-pill>
+        </div>
+
+        @if (error(); as message) {
+          <p class="camera-error" role="alert">{{ message }}</p>
+        }
+      </form>
+    </section>
+  } @else if (step.kind === 'photo') {
+    <section class="session-shell">
+      <div
+        class="camera-stage"
+        (pointerdown)="onGestureStart('camera', $event)"
+        (pointermove)="onGestureMove('camera', $event)"
+        (pointerup)="onGestureEnd('camera', $event)"
+        (pointercancel)="onGestureCancel('camera', $event)"
+      >
+        <video
+          #cameraVideo
+          autoplay
+          muted
+          playsinline
+          [style.transform]="cameraTransform()"
+        ></video>
+        @if (focusPoint(); as focus) {
+          <span
+            class="focus-ring"
+            [style.left.%]="focus.x"
+            [style.top.%]="focus.y"
+            aria-hidden="true"
+          ></span>
+        }
+      </div>
+
+      @if (cameraError(); as cameraMessage) {
+        <p class="camera-notice">{{ cameraMessage }}</p>
+      }
+
+      <div class="camera-bar">
+        <app-pill class="camera-close-pill" (click)="exit()">
+          <app-nav-button icon="assets/img/close.png" label="Exit flow" />
+        </app-pill>
+
+        <div class="camera-step">
+          <span>Step {{ stepIndex() + 1 }} of {{ totalSteps() }}</span>
+          <strong>{{ currentTarget()?.label }}</strong>
+        </div>
+
+        <div class="camera-thumbs">
+          @for (thumb of photoThumbs(step); track thumb.key; let index = $index) {
+            @let shot = thumb.shot;
+            <button
+              type="button"
+              class="thumb"
+              [class.is-ready]="shot?.status === 'ready'"
+              [class.is-uploading]="shot?.status === 'queued' || shot?.status === 'uploading'"
+              [class.is-error]="shot?.status === 'error'"
+              [class.is-current]="thumb.targetIndex === targetIndex()"
+              [style.--thumb-progress]="shot?.progress ?? 0"
+              [disabled]="shot?.status === 'queued' || shot?.status === 'uploading'"
+              [attr.aria-label]="'Retake ' + thumb.target.label"
+              (click)="requestRetake(step.id, thumb.targetIndex, thumb.shotIndex)"
+            >
+              @if (shot) {
+                <app-image
+                  class="thumb-image"
+                  [src]="shot.previewUrl"
+                  [alt]="thumb.target.label"
+                  [preview]="false"
+                  [fit]="'cover'"
+                  [loading]="'eager'"
+                />
+                @if (shot.status === 'queued') {
+                  <span class="thumb-state">0%</span>
+                } @else if (shot.status === 'uploading') {
+                  <span class="thumb-state">{{ shot.progress ?? 0 }}%</span>
+                } @else if (shot.status === 'error') {
+                  <span class="thumb-state">!</span>
+                } @else {
+                  <span class="thumb-state">✓</span>
+                }
+              } @else {
+                <span class="thumb-empty"></span>
+              }
+            </button>
+          }
+        </div>
+
+        @if (error(); as message) {
+          <p class="camera-error" role="alert">{{ message }}</p>
+        }
+      </div>
+
+      <div class="camera-action camera-side-action">
+        @if (currentTarget()?.multiple) {
+          <app-pill class="camera-shutter-pill">
+            <app-nav-button
+              icon="assets/img/done.png"
+              [label]="step.continueLabel ?? 'Continue'"
+              [disabled]="!currentCanContinue()"
+              (pressed)="continueTarget()"
+            />
+          </app-pill>
+        }
+        <app-pill class="camera-shutter-pill" [class.is-loading]="capturing()">
+          @if (cameraReady()) {
+            <app-nav-button
+              icon="assets/img/camera.png"
+              [label]="capturing() ? 'Processing photo' : 'Take photo'"
+              [disabled]="finishing() || cancelling() || !canCapture() || capturing()"
+              (pressed)="capture()"
+            />
+          } @else {
+            <app-nav-button
+              icon="assets/img/camera.png"
+              label="Choose photo"
+              (pressed)="chooseFile()"
+            />
+          }
+        </app-pill>
+        <input
+          #cameraFileInput
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          (change)="captureFromFile($event)"
+        />
+      </div>
+    </section>
+  } @else {
+    <section class="details-shell">
+      <header class="details-head">
+        <span class="done-mark">✓</span>
+        <div class="session-copy">
+          <span class="eyebrow">Step {{ stepIndex() + 1 }} of {{ totalSteps() }}</span>
+          <h1>{{ step.title }}</h1>
+          @if (step.description) {
+            <p>{{ step.description }}</p>
+          }
+        </div>
+      </header>
+
+      <app-capsule class="panel photos-panel">
+        @let summary = reviewSummary();
+        @if (summary.title || summary.subtitle || summary.rows?.length) {
+          <div class="summary-line">
+            @if (summary.title || summary.subtitle) {
+              <div>
+                @if (summary.title) {
+                  <strong>{{ summary.title }}</strong>
+                }
+                @if (summary.subtitle) {
+                  <span>{{ summary.subtitle }}</span>
+                }
+              </div>
+            }
+          </div>
+          @for (row of summary.rows ?? []; track row.label) {
+            <div class="summary-row">
+              <span>{{ row.label }}</span>
+              <strong>{{ row.value }}</strong>
+            </div>
+          }
+        }
+        @if (step.photosFrom) {
+          <div class="photo-grid">
+            @for (tile of reviewTiles(); track tile.key) {
+              <button
+                type="button"
+                class="photo-tile"
+                [disabled]="tile.shot?.status === 'uploading'"
+                (click)="requestRetake(step.photosFrom, tile.targetIndex, tile.shotIndex)"
+              >
+                @if (tile.shot) {
+                  <app-image
+                    class="thumb-image"
+                    [src]="tile.shot.previewUrl"
+                    [alt]="tile.label"
+                    [preview]="false"
+                    [fit]="'cover'"
+                    [loading]="'eager'"
+                  />
+                }
+                <span>{{ tile.label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </app-capsule>
+
+      <app-capsule class="panel notes-panel">
+        @for (row of fieldRows(); track row.def.id) {
+          @if (row.def.options) {
+            <app-select-field
+              class="notes-input"
+              [label]="row.def.label"
+              [placeholder]="row.def.placeholder ?? 'Select an option'"
+              [name]="row.def.id"
+              [required]="row.def.required ?? false"
+              [options]="row.def.options"
+              [formControl]="row.control"
+            />
+          } @else {
+            <app-input-field
+              class="notes-input"
+              [label]="row.def.label"
+              [placeholder]="row.def.placeholder ?? ''"
+              [type]="fieldType(row.def)"
+              [name]="row.def.id"
+              [required]="row.def.required ?? false"
+              [maxlength]="row.def.maxlength ?? null"
+              [inputmode]="row.def.inputmode ?? null"
+              [formControl]="row.control"
+            />
+          }
+        }
+        <div class="status-row">
+          <span>Status</span>
+          <span class="status-pill">{{ summary.statusLabel ?? 'Completed' }}</span>
+        </div>
+      </app-capsule>
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <div class="details-actions">
+        <app-pill class="cancel-pill">
+          <app-nav-button
+            icon="assets/img/close.png"
+            [label]="cancelling() ? 'Cancelling…' : (step.cancelLabel ?? 'Cancel')"
+            [disabled]="finishing() || cancelling()"
+            (pressed)="cancel()"
+          />
+        </app-pill>
+        <app-pill class="finish-pill">
+          <app-nav-button
+            icon="assets/img/done.png"
+            [label]="
+              finishing()
+                ? 'Saving…'
+                : uploadsPending()
+                  ? (step.pendingLabel ?? 'Uploading photos…')
+                  : (step.finishLabel ?? 'Finish')
+            "
+            [disabled]="!canFinish()"
+            (pressed)="finish()"
+          />
+        </app-pill>
+      </div>
+    </section>
+  }
+}

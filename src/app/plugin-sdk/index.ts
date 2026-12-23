@@ -30,6 +30,7 @@ export * from './plugin-runtime.service';
 export * from './sdk-version';
 
 // Generic UI models
+export * from './flow/flow.models';
 export * from './components/hero/hero.models';
 export * from './components/row/row.models';
 export * from './components/expandable-row/expandable-row.models';
@@ -40,6 +41,7 @@ export * from './components/form/form.models';
 export { AnimatedNumberComponent } from './components/animated-number/animated-number.component';
 export { AnimateOnChangeDirective } from './directives/animate-on-change.directive';
 export { CapsuleComponent } from './components/capsule/capsule.component';
+export { FlowRunnerComponent } from './flow/flow-runner.component';
 export { PillComponent } from './components/pill/pill.component';
 export { NavButtonComponent } from './components/nav-button/nav-button.component';
 export { InputFieldComponent } from './components/input-field/input-field.component';

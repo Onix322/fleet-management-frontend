@@ -146,6 +146,84 @@ the plugin. The theme (tokens, breakpoints, motion) is part of the SDK in
 is in `plugin-sdk/styles/colors.css`. Use the `--color-*` variables instead of
 raw values so plugins follow the active theme automatically.
 
+## Reusable flows
+
+Camera-first multi-step sessions are driven by the generic
+`FlowRunnerComponent`. A flow is a declarative `FlowDefinition`: an ordered
+list of `scan`, `photo` and `review` steps plus a `FlowPersistence` adapter
+supplied by the plugin. The SDK owns the camera, QR scanning, capture preview,
+uploads, gestures and success view; it never knows the domain.
+
+```ts
+import { FlowDefinition } from '../../plugin-sdk';
+
+const flow: FlowDefinition = {
+  id: 'inspection',
+  steps: [
+    {
+      kind: 'scan',
+      id: 'vin',
+      title: 'Scan VIN',
+      resolve: async (vin) => {
+        const vehicle = await lookup(vin);
+        return { context: { vehicle } };
+      },
+    },
+    {
+      kind: 'photo',
+      id: 'photos',
+      title: 'Walk-around photos',
+      targets: [
+        { id: 'LEFT', label: 'Left' },
+        { id: 'FRONT', label: 'Front' },
+      ],
+    },
+    {
+      kind: 'review',
+      id: 'details',
+      title: 'Finish inspection',
+      photosFrom: 'photos',
+      fields: [{ id: 'notes', label: 'Notes (optional)' }],
+      summary: (values, context) => ({ title: 'Vehicle summary' }),
+    },
+  ],
+  persistence: {
+    uploadPhoto: (stepId, targetId, file, previousImageId, onProgress) => ...,
+    deletePhoto: (stepId, targetId, imageId) => ...,
+    complete: (values, context) => ...,
+    cancel: (values, context) => ...,
+  },
+  success: {
+    title: 'Inspection complete',
+    primaryAction: { label: 'Open vehicle', icon: 'assets/img/car.png', run: () => ... },
+  },
+};
+```
+
+Render it from a page: `<app-flow-runner [flow]="flow" />`.
+
+Step kinds:
+
+- `scan` – camera QR scanning with manual input fallback; `resolve` looks the
+  code up, may reject with a user-facing `Error`, and can merge values into
+  `context`.
+- `photo` – camera capture for every target in order, with preview/retake,
+  burst sharpness selection and enhancement. Uploads start immediately after
+  the preview is confirmed; a retake replaces the previous image through
+  `previousImageId`. A target with `multiple: true` accepts several photos
+  (bounded by `minPhotos`/`maxPhotos`) on the same target id until the user
+  continues to the next step.
+- `review` – optional summary rows, photo grid for `photosFrom`, generic form
+  fields (text inputs or selects via `options`) with optional required
+  validation, plus finish/cancel actions.
+
+Adding a step is just adding an entry. For example, add a `scan` or `review`
+step for mileage, or a second `photo` step with
+`{ id: 'ODOMETER', label: 'Odometer' }` to capture a mileage photo. State is
+keyed by step id/target id, so multiple photo or review steps coexist without
+engine changes. Plugins own values, persistence and navigation; the SDK stays
+domain-free.
+
 ## Dashboard sections
 
 The dashboard is a composition of full-width sections, each owned by a plugin:
