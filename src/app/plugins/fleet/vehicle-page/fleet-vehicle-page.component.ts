@@ -90,6 +90,7 @@ export class FleetVehiclePageComponent {
   });
 
   readonly mainImageProfile = computed(() => this.data.mainImageProfileBlob());
+  readonly mainImageProfileState = this.data.mainImageProfileState;
 
   // DAMAGES
   private readonly damageFeed = this.capabilities.consume(DAMAGE_FEED_CAPABILITY);

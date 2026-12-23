@@ -14,7 +14,9 @@ import type {
   VehicleMotorizedDto,
 } from '../../models/models';
 import { HttpClient, HttpEventType, HttpRequest, HttpResponse } from '@angular/common/http';
-import { Observable, Subscribable, Unsubscribable, filter, map, tap } from 'rxjs';
+import { Observable, Subscribable, Unsubscribable, filter, map, tap, timeout } from 'rxjs';
+
+const IMAGE_LOAD_TIMEOUT_MS = 15_000;
 
 @Service()
 export class FleetDataService implements OnDestroy {
@@ -45,16 +47,6 @@ export class FleetDataService implements OnDestroy {
   private readonly draftImageRequests = new Map<string, Unsubscribable>();
   private readonly imageObjectUrls = new Map<string, string>();
   private readonly imageIds = signal<readonly string[]>([]);
-  private readonly imagePlaceHolder: ImageProfileDto = {
-    id: '',
-    path: 'assets/img/camera.png',
-    name: '',
-    aspectRatioWidth: 0,
-    aspectRatioHeight: 0,
-    inspectionPerimeter: 'FRONT',
-    width: 0,
-    height: 0,
-  };
   private lastVehicleId: string | undefined;
 
   readonly loadingVans = this.storeVans.initialLoading;
@@ -79,17 +71,25 @@ export class FleetDataService implements OnDestroy {
   readonly mainImageProfile = computed(() => {
     const vehicle = this.loadedVehicle();
 
-    if (!vehicle) return this.imagePlaceHolder;
-    const image = vehicle.profileImages.find((img) => img.inspectionPerimeter == 'FRONT_LEFT');
-    if (!image) return this.imagePlaceHolder;
-    return image;
+    if (!vehicle) return null;
+    return vehicle.profileImages.find((img) => img.inspectionPerimeter === 'FRONT_LEFT') ?? null;
   });
 
-  readonly mainImageProfileBlob = computed(() => {
+  readonly mainImageProfileBlob = computed<string | null>(() => {
     const image = this.mainImageProfile();
-    if (!image) return this.imagePlaceHolder.path;
-    const loadedHeroImage = this.imageStores.get(image.id)?.data();
-    return loadedHeroImage ?? this.imagePlaceHolder.path;
+    if (!image) return null;
+    return this.imageStores.get(image.id)?.data() ?? null;
+  });
+
+  readonly mainImageProfileState = computed<'loading' | 'ready' | 'error' | 'empty'>(() => {
+    this.imageIds();
+    const image = this.mainImageProfile();
+    if (!image) return 'empty';
+    const store = this.imageStores.get(image.id);
+    if (!store) return 'loading';
+    if (store.data()) return 'ready';
+    if (store.error()) return 'error';
+    return 'loading';
   });
 
   readonly active = computed(
@@ -331,15 +331,20 @@ export class FleetDataService implements OnDestroy {
   }
 
   private getDraftImageBlob(draftId: string, imageId: string): Observable<Blob> {
-    return this.http.get(`/api/draft/${draftId}/images/${imageId}/raw`, {
-      responseType: 'blob',
-    });
+    return this.http
+      .get(`/api/draft/${draftId}/images/${imageId}/raw`, {
+        responseType: 'blob',
+      })
+      .pipe(timeout(IMAGE_LOAD_TIMEOUT_MS));
   }
 
   private getImageUrl(id: string): Subscribable<string> {
     return this.http
       .get(`/api/image/profile/raw/${id}`, { responseType: 'blob' })
-      .pipe(map((blob) => this.toObjectUrl(id, blob)));
+      .pipe(
+        timeout(IMAGE_LOAD_TIMEOUT_MS),
+        map((blob) => this.toObjectUrl(id, blob)),
+      );
   }
 
   private toObjectUrl(id: string, blob: Blob): string {

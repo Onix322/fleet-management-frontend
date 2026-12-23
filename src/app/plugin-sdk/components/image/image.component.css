@@ -1,6 +1,7 @@
 :host {
   display: block;
   min-width: 0;
+  position: relative;
 }
 
 /* Inline image -------------------------------------------------------------
@@ -11,7 +12,17 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  aspect-ratio: var(--image-aspect-ratio, 4 / 3);
+  aspect-ratio: var(--image-aspect-ratio, 16 / 9);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.media.is-hidden {
+  opacity: 0;
+  transform: scale(0.98);
 }
 
 .trigger {
@@ -24,6 +35,30 @@
   border-radius: inherit;
   cursor: zoom-in;
   -webkit-tap-highlight-color: transparent;
+}
+
+.trigger.is-error {
+  cursor: default;
+}
+
+.state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-thumb-bg);
+}
+
+.placeholder-icon {
+  width: 40%;
+  max-width: 72px;
+  max-height: 60%;
+  object-fit: contain;
+  opacity: 0.65;
+  filter: var(--icon-filter);
 }
 
 .trigger:focus-visible {

@@ -66,6 +66,28 @@
   height: auto;
 }
 
+.hero-media-state {
+  width: clamp(220px, calc(420 * var(--u)), 420px);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 435px;
+  border-radius: var(--radius-thumb);
+  overflow: hidden;
+  background: var(--color-thumb-bg);
+}
+
+.hero-media-placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.hero-media-placeholder img {
+  width: clamp(48px, calc(88 * var(--u)), 88px);
+  height: auto;
+  opacity: 0.65;
+  filter: var(--icon-filter);
+}
+
 .profile-right {
   display: grid;
   grid-template-rows: repeat(4, 1fr);

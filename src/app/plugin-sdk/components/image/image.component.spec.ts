@@ -7,6 +7,7 @@ function render(
   src: string,
   alt = 'Vehicle photo',
   preview = true,
+  load = true,
 ): ComponentFixture<ImageComponent> {
   TestBed.configureTestingModule({ imports: [ImageComponent] });
   const fixture = TestBed.createComponent(ImageComponent);
@@ -14,6 +15,11 @@ function render(
   fixture.componentRef.setInput('alt', alt);
   fixture.componentRef.setInput('preview', preview);
   fixture.detectChanges();
+  if (load) {
+    const image = fixture.nativeElement.querySelector('.media') as HTMLImageElement;
+    image.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+  }
   return fixture;
 }
 
@@ -53,6 +59,50 @@ describe('ImageComponent', () => {
     expect(image).not.toBeNull();
     expect(image?.getAttribute('src')).toBe('assets/img/van.png');
     expect(image?.getAttribute('alt')).toBe('Vehicle photo');
+  });
+
+  it('shows a skeleton until the image loads', () => {
+    const fixture = render('assets/img/van.png', 'Vehicle photo', true, false);
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.state-loading app-skeleton')).not.toBeNull();
+    expect(element.querySelector('.media')?.classList.contains('is-hidden')).toBe(true);
+
+    (element.querySelector('.media') as HTMLImageElement).dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('.state-loading')).toBeNull();
+    expect(element.querySelector('.media')?.classList.contains('is-hidden')).toBe(false);
+  });
+
+  it('shows a placeholder on error and blocks the preview', () => {
+    const fixture = render('assets/img/missing.png', 'Vehicle photo', true, false);
+    const element = fixture.nativeElement as HTMLElement;
+
+    (element.querySelector('.media') as HTMLImageElement).dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('.state-placeholder .placeholder-icon')).not.toBeNull();
+    expect(element.querySelector('.state-loading')).toBeNull();
+
+    (element.querySelector('.trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(
+      (element.querySelector('dialog.preview') as HTMLDialogElement).hasAttribute('open'),
+    ).toBe(false);
+  });
+
+  it('shows a placeholder when the image load times out', () => {
+    vi.useFakeTimers();
+    const fixture = render('assets/img/hanging.png', 'Vehicle photo', true, false);
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.state-loading')).not.toBeNull();
+    vi.advanceTimersByTime(15_000);
+    fixture.detectChanges();
+
+    expect(element.querySelector('.state-loading')).toBeNull();
+    expect(element.querySelector('.state-placeholder')).not.toBeNull();
   });
 
   it('wraps the image in a preview trigger by default', () => {

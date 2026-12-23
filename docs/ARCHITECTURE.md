@@ -413,8 +413,8 @@ app.
   `PluginSummaryCardComponent`, `WidgetCardComponent`, `WidgetStatComponent`,
   `PluginWidgetGridComponent`
 - **Data**: `SkeletonComponent`, `SkeletonRowComponent`, `LoadingComponent`,
-  `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `MediaCarouselComponent`,
-  `ConfirmDialogComponent`
+  `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `ImageComponent`,
+  `MediaCarouselComponent`, `ConfirmDialogComponent`
 - **Flows**: `FlowRunnerComponent` — generic camera-first multi-step sessions
   (scan, photo, review) driven by `FlowDefinition` and `FlowPersistence`
 - **Rows/theme**: `CapsuleComponent`, `RowComponent`, `ExpandableRowComponent`,
