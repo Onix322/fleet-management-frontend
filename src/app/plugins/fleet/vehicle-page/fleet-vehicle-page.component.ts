@@ -114,6 +114,14 @@ export class FleetVehiclePageComponent {
   readonly activeHistory = signal<'inspections' | 'damages'>('inspections');
   readonly historyMinHeight = signal(0);
   private readonly historyBody = viewChild<ElementRef<HTMLElement>>('historyBody');
+  private qrRequest = 0;
+  private qrComposeRequest = 0;
+  private qrLoadedFor = '';
+  private qrRaw: string | null = null;
+  readonly qrImage = signal<string | null>(null);
+  readonly qrAutoOpen = signal(false);
+  readonly qrShowPlate = signal(false);
+  readonly qrShowVin = signal(false);
   private lastHistoryVehicleId = '';
 
   // INSPECTIONS
@@ -211,6 +219,197 @@ export class FleetVehiclePageComponent {
 
   cancelDelete(): void {
     this.confirmingDelete.set(false);
+  }
+
+  protected async showQr(): Promise<void> {
+    const vin = this.vehicle()?.vin?.trim();
+    if (!vin) {
+      return;
+    }
+
+    if (this.qrImage() && this.qrLoadedFor === vin) {
+      this.qrAutoOpen.set(true);
+      return;
+    }
+
+    const request = ++this.qrRequest;
+    try {
+      const QRCode = (await import('qrcode')).default;
+      const raw = await QRCode.toDataURL(vin, {
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 320,
+      });
+      if (request !== this.qrRequest) {
+        return;
+      }
+      this.qrRaw = raw;
+      this.qrLoadedFor = vin;
+      const composed = await this.composedQr(raw);
+      if (request !== this.qrRequest) {
+        return;
+      }
+      this.qrImage.set(composed);
+      this.qrAutoOpen.set(true);
+    } catch {
+      // Leave the page unchanged if QR generation fails.
+    }
+  }
+
+  protected downloadQr(): void {
+    const vin = this.vehicle()?.vin?.trim();
+    const raw = this.qrRaw;
+    if (!vin || !raw) {
+      return;
+    }
+
+    void this.composedQr(raw).then((src) => {
+      if (!src) {
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = src;
+      link.download = `qr-${vin}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  }
+
+  protected toggleQrPlate(event: Event): void {
+    this.qrShowPlate.set((event.target as HTMLInputElement).checked);
+    void this.refreshQr();
+  }
+
+  protected toggleQrVin(event: Event): void {
+    this.qrShowVin.set((event.target as HTMLInputElement).checked);
+    void this.refreshQr();
+  }
+
+  private async refreshQr(): Promise<void> {
+    const raw = this.qrRaw;
+    if (!raw) {
+      return;
+    }
+
+    const request = ++this.qrComposeRequest;
+    const composed = await this.composedQr(raw);
+    if (request === this.qrComposeRequest) {
+      this.qrImage.set(composed);
+    }
+  }
+
+  private async composedQr(source: string): Promise<string> {
+    const styles = getComputedStyle(document.documentElement);
+    const paper = styles.getPropertyValue('--color-camera-on-image').trim();
+    const ink = styles.getPropertyValue('--color-camera-control-ink').trim();
+    if (!paper || !ink) {
+      return source;
+    }
+
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('QR image failed to load'));
+      element.src = source;
+    });
+
+    const captions = [
+      ...(this.qrShowPlate()
+        ? [
+            {
+              text: this.vehicle()?.licensePlate?.trim() ?? '',
+              font: '700 22px sans-serif',
+              line: 32,
+            },
+          ]
+        : []),
+      ...(this.qrShowVin()
+        ? [
+            {
+              text: this.vehicle()?.vin?.trim() ?? '',
+              font: '400 16px sans-serif',
+              line: 26,
+            },
+          ]
+        : []),
+    ].filter((caption) => caption.text);
+
+    const padding = 24;
+    const gap = 12;
+    const radius = 16;
+    const frameRadius = 24;
+    const qrWidth = image.naturalWidth || 320;
+    const qrHeight = image.naturalHeight || 320;
+    const captionHeight = captions.reduce((total, caption) => total + caption.line, 0);
+    const captionTop = padding + qrHeight + gap;
+    const canvas = document.createElement('canvas');
+    canvas.width = qrWidth + padding * 2;
+    canvas.height = captions.length
+      ? captionTop + captionHeight + padding
+      : qrHeight + padding * 2;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      return source;
+    }
+
+    context.beginPath();
+    context.roundRect(0, 0, canvas.width, canvas.height, frameRadius);
+    context.clip();
+    context.fillStyle = ink;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.save();
+    context.beginPath();
+    context.roundRect(padding, padding, qrWidth, qrHeight, radius);
+    context.clip();
+    context.drawImage(image, padding, padding, qrWidth, qrHeight);
+    context.restore();
+    context.fillStyle = paper;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    let y = captionTop;
+    for (const caption of captions) {
+      context.font = caption.font;
+      context.fillText(caption.text, canvas.width / 2, y + caption.line / 2);
+      y += caption.line;
+    }
+
+    return canvas.toDataURL('image/png');
+  }
+
+  protected printQr(): void {
+    const src = this.qrImage();
+    if (!src) {
+      return;
+    }
+    this.openPrintDialog(src);
+  }
+
+  private openPrintDialog(src: string): void {
+    const root = document.createElement('div');
+    root.className = 'qr-print-root';
+    root.setAttribute('aria-hidden', 'true');
+    const image = document.createElement('img');
+    image.alt = '';
+    image.src = src;
+    root.appendChild(image);
+    document.body.appendChild(root);
+    document.body.classList.add('qr-printing');
+
+    let timer = 0;
+    const cleanup = (): void => {
+      document.body.classList.remove('qr-printing');
+      root.remove();
+      window.removeEventListener('afterprint', cleanup);
+      window.clearTimeout(timer);
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+    timer = window.setTimeout(cleanup, 30_000);
+
+    void image
+      .decode()
+      .catch(() => undefined)
+      .then(() => window.print());
   }
 
   deleteVehicle(): void {

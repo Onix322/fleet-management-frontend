@@ -27,6 +27,13 @@ body {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    touch-action: manipulation;
+  }
 }
 
 app-root {
@@ -45,5 +52,29 @@ app-root {
   /* Reserve space for the floating sub-pill above the bottom tab bar. */
   app-shell:has(.sub-nav-mobile) .workspace {
     padding-bottom: calc(172px + env(safe-area-inset-bottom));
+  }
+}
+
+/* QR print view: only the composed QR image is printed, never the app shell. */
+.qr-print-root {
+  display: none;
+}
+
+@media print {
+  body.qr-printing > :not(.qr-print-root) {
+    display: none !important;
+  }
+
+  body.qr-printing .qr-print-root {
+    display: block;
+  }
+
+  body.qr-printing .qr-print-root img {
+    display: block;
+    max-width: 100%;
+    max-height: 100vh;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
   }
 }

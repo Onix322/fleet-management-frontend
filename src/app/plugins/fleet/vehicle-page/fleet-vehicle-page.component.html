@@ -135,7 +135,11 @@
       </div>
 
       <app-pill orientation="horizontal" class="actions-pill">
-        <app-nav-button icon="assets/img/qr-code.png" label="Show QR code" />
+        <app-nav-button
+          icon="assets/img/qr-code.png"
+          label="Show QR code"
+          (pressed)="showQr()"
+        />
         <app-nav-button
           icon="assets/img/edit.png"
           label="Edit vehicle"
@@ -244,6 +248,45 @@
   >
     <a class="back-link" routerLink="/plugins/fleet/overview">← Back to fleet</a>
   </app-page-header>
+}
+
+@if (qrImage(); as src) {
+  <app-image
+    class="qr-preview"
+    [src]="src"
+    [alt]="'QR code for VIN ' + (vehicle()?.vin ?? '')"
+    [label]="'QR code for VIN ' + (vehicle()?.vin ?? '')"
+    [autoOpen]="qrAutoOpen()"
+    loading="eager"
+    (previewClosed)="qrAutoOpen.set(false)"
+  >
+    <div image-preview class="qr-preview-extra">
+      <app-pill class="qr-options" role="group" aria-label="QR caption options">
+        <label class="qr-option">
+          <input type="checkbox" [checked]="qrShowPlate()" (change)="toggleQrPlate($event)" />
+          <span class="qr-check" aria-hidden="true"></span>
+          <span>Plate number</span>
+        </label>
+        <label class="qr-option">
+          <input type="checkbox" [checked]="qrShowVin()" (change)="toggleQrVin($event)" />
+          <span class="qr-check" aria-hidden="true"></span>
+          <span>VIN</span>
+        </label>
+      </app-pill>
+      <app-pill class="qr-actions">
+        <app-nav-button
+          icon="assets/img/print.svg"
+          label="Print QR code"
+          (pressed)="printQr()"
+        />
+        <app-nav-button
+          icon="assets/img/download.svg"
+          label="Download QR code"
+          (pressed)="downloadQr()"
+        />
+      </app-pill>
+    </div>
+  </app-image>
 }
 
 <app-confirm-dialog

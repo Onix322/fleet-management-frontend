@@ -330,4 +330,69 @@ describe('ImageComponent', () => {
     fixture.detectChanges();
     expect(image.style.transform).toBe('translate(0px, 0px) scale(1)');
   });
+
+  it('pinches to zoom and pans in both directions with one touch pointer', () => {
+    const fixture = render('assets/img/van.png');
+    const element = fixture.nativeElement as HTMLElement;
+    openPreview(fixture);
+
+    const image = element.querySelector('.preview-image') as HTMLImageElement;
+    vi.spyOn(image, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const touch = (type: string, pointerId: number, clientX: number, clientY: number) =>
+      image.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId,
+          pointerType: 'touch',
+          clientX,
+          clientY,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+
+    touch('pointerdown', 1, 80, 50);
+    touch('pointerdown', 2, 120, 50);
+    touch('pointermove', 2, 160, 50);
+    fixture.detectChanges();
+
+    const zoomed = parseTransform(image);
+    expect(zoomed.scale).toBeCloseTo(2, 3);
+    expect(zoomed.x).toBeCloseTo(-100, 3);
+    expect(zoomed.y).toBeCloseTo(-50, 3);
+
+    touch('pointerup', 2, 160, 50);
+    touch('pointermove', 1, 100, 60);
+    fixture.detectChanges();
+
+    const afterMove = parseTransform(image);
+    expect(afterMove.scale).toBeCloseTo(2, 3);
+    expect(afterMove.x).toBeCloseTo(-80, 3);
+    expect(afterMove.y).toBeCloseTo(-40, 3);
+  });
+
+  it('opens the preview automatically when autoOpen is set and the image loads', () => {
+    TestBed.configureTestingModule({ imports: [ImageComponent] });
+    const fixture = TestBed.createComponent(ImageComponent);
+    fixture.componentRef.setInput('src', 'assets/img/van.png');
+    fixture.componentRef.setInput('autoOpen', true);
+    fixture.detectChanges();
+
+    const image = fixture.nativeElement.querySelector('.media') as HTMLImageElement;
+    image.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+
+    const dialog = fixture.nativeElement.querySelector('dialog.preview') as HTMLDialogElement | null;
+    expect(dialog?.hasAttribute('open')).toBe(true);
+  });
 });

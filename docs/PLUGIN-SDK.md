@@ -128,6 +128,11 @@ Page components offered by the SDK:
   `confirmed` / `cancelled` report the user's choice
 - `RowComponent` – generic row fed with `RowCell[]`
 - `ExpandableRowComponent` – expandable row fed with `ExpandableRowModel`
+- `ImageComponent` – generic image with a skeleton while loading, a placeholder
+  on error/timeout (`placeholder`, `loadTimeoutMs`) and optional full-screen preview
+  (wheel zoom on mouse; two-finger pinch zoom and one-finger pan on touch, without zooming
+  the page; `autoOpen` opens the preview once the image loads; projected `[image-preview]`
+  content renders below the image as preview actions)
 - `MediaCarouselComponent`
 - `PillComponent` – shared pill surface used by nav groups, button groups and toolbars
 - `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent` – themed
