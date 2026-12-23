@@ -41,7 +41,7 @@ app-root {
   box-sizing: border-box;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   /* Reserve space for the floating sub-pill above the bottom tab bar. */
   app-shell:has(.sub-nav-mobile) .workspace {
     padding-bottom: calc(172px + env(safe-area-inset-bottom));

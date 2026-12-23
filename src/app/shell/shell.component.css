@@ -57,7 +57,7 @@
 }
 
 /* Phone: single column, bottom navigation, room for the fixed tab bar */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .shell {
     display: flex;
     flex-direction: column;

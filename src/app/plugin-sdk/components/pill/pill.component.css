@@ -27,7 +27,7 @@
 
 /* On phones a vertical pill (the nav rail) becomes a bottom tab bar. */
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   :host(.vertical) {
     position: absolute;
     left: 50%;
