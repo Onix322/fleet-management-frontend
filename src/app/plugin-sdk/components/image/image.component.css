@@ -130,11 +130,14 @@
 .preview-figure {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-md);
   width: 100%;
   height: 100%;
   margin: 0;
+  padding: var(--space-md);
 }
 
 .preview-image {
@@ -200,14 +203,11 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-/* Slot reserved for future preview metadata and actions. */
+/* Slot for preview metadata and actions, rendered under the image. */
 .preview-extra {
-  position: absolute;
-  left: 50%;
-  bottom: var(--space-md);
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-sm);
 }
 
