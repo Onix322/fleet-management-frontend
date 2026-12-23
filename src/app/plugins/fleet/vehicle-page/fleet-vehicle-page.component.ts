@@ -378,55 +378,38 @@ export class FleetVehiclePageComponent {
   }
 
   protected printQr(): void {
-    const raw = this.qrRaw;
-    if (!raw) {
+    const src = this.qrImage();
+    if (!src) {
       return;
     }
-    void this.composedQr(raw).then((src) => {
-      if (!src) {
-        return;
-      }
-      this.openPrintFrame(src);
-    });
+    this.openPrintDialog(src);
   }
 
-  private openPrintFrame(src: string): void {
-    const frame = document.createElement('iframe');
-    frame.setAttribute('aria-hidden', 'true');
-    frame.style.position = 'fixed';
-    frame.style.right = '0';
-    frame.style.bottom = '0';
-    frame.style.width = '0';
-    frame.style.height = '0';
-    frame.style.border = '0';
-    document.body.appendChild(frame);
-
-    const doc = frame.contentDocument;
-    const printWindow = frame.contentWindow;
-    if (!doc || !printWindow) {
-      frame.remove();
-      return;
-    }
-
-    const head = doc.head ?? doc.documentElement.appendChild(doc.createElement('head'));
-    const body = doc.body ?? doc.documentElement.appendChild(doc.createElement('body'));
-    doc.title = 'Print QR';
-    const style = doc.createElement('style');
-    style.textContent =
-      'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;}img{max-width:80vw;max-height:90vh;width:auto;height:auto;}';
-    head.appendChild(style);
-    const image = doc.createElement('img');
+  private openPrintDialog(src: string): void {
+    const root = document.createElement('div');
+    root.className = 'qr-print-root';
+    root.setAttribute('aria-hidden', 'true');
+    const image = document.createElement('img');
     image.alt = '';
-    body.appendChild(image);
-
-    const print = (): void => {
-      printWindow.focus();
-      printWindow.print();
-      printWindow.addEventListener('afterprint', () => frame.remove(), { once: true });
-      setTimeout(() => frame.remove(), 30_000);
-    };
-    image.addEventListener('load', print, { once: true });
     image.src = src;
+    root.appendChild(image);
+    document.body.appendChild(root);
+    document.body.classList.add('qr-printing');
+
+    let timer = 0;
+    const cleanup = (): void => {
+      document.body.classList.remove('qr-printing');
+      root.remove();
+      window.removeEventListener('afterprint', cleanup);
+      window.clearTimeout(timer);
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+    timer = window.setTimeout(cleanup, 30_000);
+
+    void image
+      .decode()
+      .catch(() => undefined)
+      .then(() => window.print());
   }
 
   deleteVehicle(): void {

@@ -54,3 +54,27 @@ app-root {
     padding-bottom: calc(172px + env(safe-area-inset-bottom));
   }
 }
+
+/* QR print view: only the composed QR image is printed, never the app shell. */
+.qr-print-root {
+  display: none;
+}
+
+@media print {
+  body.qr-printing > :not(.qr-print-root) {
+    display: none !important;
+  }
+
+  body.qr-printing .qr-print-root {
+    display: block;
+  }
+
+  body.qr-printing .qr-print-root img {
+    display: block;
+    max-width: 100%;
+    max-height: 100vh;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+  }
+}
