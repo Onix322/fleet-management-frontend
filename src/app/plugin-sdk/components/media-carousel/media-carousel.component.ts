@@ -1,4 +1,4 @@
-import { Component, ElementRef, input, viewChild } from '@angular/core';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { ImageComponent } from '../image/image.component';
 
 /** Themed, scroll-snap media gallery used by plugin profile pages. */
@@ -13,6 +13,10 @@ import { ImageComponent } from '../image/image.component';
 })
 export class MediaCarouselComponent {
   readonly items = input.required<readonly string[]>();
+  readonly labels = input<readonly (string | null | undefined)[]>([]);
+  readonly interactive = input(false);
+  readonly preview = input(true);
+  readonly itemPressed = output<number>();
   readonly label = input('Media');
   /** Denser tiles, used when the gallery sits inside an expanded row. */
   readonly compact = input(false);

@@ -1,1 +1,8 @@
-<app-flow-runner [flow]="flow()" />
+@if (isPhone()) {
+  <app-flow-runner [flow]="flow()" />
+} @else {
+  <app-capsule class="desktop-notice">
+    <h1>Inspection flow is available only on phone</h1>
+    <p>Open this page on a phone to scan the VIN and take the inspection photos.</p>
+  </app-capsule>
+}

@@ -160,6 +160,20 @@
   --nav-button-icon-size: 100%;
 }
 
+.history-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger, #c0392b);
+}
+
+.action-error {
+  grid-column: 2;
+  grid-row: 5;
+  margin: calc(-24 * var(--u)) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger, #c0392b);
+}
+
 /* Page sections */
 .section {
   display: flex;

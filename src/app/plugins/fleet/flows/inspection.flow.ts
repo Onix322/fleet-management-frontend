@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -33,6 +34,7 @@ export interface InspectionFlowDeps {
   fleet: FleetDataService;
   drafts: ReportDraftsDataService;
   router: Router;
+  location: Location;
   initialDraftId?: string;
 }
 
@@ -41,11 +43,13 @@ export function createInspectionFlow({
   fleet,
   drafts,
   router,
+  location,
   initialDraftId,
 }: InspectionFlowDeps): FlowDefinition {
   let draftId: string | null = null;
   let title = '';
   let vehicle: VanPageDto | null = null;
+  let cancelled = false;
 
   const openVehicle = (): void => {
     if (!vehicle) {
@@ -200,9 +204,11 @@ export function createInspectionFlow({
       },
       cancel: async () => {
         if (!draftId) {
+          cancelled = true;
           return;
         }
         await firstValueFrom(drafts.deleteDraft('inspection', draftId));
+        cancelled = true;
       },
     },
     success: {
@@ -230,7 +236,11 @@ export function createInspectionFlow({
       autoAction: openVehicle,
     },
     onExit: () => {
-      void router.navigate(['/plugins', 'fleet']);
+      if (cancelled) {
+        void router.navigate(['/plugins', 'fleet']);
+        return;
+      }
+      location.back();
     },
   };
 }

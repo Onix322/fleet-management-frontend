@@ -28,10 +28,12 @@
                       [label]="'Add'"
                       [link]="addLink ?? '/'"
                       [exact]="addLink == '/'"/>
-      <app-nav-button class="nav-button"
-                      [icon]="'assets/img/camera.png'"
-                      [label]="'Start inspection'"
-                      link="/plugins/fleet/inspection-session"/>
+      @if (isPhone()) {
+        <app-nav-button class="nav-button"
+                        [icon]="'assets/img/camera.png'"
+                        [label]="'Start inspection'"
+                        link="/plugins/fleet/inspection-session"/>
+      }
     </app-pill>
   </app-section-header>
   <div class="list" [attr.aria-busy]="loading()" [appAnimateOnChange]="dataVersion()">

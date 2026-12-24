@@ -205,7 +205,9 @@ const flow: FlowDefinition = {
 };
 ```
 
-Render it from a page: `<app-flow-runner [flow]="flow" />`.
+Render it from a page: `<app-flow-runner [flow]="flow" />`. Flow entry points
+and the runner page are phone-only in the fleet plugin; desktop visitors see a
+notice instead of the runner.
 
 Step kinds:
 
@@ -218,7 +220,7 @@ Step kinds:
   `previousImageId`. A target with `multiple: true` accepts several photos
   (bounded by `minPhotos`/`maxPhotos`) on the same target id until the user
   continues to the next step.
-- `review` – optional summary rows, photo grid for `photosFrom`, generic form
+- `review` – optional summary rows, media carousel for `photosFrom`, generic form
   fields (text inputs or selects via `options`) with optional required
   validation, plus finish/cancel actions.
 

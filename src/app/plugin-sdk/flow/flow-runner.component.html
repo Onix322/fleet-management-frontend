@@ -360,29 +360,16 @@
             </div>
           }
         }
-        @if (step.photosFrom) {
-          <div class="photo-grid">
-            @for (tile of reviewTiles(); track tile.key) {
-              <button
-                type="button"
-                class="photo-tile"
-                [disabled]="tile.shot?.status === 'uploading'"
-                (click)="requestRetake(step.photosFrom, tile.targetIndex, tile.shotIndex)"
-              >
-                @if (tile.shot) {
-                  <app-image
-                    class="thumb-image"
-                    [src]="tile.shot.previewUrl"
-                    [alt]="tile.label"
-                    [preview]="false"
-                    [fit]="'cover'"
-                    [loading]="'eager'"
-                  />
-                }
-                <span>{{ tile.label }}</span>
-              </button>
-            }
-          </div>
+        @if (step.photosFrom && reviewCarouselItems().length) {
+          <app-media-carousel
+            [items]="reviewCarouselItems()"
+            [labels]="reviewCarouselLabels()"
+            [interactive]="true"
+            [preview]="false"
+            [compact]="true"
+            label="Inspection photos"
+            (itemPressed)="requestReviewRetake($event)"
+          />
         }
       </app-capsule>
 

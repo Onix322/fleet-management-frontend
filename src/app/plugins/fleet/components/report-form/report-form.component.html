@@ -7,13 +7,21 @@
       [title]="kind() === 'damage' ? 'Damage report' : 'Inspection report'"
       [actionButtons]="true"
     >
-      <app-pill class="actions-pill">
+      <app-pill orientation="horizontal" class="actions-pill">
         <app-nav-button
           icon="assets/img/delete.png"
           label="Delete draft"
           [disabled]="deletingDraft() || saving()"
           (pressed)="requestDeleteDraft()"
         />
+        @if (kind() === 'inspection' && isPhone()) {
+          <app-nav-button
+            icon="assets/img/camera.png"
+            label="Continue in flow"
+            [disabled]="!hasDraft() || saving() || deletingDraft()"
+            (pressed)="openFlow()"
+          />
+        }
         <app-nav-button
           icon="assets/img/done.png"
           [label]="saving() ? 'Saving' : 'Finish'"

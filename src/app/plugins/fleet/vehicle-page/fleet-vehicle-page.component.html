@@ -138,7 +138,8 @@
         <app-nav-button
           icon="assets/img/inspection.svg"
           label="Add inspection"
-          link="/plugins/fleet/inspection-add"
+          [disabled]="creatingInspection()"
+          (pressed)="addInspection()"
         />
         <app-nav-button
           icon="assets/img/damage.svg"
@@ -162,6 +163,9 @@
           (pressed)="requestDelete()"
         />
       </app-pill>
+      @if (actionError(); as message) {
+        <p class="action-error" role="alert">{{ message }}</p>
+      }
     </div>
   </app-capsule>
 
@@ -211,11 +215,23 @@
                 [row]="inspectionRow(inspection)"
                 [expanded]="inspectionExpendedId() === inspection.report.id"
                 (rowClick)="toggleInspection(inspection)"
-              />
+              >
+                <app-pill class="report-actions">
+                  <app-nav-button
+                    icon="assets/img/delete.png"
+                    label="Delete inspection report"
+                    [disabled]="deletingInspectionId() === inspection.report.id"
+                    (pressed)="requestDeleteInspection(inspection)"
+                  />
+                </app-pill>
+              </app-expandable-row>
             }
           </div>
         } @else {
           <p class="empty-state">No inspections reported for this vehicle.</p>
+        }
+        @if (historyError(); as message) {
+          <p class="history-error" role="alert">{{ message }}</p>
         }
       } @else {
         @if (damagesLoading()) {
@@ -293,4 +309,13 @@
   [item]="vehicle()?.licensePlate ?? null"
   (confirmed)="confirmDelete()"
   (cancelled)="cancelDelete()"
+/>
+
+<app-confirm-dialog
+  [open]="pendingInspectionDelete() !== null"
+  title="Delete inspection report"
+  [item]="pendingInspectionDelete()?.report?.title ?? null"
+  [confirmLabel]="'Delete report'"
+  (confirmed)="confirmDeleteInspection()"
+  (cancelled)="cancelDeleteInspection()"
 />

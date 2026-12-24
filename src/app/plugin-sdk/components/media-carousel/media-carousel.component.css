@@ -39,6 +39,7 @@
 }
 
 .tile {
+  position: relative;
   flex: 0 0 auto;
   width: auto;
   height: var(--tile-height);
@@ -46,6 +47,26 @@
   border-radius: var(--radius-thumb);
   overflow: hidden;
   scroll-snap-align: start;
+}
+
+.tile-interactive {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.tile-label {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 2px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .tile app-image {

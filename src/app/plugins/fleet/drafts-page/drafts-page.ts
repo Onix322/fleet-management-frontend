@@ -243,10 +243,8 @@ export class DraftsPage {
   }
 
   protected continueReportLink(draft: DraftReportGetDto): string {
-    if (this.activeTab() === 'inspection') {
-      return `/plugins/fleet/inspection-session/${draft.id}`;
-    }
-    return `/plugins/fleet/damage-add/${draft.id}`;
+    const page = this.activeTab() === 'inspection' ? 'inspection-add' : 'damage-add';
+    return `/plugins/fleet/${page}/${draft.id}`;
   }
 
   protected isInProgress(draft: { draftStatus: string }): boolean {
