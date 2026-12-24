@@ -2,7 +2,7 @@ import {computed, effect, inject, OnDestroy, Service, signal} from '@angular/cor
 import {LazyDataStore} from '../../../plugin-sdk';
 import type {ReportInspection, ReportUpdateDto} from '../../../models/models';
 import {HttpClient} from '@angular/common/http';
-import {map, Subscribable, tap, Unsubscribable} from 'rxjs';
+import {map, Observable, of, Subscribable, tap, Unsubscribable} from 'rxjs';
 import {ProcessedInspectionReport} from '../../../models/inspection-feed';
 
 
@@ -80,6 +80,44 @@ export class InspectionReportsDataService implements OnDestroy {
 
   refresh(): Unsubscribable {
     return this.store.refresh();
+  }
+
+  getReport(id: string): Observable<ReportInspection> {
+    const existing = this.reports().find((item) => item.id === id);
+    if (existing) {
+      this.loadReportImages(existing);
+      return of(existing);
+    }
+    return this.http
+      .get<ReportInspection>(`/api/report/${id}`)
+      .pipe(tap((report) => this.loadReportImages(report)));
+  }
+
+  photoUrl(imageId: string): string | null {
+    return this.imageUrls().get(imageId) ?? null;
+  }
+
+  photoSize(imageId: string): number | null {
+    return this.imageSizes().get(imageId) ?? null;
+  }
+
+  updateReport(id: string, patch: ReportUpdateDto): Observable<ReportInspection> {
+    return this.http.put<ReportInspection>(`/api/report/${id}`, patch).pipe(
+      tap((updated) => {
+        const existing = this.reports().find((item) => item.id === id);
+        const next: ReportInspection = existing
+          ? {
+              ...existing,
+              ...updated,
+              images: updated.images ?? existing.images,
+              vehicle: updated.vehicle ?? existing.vehicle,
+            }
+          : updated;
+        if (this.hasData()) {
+          this.store.set(this.reports().map((item) => (item.id === id ? next : item)));
+        }
+      }),
+    );
   }
 
   deleteReport(id: string): Subscribable<void> {

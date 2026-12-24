@@ -10,7 +10,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -31,6 +30,7 @@ import {
 } from '../../../plugin-sdk';
 import type { DamageItem } from '../../../plugin-sdk';
 import { FleetDataService } from '../fleet-data.service';
+import { DamageReportsDataService } from '../feeds/damage-reports-data.service';
 import { InspectionReportsDataService } from '../feeds/inspection-reports-data.service';
 import { ReportDraftsDataService } from '../report-drafts/report-drafts-data.service';
 import { DamageRowComponent } from '../components/damage-row/damage-row.component';
@@ -67,6 +67,7 @@ export class FleetVehiclePageComponent {
   readonly vehicleId = input.required<string>();
 
   private readonly data = inject(FleetDataService);
+  private readonly damageReports = inject(DamageReportsDataService);
   private readonly drafts = inject(ReportDraftsDataService);
   private readonly inspectionReports = inject(InspectionReportsDataService);
   private readonly capabilities = inject(CapabilityRegistryService);
@@ -78,6 +79,8 @@ export class FleetVehiclePageComponent {
   readonly actionError = signal<string | null>(null);
   readonly deletingInspectionId = signal<string | null>(null);
   readonly pendingInspectionDelete = signal<ProcessedInspectionReport | null>(null);
+  readonly deletingDamageId = signal<string | null>(null);
+  readonly pendingDamageDelete = signal<DamageItem | null>(null);
   readonly historyError = signal<string | null>(null);
 
   // VEHICLE
@@ -253,6 +256,39 @@ export class FleetVehiclePageComponent {
       },
       error: (error) => {
         this.deletingInspectionId.set(null);
+        this.historyError.set(this.errorText(error));
+      },
+    });
+  }
+
+  protected requestDeleteDamage(damage: DamageItem): void {
+    if (this.deletingDamageId()) {
+      return;
+    }
+    this.pendingDamageDelete.set(damage);
+  }
+
+  protected cancelDeleteDamage(): void {
+    this.pendingDamageDelete.set(null);
+  }
+
+  protected confirmDeleteDamage(): void {
+    const damage = this.pendingDamageDelete();
+    this.pendingDamageDelete.set(null);
+    if (!damage) {
+      return;
+    }
+    this.deletingDamageId.set(damage.id);
+    this.historyError.set(null);
+    this.damageReports.deleteDamage(damage.id).subscribe({
+      next: () => {
+        this.deletingDamageId.set(null);
+        if (this.damageExpendedId() === damage.id) {
+          this.damageExpendedId.set(null);
+        }
+      },
+      error: (error) => {
+        this.deletingDamageId.set(null);
         this.historyError.set(this.errorText(error));
       },
     });

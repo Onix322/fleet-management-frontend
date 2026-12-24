@@ -44,6 +44,9 @@ import {
   type ReportDraftKind,
 } from '../../report-drafts/report-drafts-data.service';
 import { injectIsPhone } from '../../phone-viewport';
+import { InspectionReportsDataService } from '../../feeds/inspection-reports-data.service';
+import { DamageReportsDataService } from '../../feeds/damage-reports-data.service';
+import { formatFileSize } from '../../utils/format-file-size';
 
 type ReportFormControls = {
   title: FormControl<string>;
