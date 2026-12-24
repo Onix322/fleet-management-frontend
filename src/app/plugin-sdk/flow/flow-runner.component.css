@@ -1,4 +1,5 @@
 :host{--s:var(--color-surface);--m:var(--color-text-muted);--t:var(--color-text);--b:var(--color-border);--a:var(--color-accent);--p:var(--color-positive);--d:var(--color-danger);--h:var(--color-hover);--th:var(--color-thumb-bg);position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:var(--s);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.restore-shell{position:absolute;inset:0;display:grid;place-items:center;}
 .session-shell{position:absolute;inset:0;padding:0;overflow:hidden;}
 .details-shell,.success-shell{display:flex;flex-direction:column;gap:var(--space-sm);height:100vh;height:100dvh;padding:calc(12 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));padding-top:calc(12 * var(--u) + env(safe-area-inset-top));padding-bottom:calc(16 * var(--u) + env(safe-area-inset-bottom));overflow:hidden;}
 .details-head{display:flex;align-items:flex-start;gap:var(--space-sm);flex:0 0 auto;}

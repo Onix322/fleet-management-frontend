@@ -77,6 +77,25 @@ export interface FlowSummary {
   statusLabel?: string;
 }
 
+/** Photo already stored for a flow step when resuming. */
+export interface FlowInitialPhoto {
+  stepId: string;
+  targetId: string;
+  /** Defaults to 0. */
+  shotIndex?: number;
+  imageId: string;
+  previewUrl: string;
+}
+
+/** Saved session state returned by `FlowPersistence.resume`. */
+export interface FlowResumeState {
+  stepId?: string;
+  targetIndex?: number;
+  context?: FlowContext;
+  values?: FlowValues;
+  photos?: readonly FlowInitialPhoto[];
+}
+
 /** Final step: summary of earlier steps, optional fields, finish and cancel. */
 export interface FlowReviewStep {
   kind: 'review';
@@ -125,6 +144,8 @@ export interface FlowPersistence {
     onProgress: (percent: number) => void,
   ): Promise<{ id: string }>;
   deletePhoto?(stepId: string, targetId: string, imageId: string): Promise<void>;
+  /** Optional saved session to restore before the first step is entered. */
+  resume?(): Promise<FlowResumeState | null>;
   complete(values: FlowValues, context: FlowContext): Promise<void>;
   cancel?(values: FlowValues, context: FlowContext): Promise<void>;
 }

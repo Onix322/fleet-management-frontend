@@ -222,6 +222,11 @@ Step kinds:
   fields (text inputs or selects via `options`) with optional required
   validation, plus finish/cancel actions.
 
+A saved session can be restored through `FlowPersistence.resume()`. It returns
+a generic `FlowResumeState` (`stepId`, `targetIndex`, `context`, `values` and
+ready `photos` with `imageId`/`previewUrl`) or `null` to start fresh. The runner
+shows a restoring state, applies the saved state, then enters the resumed step.
+
 Adding a step is just adding an entry. For example, add a `scan` or `review`
 step for mileage, or a second `photo` step with
 `{ id: 'ODOMETER', label: 'Odometer' }` to capture a mileage photo. State is

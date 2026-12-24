@@ -78,6 +78,7 @@ export const fleetPlugin = definePlugin({
         import('./inspection-session/inspection-session.page').then(
           (module) => module.InspectionSessionPage,
         ),
+      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
     },
     {
       id: 'vehicle-edit',

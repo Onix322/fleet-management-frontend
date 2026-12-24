@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { FlowRunnerComponent } from '../../../plugin-sdk';
 import { createInspectionFlow } from '../flows/inspection.flow';
@@ -16,13 +16,18 @@ import { ReportDraftsDataService } from '../report-drafts/report-drafts-data.ser
   styleUrl: './inspection-session.page.css',
 })
 export class InspectionSessionPage {
+  readonly draftId = input<string>('');
+
   private readonly fleet = inject(FleetDataService);
   private readonly drafts = inject(ReportDraftsDataService);
   private readonly router = inject(Router);
 
-  readonly flow = createInspectionFlow({
-    fleet: this.fleet,
-    drafts: this.drafts,
-    router: this.router,
-  });
+  readonly flow = computed(() =>
+    createInspectionFlow({
+      fleet: this.fleet,
+      drafts: this.drafts,
+      router: this.router,
+      initialDraftId: this.draftId() || undefined,
+    }),
+  );
 }
