@@ -43,9 +43,7 @@ import {
   ReportDraftsDataService,
   type ReportDraftKind,
 } from '../../report-drafts/report-drafts-data.service';
-import { InspectionReportsDataService } from '../../feeds/inspection-reports-data.service';
-import { DamageReportsDataService } from '../../feeds/damage-reports-data.service';
-import { formatFileSize } from '../../utils/format-file-size';
+import { injectIsPhone } from '../../phone-viewport';
 
 type ReportFormControls = {
   title: FormControl<string>;
@@ -110,6 +108,7 @@ export class ReportFormComponent implements OnInit, OnDestroy {
   private readonly fleet = inject(FleetDataService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  protected readonly isPhone = injectIsPhone();
 
   readonly form: FormGroup<ReportFormControls> = this.fb.group({
     title: this.fb.control('', { nonNullable: true, validators: [Validators.required] }),
@@ -206,6 +205,9 @@ export class ReportFormComponent implements OnInit, OnDestroy {
   private readonly photoPreviewKeys = new Map<FormGroup<PhotoFormControls>, string>();
 
   ngOnInit(): void {
+    if (this.kind() === 'inspection') {
+      this.form.controls.status.setValue('InProgress', { emitEvent: false });
+    }
     this.fleet.ensureLoadedSummaryVans();
     void this.initDraft();
   }
@@ -242,6 +244,13 @@ export class ReportFormComponent implements OnInit, OnDestroy {
 
   protected hasDraft(): boolean {
     return this.draftId !== null;
+  }
+
+  protected openFlow(): void {
+    if (!this.draftId) {
+      return;
+    }
+    void this.router.navigate(['/plugins/fleet/inspection-session', this.draftId]);
   }
 
   protected draftImageUrl(imageId: string | null): string | null {

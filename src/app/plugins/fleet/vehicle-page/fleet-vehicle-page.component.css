@@ -160,12 +160,16 @@
   --nav-button-icon-size: 100%;
 }
 
-.report-actions {
-  --pill-padding: calc(6 * var(--u));
-}
-
 .history-error {
   margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger, #c0392b);
+}
+
+.action-error {
+  grid-column: 2;
+  grid-row: 5;
+  margin: calc(-24 * var(--u)) 0 0;
   font-size: var(--text-sm);
   color: var(--color-danger, #c0392b);
 }

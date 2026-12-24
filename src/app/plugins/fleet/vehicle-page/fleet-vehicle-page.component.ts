@@ -10,7 +10,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import {
   AnimateOnChangeDirective,
   CapabilityRegistryService,
@@ -29,8 +31,8 @@ import {
 } from '../../../plugin-sdk';
 import type { DamageItem } from '../../../plugin-sdk';
 import { FleetDataService } from '../fleet-data.service';
-import { DamageReportsDataService } from '../feeds/damage-reports-data.service';
 import { InspectionReportsDataService } from '../feeds/inspection-reports-data.service';
+import { ReportDraftsDataService } from '../report-drafts/report-drafts-data.service';
 import { DamageRowComponent } from '../components/damage-row/damage-row.component';
 import {
   INSPECTION_REPORT_FEED_CAPABILITY,
@@ -65,17 +67,17 @@ export class FleetVehiclePageComponent {
   readonly vehicleId = input.required<string>();
 
   private readonly data = inject(FleetDataService);
-  private readonly damageReports = inject(DamageReportsDataService);
+  private readonly drafts = inject(ReportDraftsDataService);
   private readonly inspectionReports = inject(InspectionReportsDataService);
   private readonly capabilities = inject(CapabilityRegistryService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly deleting = signal(false);
   readonly confirmingDelete = signal(false);
+  readonly creatingInspection = signal(false);
+  readonly actionError = signal<string | null>(null);
   readonly deletingInspectionId = signal<string | null>(null);
   readonly pendingInspectionDelete = signal<ProcessedInspectionReport | null>(null);
-  readonly deletingDamageId = signal<string | null>(null);
-  readonly pendingDamageDelete = signal<DamageItem | null>(null);
   readonly historyError = signal<string | null>(null);
 
   // VEHICLE
@@ -256,39 +258,6 @@ export class FleetVehiclePageComponent {
     });
   }
 
-  protected requestDeleteDamage(damage: DamageItem): void {
-    if (this.deletingDamageId()) {
-      return;
-    }
-    this.pendingDamageDelete.set(damage);
-  }
-
-  protected cancelDeleteDamage(): void {
-    this.pendingDamageDelete.set(null);
-  }
-
-  protected confirmDeleteDamage(): void {
-    const damage = this.pendingDamageDelete();
-    this.pendingDamageDelete.set(null);
-    if (!damage) {
-      return;
-    }
-    this.deletingDamageId.set(damage.id);
-    this.historyError.set(null);
-    this.damageReports.deleteDamage(damage.id).subscribe({
-      next: () => {
-        this.deletingDamageId.set(null);
-        if (this.damageExpendedId() === damage.id) {
-          this.damageExpendedId.set(null);
-        }
-      },
-      error: (error) => {
-        this.deletingDamageId.set(null);
-        this.historyError.set(this.errorText(error));
-      },
-    });
-  }
-
   confirmDelete(): void {
     this.confirmingDelete.set(false);
     this.deleteVehicle();
@@ -296,6 +265,27 @@ export class FleetVehiclePageComponent {
 
   cancelDelete(): void {
     this.confirmingDelete.set(false);
+  }
+
+  protected async addInspection(): Promise<void> {
+    if (this.creatingInspection()) {
+      return;
+    }
+    this.creatingInspection.set(true);
+    this.actionError.set(null);
+    try {
+      const draft = await firstValueFrom(
+        this.drafts.createDraft('inspection', {
+          vehicleId: this.vehicleId(),
+          status: 'InProgress',
+        }),
+      );
+      await this.router.navigate(['/plugins/fleet/inspection-add', draft.id]);
+    } catch (error) {
+      this.actionError.set(this.errorText(error));
+    } finally {
+      this.creatingInspection.set(false);
+    }
   }
 
   protected async showQr(): Promise<void> {

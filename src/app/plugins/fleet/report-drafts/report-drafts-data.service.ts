@@ -1,6 +1,6 @@
 import { computed, inject, OnDestroy, Service, signal } from '@angular/core';
 import { HttpClient, HttpEventType, HttpRequest, HttpResponse } from '@angular/common/http';
-import { Observable, Subscribable, Unsubscribable, filter, map, tap } from 'rxjs';
+import { Observable, Subscribable, Unsubscribable, filter, firstValueFrom, map, tap } from 'rxjs';
 import { LazyDataStore } from '../../../plugin-sdk';
 import type {
   DraftReportDto,
@@ -175,6 +175,27 @@ export class ReportDraftsDataService implements OnDestroy {
 
   draftImageUrl(kind: ReportDraftKind, draftId: string, imageId: string): string | null {
     return this.draftImageUrls().get(`${kind}:${draftId}:${imageId}`) ?? null;
+  }
+
+  async loadDraftImageUrl(
+    kind: ReportDraftKind,
+    draftId: string,
+    imageId: string,
+  ): Promise<string | null> {
+    const key = `${kind}:${draftId}:${imageId}`;
+    const existing = this.draftImageUrls().get(key);
+    if (existing) {
+      return existing;
+    }
+    try {
+      const blob = await firstValueFrom(this.getDraftImageBlob(kind, draftId, imageId));
+      const url = this.toObjectUrl(key, blob);
+      this.draftImageUrls.update((current) => new Map(current).set(key, url));
+      this.draftImageSizes.update((current) => new Map(current).set(key, blob.size));
+      return url;
+    } catch {
+      return null;
+    }
   }
 
   draftImageSize(kind: ReportDraftKind, draftId: string, imageId: string): number | null {

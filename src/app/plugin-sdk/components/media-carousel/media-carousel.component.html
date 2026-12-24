@@ -6,9 +6,23 @@
   <div class="viewport" #viewport tabindex="0">
     <div class="track">
       @for (item of items(); track $index) {
-        <div class="tile">
-          <app-image [src]="item" alt="" />
-        </div>
+        @if (interactive()) {
+          <button
+            type="button"
+            class="tile tile-interactive"
+            [attr.aria-label]="labels()[$index] ?? label()"
+            (click)="itemPressed.emit($index)"
+          >
+            <app-image [src]="item" alt="" [preview]="preview()" />
+            @if (labels()[$index]; as itemLabel) {
+              <span class="tile-label">{{ itemLabel }}</span>
+            }
+          </button>
+        } @else {
+          <div class="tile">
+            <app-image [src]="item" alt="" [preview]="preview()" />
+          </div>
+        }
       }
     </div>
   </div>

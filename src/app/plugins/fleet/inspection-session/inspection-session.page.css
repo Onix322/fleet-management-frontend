@@ -1,1 +1,25 @@
-:host{display:block;}
+:host {
+  display: block;
+}
+
+.desktop-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+}
+
+.desktop-notice h1,
+.desktop-notice p {
+  margin: 0;
+}
+
+.desktop-notice h1 {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.desktop-notice p {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}

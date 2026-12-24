@@ -138,7 +138,8 @@
         <app-nav-button
           icon="assets/img/inspection.svg"
           label="Add inspection"
-          link="/plugins/fleet/inspection-add"
+          [disabled]="creatingInspection()"
+          (pressed)="addInspection()"
         />
         <app-nav-button
           icon="assets/img/damage.svg"
@@ -162,6 +163,9 @@
           (pressed)="requestDelete()"
         />
       </app-pill>
+      @if (actionError(); as message) {
+        <p class="action-error" role="alert">{{ message }}</p>
+      }
     </div>
   </app-capsule>
 
@@ -213,11 +217,6 @@
                 (rowClick)="toggleInspection(inspection)"
               >
                 <app-pill class="report-actions">
-                  <app-nav-button
-                    icon="assets/img/edit.png"
-                    label="Edit inspection report"
-                    [link]="'/plugins/fleet/inspection-add/' + inspection.report.id"
-                  />
                   <app-nav-button
                     icon="assets/img/delete.png"
                     label="Delete inspection report"
@@ -336,13 +335,4 @@
   [confirmLabel]="'Delete report'"
   (confirmed)="confirmDeleteInspection()"
   (cancelled)="cancelDeleteInspection()"
-/>
-
-<app-confirm-dialog
-  [open]="pendingDamageDelete() !== null"
-  title="Delete damage report"
-  [item]="pendingDamageDelete()?.title ?? null"
-  [confirmLabel]="'Delete report'"
-  (confirmed)="confirmDeleteDamage()"
-  (cancelled)="cancelDeleteDamage()"
 />
