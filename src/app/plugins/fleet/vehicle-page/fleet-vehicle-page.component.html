@@ -153,7 +153,7 @@
         <app-nav-button
           icon="assets/img/edit.png"
           label="Edit vehicle"
-          [link]="'/plugins/fleet/vehicle-edit/' + vehicle.id"
+          [link]="'/plugins/fleet/vehicle-add/' + vehicle.id"
         />
         <app-nav-button
           icon="assets/img/delete.png"
@@ -211,11 +211,28 @@
                 [row]="inspectionRow(inspection)"
                 [expanded]="inspectionExpendedId() === inspection.report.id"
                 (rowClick)="toggleInspection(inspection)"
-              />
+              >
+                <app-pill class="report-actions">
+                  <app-nav-button
+                    icon="assets/img/edit.png"
+                    label="Edit inspection report"
+                    [link]="'/plugins/fleet/inspection-add/' + inspection.report.id"
+                  />
+                  <app-nav-button
+                    icon="assets/img/delete.png"
+                    label="Delete inspection report"
+                    [disabled]="deletingInspectionId() === inspection.report.id"
+                    (pressed)="requestDeleteInspection(inspection)"
+                  />
+                </app-pill>
+              </app-expandable-row>
             }
           </div>
         } @else {
           <p class="empty-state">No inspections reported for this vehicle.</p>
+        }
+        @if (historyError(); as message) {
+          <p class="history-error" role="alert">{{ message }}</p>
         }
       } @else {
         @if (damagesLoading()) {
@@ -231,11 +248,28 @@
                 [damage]="damage"
                 [expanded]="damageExpendedId() === damage.id"
                 (rowClick)="toggleDamage($event)"
-              />
+              >
+                <app-pill class="report-actions">
+                  <app-nav-button
+                    icon="assets/img/edit.png"
+                    label="Edit damage report"
+                    [link]="'/plugins/fleet/damage-add/' + damage.id"
+                  />
+                  <app-nav-button
+                    icon="assets/img/delete.png"
+                    label="Delete damage report"
+                    [disabled]="deletingDamageId() === damage.id"
+                    (pressed)="requestDeleteDamage(damage)"
+                  />
+                </app-pill>
+              </app-damage-row>
             }
           </div>
         } @else {
           <p class="empty-state">No damages reported for this vehicle.</p>
+        }
+        @if (historyError(); as message) {
+          <p class="history-error" role="alert">{{ message }}</p>
         }
       }
     </div>
@@ -293,4 +327,22 @@
   [item]="vehicle()?.licensePlate ?? null"
   (confirmed)="confirmDelete()"
   (cancelled)="cancelDelete()"
+/>
+
+<app-confirm-dialog
+  [open]="pendingInspectionDelete() !== null"
+  title="Delete inspection report"
+  [item]="pendingInspectionDelete()?.report?.title ?? null"
+  [confirmLabel]="'Delete report'"
+  (confirmed)="confirmDeleteInspection()"
+  (cancelled)="cancelDeleteInspection()"
+/>
+
+<app-confirm-dialog
+  [open]="pendingDamageDelete() !== null"
+  title="Delete damage report"
+  [item]="pendingDamageDelete()?.title ?? null"
+  [confirmLabel]="'Delete report'"
+  (confirmed)="confirmDeleteDamage()"
+  (cancelled)="cancelDeleteDamage()"
 />

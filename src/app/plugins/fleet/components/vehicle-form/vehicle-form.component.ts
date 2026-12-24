@@ -1,4 +1,13 @@
-import { Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -23,6 +32,7 @@ import type {
   VanPageDto,
 } from '../../../../models/models';
 import { FleetDataService } from '../../fleet-data.service';
+import { formatFileSize } from '../../utils/format-file-size';
 
 type VehicleFormControls = {
   vin: FormControl<string>;
@@ -81,9 +91,9 @@ type PendingDelete = {
   styleUrl: './vehicle-form.component.css',
 })
 export class VehicleFormComponent implements OnInit, OnDestroy {
-  readonly mode = input<'create' | 'edit'>('create');
-  readonly vehicleId = input<string>('');
-  readonly draftIdInput = input<string>('', { alias: 'draftId' });
+  readonly entryId = input<string>('');
+  readonly mode = signal<'create' | 'edit'>('create');
+  readonly modeChange = output<'create' | 'edit'>();
 
   private readonly data = inject(FleetDataService);
   private readonly router = inject(Router);
@@ -118,6 +128,25 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
   readonly saveState = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
   readonly errorMessage = signal<string | null>(null);
   protected readonly pendingDelete = signal<PendingDelete | null>(null);
+  private readonly vehicleData = signal<VanPageDto | null>(null);
+
+  protected readonly vehiclePhotos = computed(() => {
+    const vehicle = this.vehicleData();
+    if (!vehicle) {
+      return [];
+    }
+    return (vehicle.profileImages ?? []).map((image) => ({
+      id: image.id,
+      label: this.perimeterLabel(image.inspectionPerimeter),
+      src: this.data.profileImageUrl(image.id),
+      meta: this.vehiclePhotoMeta(image.id),
+    }));
+  });
+
+  private vehiclePhotoMeta(imageId: string): string {
+    const size = this.data.profileImageSize(imageId);
+    return size == null ? 'Vehicle photo' : `Vehicle photo · ${formatFileSize(size)}`;
+  }
 
   readonly ownershipOptions: readonly SelectOption[] = [
     { value: 'OWNED', label: 'Owned' },
@@ -152,10 +181,10 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
   private readonly photoPreviewKeys = new Map<FormGroup<PhotoFormControls>, string>();
 
   ngOnInit(): void {
-    if (this.mode() === 'create') {
-      void this.initCreate();
+    if (this.entryId()) {
+      void this.initEntry();
     } else {
-      void this.initEdit();
+      void this.initCreate();
     }
   }
 
@@ -205,7 +234,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
     }
     this.data.loadedDraftImageSizes();
     const bytes = this.data.draftImageSize(this.draftId, imageId);
-    return bytes == null ? null : formatKilobytes(bytes);
+    return bytes == null ? null : formatFileSize(bytes);
   }
 
   protected photoPreviewVisible(photo: FormGroup<PhotoFormControls>): boolean {
@@ -232,7 +261,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
       return size;
     }
     const file = photo.controls.file.value;
-    return file ? formatKilobytes(file.size) : null;
+    return file ? formatFileSize(file.size) : null;
   }
 
   protected photoPreviewUploading(photo: FormGroup<PhotoFormControls>): boolean {
@@ -323,7 +352,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
         const vehicle = await firstValueFrom(this.data.createFromDraft(this.draftId));
         await this.router.navigate(['/plugins', 'fleet', 'vehicle', vehicle.id]);
       } else {
-        const id = this.vehicleId();
+        const id = this.entryId();
         if (!id) {
           throw new Error('Vehicle id is missing.');
         }
@@ -388,25 +417,32 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
     this.pendingDelete.set(null);
   }
 
-  private async initCreate(): Promise<void> {
+  private async initEntry(): Promise<void> {
+    const entryId = this.entryId();
     this.loading.set(true);
-    const resumeId = this.draftIdInput();
-    if (resumeId) {
+    try {
       try {
-        const draft = await firstValueFrom(this.data.getDraft(resumeId));
+        const draft = await firstValueFrom(this.data.getDraft(entryId));
         this.draftId = draft.id;
         this.patchDraftForm(draft);
         this.loadDraftPhotos(draft);
         this.subscribeAutosave();
       } catch (error) {
-        this.saveState.set('error');
-        this.errorMessage.set(this.errorText(error));
-      } finally {
-        this.loading.set(false);
+        if (!(error instanceof HttpErrorResponse) || error.status !== 404) {
+          throw error;
+        }
+        await this.initEdit(entryId);
       }
-      return;
+    } catch (error) {
+      this.saveState.set('error');
+      this.errorMessage.set(this.errorText(error));
+    } finally {
+      this.loading.set(false);
     }
+  }
 
+  private initCreate(): void {
+    this.loading.set(true);
     this.creatingDraft.set(true);
     const finish = () => {
       this.creatingDraft.set(false);
@@ -428,25 +464,17 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  private async initEdit(): Promise<void> {
-    const id = this.vehicleId();
-    if (!id) {
-      this.errorMessage.set('Vehicle id is missing.');
-      return;
+  private async initEdit(id: string): Promise<void> {
+    const vehicle = await firstValueFrom(this.data.getVanPage(id));
+    this.mode.set('edit');
+    this.modeChange.emit('edit');
+    this.vehicleData.set(vehicle);
+    for (const image of vehicle.profileImages ?? []) {
+      this.data.ensureLoadedProfileImages(image);
     }
-
-    this.loading.set(true);
-    try {
-      const vehicle = await firstValueFrom(this.data.getVanPage(id));
-      this.patchForm(vehicle);
-      this.form.controls.operationalStatus.disable({ emitEvent: false });
-      this.subscribeAutosave();
-    } catch (error) {
-      this.saveState.set('error');
-      this.errorMessage.set(this.errorText(error));
-    } finally {
-      this.loading.set(false);
-    }
+    this.patchForm(vehicle);
+    this.form.controls.operationalStatus.disable({ emitEvent: false });
+    this.subscribeAutosave();
   }
 
   private patchForm(vehicle: VanPageDto): void {
@@ -544,7 +572,7 @@ export class VehicleFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const id = this.vehicleId();
+    const id = this.entryId();
     if (!id || Object.keys(patch).length === 0) {
       return;
     }
@@ -744,6 +772,3 @@ function toDateInput(value: number | string | null): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function formatKilobytes(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}

@@ -42,7 +42,7 @@ export const fleetPlugin = definePlugin({
       title: 'Vehicle Add',
       loadComponent: () =>
         import('./vehicle-add-page/vehicle-add-page').then((module) => module.VehicleAddPage),
-      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+      buildInputs: (detailId) => ({entryId: detailId ?? ''}),
     },
     {
       id: 'drafts',
@@ -61,7 +61,7 @@ export const fleetPlugin = definePlugin({
       loadComponent: () =>
         import('./report-add-page/report-add-page').then((module) => module.ReportAddPage),
       inputs: {kind: 'damage'},
-      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+      buildInputs: (detailId) => ({entryId: detailId ?? ''}),
     },
     {
       id: 'inspection-add',
@@ -69,7 +69,7 @@ export const fleetPlugin = definePlugin({
       loadComponent: () =>
         import('./report-add-page/report-add-page').then((module) => module.ReportAddPage),
       inputs: {kind: 'inspection'},
-      buildInputs: (detailId) => ({draftId: detailId ?? ''}),
+      buildInputs: (detailId) => ({entryId: detailId ?? ''}),
     },
     {
       id: 'inspection-session',
@@ -79,13 +79,6 @@ export const fleetPlugin = definePlugin({
           (module) => module.InspectionSessionPage,
         ),
     },
-    {
-      id: 'vehicle-edit',
-      title: 'Vehicle Edit',
-      loadComponent: () =>
-        import('./vehicle-edit-page/vehicle-edit-page').then((module) => module.VehicleEditPage),
-      buildInputs: (detailId) => ({vehicleId: detailId ?? ''}),
-    }
   ],
   requires: [],
   provides: [fleetSummaryContribution, damageFeedContribution, inspectionReportFeedContribution],

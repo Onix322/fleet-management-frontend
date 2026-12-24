@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { PageHeaderComponent } from '../../../plugin-sdk';
 import { VehicleFormComponent } from '../components/vehicle-form/vehicle-form.component';
 
@@ -9,10 +9,15 @@ import { VehicleFormComponent } from '../components/vehicle-form/vehicle-form.co
   templateUrl: './vehicle-add-page.html',
 })
 export class VehicleAddPage {
-  readonly draftId = input<string>('');
+  readonly entryId = input<string>('');
+  readonly mode = signal<'create' | 'edit'>('create');
 
-  readonly pageTitle = signal('Add vehicle');
-  readonly pageSubtitle = signal(
-    'Register a new vehicle in the fleet. Fields marked * are required.',
+  readonly pageTitle = computed(() =>
+    this.mode() === 'edit' ? 'Edit vehicle' : 'Add vehicle',
+  );
+  readonly pageSubtitle = computed(() =>
+    this.mode() === 'edit'
+      ? 'Changes are saved automatically as you type.'
+      : 'Register a new vehicle in the fleet. Fields marked * are required.',
   );
 }

@@ -1,7 +1,7 @@
 import { computed, effect, inject, OnDestroy, Service, signal } from '@angular/core';
 import { LazyDataStore } from '../../../plugin-sdk';
-import type { ReportDamage } from '../../../models/models';
-import { Subscribable, Unsubscribable, map } from 'rxjs';
+import type { ReportDamage, ReportUpdateDto } from '../../../models/models';
+import { Observable, Subscribable, Unsubscribable, map, of, switchMap, tap, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
 /** Fleet-wide damage feed, owned by the Fleet plugin. */
@@ -31,6 +31,7 @@ export class DamageReportsDataService implements OnDestroy {
 
   /** Object URLs of the raw report photos, keyed by image id. */
   private readonly imageUrls = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly imageSizes = signal<ReadonlyMap<string, number>>(new Map());
   private readonly requestedImages = new Set<string>();
   private readonly imageObjectUrls = new Map<string, string>();
 
@@ -81,8 +82,82 @@ export class DamageReportsDataService implements OnDestroy {
     return this.store.refresh();
   }
 
+  getReport(id: string): Observable<ReportDamage> {
+    const existing = this.damages().find((item) => item.id === id);
+    if (existing) {
+      this.loadReportImages(existing);
+      return of(existing);
+    }
+    return this.http.get<ReportDamage[]>('/api/report/damage/all').pipe(
+      tap((items) => this.store.set(items)),
+      map((items) => items.find((item) => item.id === id)),
+      switchMap((report) =>
+        report ? of(report) : throwError(() => new Error('Report not found.')),
+      ),
+      tap((report) => this.loadReportImages(report)),
+    );
+  }
+
+  photoUrl(imageId: string): string | null {
+    return this.imageUrls().get(imageId) ?? null;
+  }
+
+  photoSize(imageId: string): number | null {
+    return this.imageSizes().get(imageId) ?? null;
+  }
+
+  updateDamage(id: string, patch: ReportUpdateDto): Observable<ReportDamage> {
+    return this.http.put<ReportDamage>(`/api/report/damage/${id}`, patch).pipe(
+      tap((updated) => {
+        const existing = this.damages().find((item) => item.id === id);
+        const next: ReportDamage = existing
+          ? {
+              ...existing,
+              ...updated,
+              images: updated.images ?? existing.images,
+              vehicle: updated.vehicle ?? existing.vehicle,
+            }
+          : updated;
+        if (this.hasData()) {
+          this.store.set(this.damages().map((item) => (item.id === id ? next : item)));
+        }
+      }),
+    );
+  }
+
+  deleteDamage(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/report/damage/${id}`).pipe(
+      tap(() => {
+        const damage = this.damages().find((item) => item.id === id);
+        const removedImages = new Set((damage?.images ?? []).map((image) => image.id));
+        if (removedImages.size > 0) {
+          const urls = new Map(this.imageUrls());
+          for (const imageId of removedImages) {
+            const url = this.imageObjectUrls.get(imageId);
+            if (url) {
+              URL.revokeObjectURL(url);
+            }
+            this.imageObjectUrls.delete(imageId);
+            this.requestedImages.delete(imageId);
+            urls.delete(imageId);
+          }
+          this.imageUrls.set(urls);
+        }
+        if (this.hasData()) {
+          this.store.set(this.damages().filter((item) => item.id !== id));
+        }
+      }),
+    );
+  }
+
   private fetchDamages(): Subscribable<readonly ReportDamage[]> {
     return this.http.get<ReportDamage[]>('/api/report/damage/all');
+  }
+
+  private loadReportImages(report: ReportDamage): void {
+    for (const image of report.images ?? []) {
+      this.ensureImageLoaded(image.id);
+    }
   }
 
   private ensureImageLoaded(id: string): void {
@@ -92,13 +167,14 @@ export class DamageReportsDataService implements OnDestroy {
 
     this.requestedImages.add(id);
     this.getImageUrl(id).subscribe({
-      next: (url) => {
+      next: ({ url, size }) => {
         const previous = this.imageObjectUrls.get(id);
         if (previous) {
           URL.revokeObjectURL(previous);
         }
         this.imageObjectUrls.set(id, url);
         this.imageUrls.update((urls) => new Map(urls).set(id, url));
+        this.imageSizes.update((sizes) => new Map(sizes).set(id, size));
       },
       error: () => {
         // Let a later render retry a photo that failed to load once.
@@ -107,9 +183,9 @@ export class DamageReportsDataService implements OnDestroy {
     });
   }
 
-  private getImageUrl(id: string): Subscribable<string> {
+  private getImageUrl(id: string): Subscribable<{ url: string; size: number }> {
     return this.http
       .get(`/api/image/report/raw/${id}`, { responseType: 'blob' })
-      .pipe(map((blob) => URL.createObjectURL(blob)));
+      .pipe(map((blob) => ({ url: URL.createObjectURL(blob), size: blob.size })));
   }
 }

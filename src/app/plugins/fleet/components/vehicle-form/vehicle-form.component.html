@@ -146,6 +146,29 @@
         }
       </div>
     </app-capsule>
+  } @else {
+    <app-capsule class="form-card">
+      <app-section-header title="Photos" />
+
+      <p class="section-hint">Vehicle photos are saved with the vehicle.</p>
+
+      <div class="photo-list">
+        @for (photo of vehiclePhotos(); track photo.id) {
+          <div class="photo-row photo-row--readonly">
+            <app-file-field
+              label="Photo"
+              [preview]="true"
+              [previewSrc]="photo.src"
+              [previewAlt]="photo.label + ' photo'"
+              [previewName]="photo.label"
+              [previewMeta]="photo.meta"
+            />
+          </div>
+        } @empty {
+          <p class="section-hint">No photos on this vehicle.</p>
+        }
+      </div>
+    </app-capsule>
   }
 
   @if (errorMessage(); as error) {

@@ -160,6 +160,16 @@
   --nav-button-icon-size: 100%;
 }
 
+.report-actions {
+  --pill-padding: calc(6 * var(--u));
+}
+
+.history-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger, #c0392b);
+}
+
 /* Page sections */
 .section {
   display: flex;

@@ -2,4 +2,6 @@
   [row]="row()"
   [expanded]="expanded()"
   (rowClick)="rowClick.emit(damage())"
-/>
+>
+  <ng-content />
+</app-expandable-row>

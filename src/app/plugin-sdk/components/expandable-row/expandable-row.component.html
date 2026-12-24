@@ -49,6 +49,7 @@
           @if (row().statusLabel) {
             <span class="status-label">{{ row().statusLabel }}</span>
           }
+          <div class="row-actions" (click)="$event.stopPropagation()"><ng-content /></div>
         </div>
 
         @if (images().length > 0) {

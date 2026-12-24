@@ -1,4 +1,13 @@
-import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   FormBuilder,
@@ -25,12 +34,18 @@ import type {
   DraftReportDto,
   DraftReportGetDto,
   InspectionPerimeter,
+  ReportDamage,
+  ReportInspection,
+  ReportUpdateDto,
 } from '../../../../models/models';
 import { FleetDataService } from '../../fleet-data.service';
 import {
   ReportDraftsDataService,
   type ReportDraftKind,
 } from '../../report-drafts/report-drafts-data.service';
+import { InspectionReportsDataService } from '../../feeds/inspection-reports-data.service';
+import { DamageReportsDataService } from '../../feeds/damage-reports-data.service';
+import { formatFileSize } from '../../utils/format-file-size';
 
 type ReportFormControls = {
   title: FormControl<string>;
@@ -54,6 +69,8 @@ type PhotoState = {
 
 type PendingDelete = {
   item: string | null;
+  title?: string;
+  confirmLabel?: string;
   run: () => void;
 };
 
@@ -83,9 +100,13 @@ type PendingDelete = {
 })
 export class ReportFormComponent implements OnInit, OnDestroy {
   readonly kind = input.required<ReportDraftKind>();
-  readonly draftIdInput = input<string>('', { alias: 'draftId' });
+  readonly entryId = input<string>('');
+  readonly mode = signal<'add' | 'draft' | 'report'>('add');
+  readonly modeChange = output<'add' | 'draft' | 'report'>();
 
   private readonly drafts = inject(ReportDraftsDataService);
+  private readonly inspectionReports = inject(InspectionReportsDataService);
+  private readonly damageReports = inject(DamageReportsDataService);
   private readonly fleet = inject(FleetDataService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -110,6 +131,38 @@ export class ReportFormComponent implements OnInit, OnDestroy {
   readonly saveState = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
   readonly errorMessage = signal<string | null>(null);
   protected readonly pendingDelete = signal<PendingDelete | null>(null);
+  private readonly reportData = signal<ReportInspection | ReportDamage | null>(null);
+
+  protected readonly reportVehicleLabel = computed(() => {
+    const vehicle = this.reportData()?.vehicle;
+    const label = [vehicle?.licensePlate, vehicle?.vin]
+      .filter((value): value is string => Boolean(value))
+      .join(' · ');
+    return label || '—';
+  });
+
+  protected readonly reportPhotos = computed(() => {
+    const report = this.reportData();
+    if (!report) {
+      return [];
+    }
+    return (report.images ?? []).map((image) => ({
+      perimeter: image.inspectionPerimeter,
+      src:
+        this.kind() === 'inspection'
+          ? (this.inspectionReports.photoUrl(image.id) ?? image.path)
+          : (this.damageReports.photoUrl(image.id) ?? image.path),
+      meta: this.reportPhotoMeta(image.id),
+    }));
+  });
+
+  private reportPhotoMeta(imageId: string): string {
+    const size =
+      this.kind() === 'inspection'
+        ? this.inspectionReports.photoSize(imageId)
+        : this.damageReports.photoSize(imageId);
+    return size == null ? 'Report photo' : `Report photo · ${formatFileSize(size)}`;
+  }
 
   readonly statusOptions = computed<readonly SelectOption[]>(() =>
     this.kind() === 'damage'
@@ -184,7 +237,7 @@ export class ReportFormComponent implements OnInit, OnDestroy {
     this.formRevision();
     this.photoRevision();
     this.uploadProgress();
-    return this.form.valid && this.photosComplete();
+    return this.form.valid && this.photosComplete() && !this.deletingDraft();
   }
 
   protected hasDraft(): boolean {
@@ -205,7 +258,7 @@ export class ReportFormComponent implements OnInit, OnDestroy {
     }
     this.drafts.loadedDraftImageSizes();
     const bytes = this.drafts.draftImageSize(this.kind(), this.draftId, imageId);
-    return bytes == null ? null : formatKilobytes(bytes);
+    return bytes == null ? null : formatFileSize(bytes);
   }
 
   protected photoPreviewVisible(photo: FormGroup<PhotoFormControls>): boolean {
@@ -232,7 +285,7 @@ export class ReportFormComponent implements OnInit, OnDestroy {
       return size;
     }
     const file = photo.controls.file.value;
-    return file ? formatKilobytes(file.size) : null;
+    return file ? formatFileSize(file.size) : null;
   }
 
   protected photoPreviewUploading(photo: FormGroup<PhotoFormControls>): boolean {
@@ -304,6 +357,11 @@ export class ReportFormComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.mode() === 'report') {
+      await this.saveReport();
+      return;
+    }
+
     this.saving.set(true);
     this.errorMessage.set(null);
 
@@ -358,8 +416,43 @@ export class ReportFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  protected requestDeleteDraft(): void {
+  protected deleteReport(): void {
+    const report = this.reportData();
+    if (!report || this.deletingDraft()) {
+      return;
+    }
+
+    this.deletingDraft.set(true);
+    this.errorMessage.set(null);
+    const request =
+      this.kind() === 'inspection'
+        ? this.inspectionReports.deleteReport(report.id)
+        : this.damageReports.deleteDamage(report.id);
+    request.subscribe({
+      next: () => {
+        this.deletingDraft.set(false);
+        this.goBack(report.vehicle?.vehicleId ?? null);
+      },
+      error: (error) => {
+        this.deletingDraft.set(false);
+        this.saveState.set('error');
+        this.errorMessage.set(this.errorText(error));
+      },
+    });
+  }
+
+  protected requestDelete(): void {
     const title = this.form.controls.title.value.trim();
+    if (this.mode() === 'report') {
+      const reportKind = this.kind() === 'damage' ? 'damage' : 'inspection';
+      this.pendingDelete.set({
+        item: title || null,
+        title: `Delete ${reportKind} report`,
+        confirmLabel: 'Delete report',
+        run: () => this.deleteReport(),
+      });
+      return;
+    }
     this.pendingDelete.set({ item: title || null, run: () => this.deleteDraft() });
   }
 
@@ -382,14 +475,23 @@ export class ReportFormComponent implements OnInit, OnDestroy {
 
   private async initDraft(): Promise<void> {
     this.loading.set(true);
-    const resumeId = this.draftIdInput();
-    if (resumeId) {
+    const entryId = this.entryId();
+    if (entryId) {
       try {
-        const draft = await firstValueFrom(this.drafts.getDraft(this.kind(), resumeId));
-        this.draftId = draft.id;
-        this.patchDraftForm(draft);
-        this.loadDraftPhotos(draft);
-        this.subscribeAutosave();
+        try {
+          const draft = await firstValueFrom(this.drafts.getDraft(this.kind(), entryId));
+          this.mode.set('draft');
+          this.modeChange.emit('draft');
+          this.draftId = draft.id;
+          this.patchDraftForm(draft);
+          this.loadDraftPhotos(draft);
+          this.subscribeAutosave();
+        } catch (error) {
+          if (!(error instanceof HttpErrorResponse) || error.status !== 404) {
+            throw error;
+          }
+          await this.loadReport(entryId);
+        }
       } catch (error) {
         this.saveState.set('error');
         this.errorMessage.set(this.errorText(error));
@@ -401,6 +503,75 @@ export class ReportFormComponent implements OnInit, OnDestroy {
 
     this.subscribeAutosave();
     this.loading.set(false);
+  }
+
+  private async saveReport(): Promise<void> {
+    const report = this.reportData();
+    if (!report) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.errorMessage.set(null);
+    this.saveState.set('saving');
+
+    const value = this.form.getRawValue();
+    const patch: ReportUpdateDto = {
+      title: value.title.trim(),
+      description: value.description.trim(),
+      status: value.status,
+    };
+
+    try {
+      await firstValueFrom(
+        this.kind() === 'inspection'
+          ? this.inspectionReports.updateReport(report.id, patch)
+          : this.damageReports.updateDamage(report.id, patch),
+      );
+      this.saveState.set('saved');
+      this.goBack(report.vehicle?.vehicleId ?? null);
+    } catch (error) {
+      this.saveState.set('error');
+      this.errorMessage.set(this.errorText(error));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private async loadReport(id: string): Promise<void> {
+    const report =
+      this.kind() === 'inspection'
+        ? await firstValueFrom(this.inspectionReports.getReport(id))
+        : await firstValueFrom(this.damageReports.getReport(id));
+    this.reportData.set(report);
+    this.mode.set('report');
+    this.modeChange.emit('report');
+    this.patchReportForm(report);
+    this.form.controls.vehicleId.disable();
+  }
+
+  private patchReportForm(report: ReportInspection | ReportDamage): void {
+    this.form.patchValue(
+      {
+        title: report.title ?? '',
+        description: report.description ?? '',
+        status: report.status ?? '',
+        vehicleId: report.vehicle?.vehicleId ?? '',
+      },
+      { emitEvent: false },
+    );
+  }
+
+  private goBack(vehicleId: string | null): void {
+    if (!vehicleId) {
+      void this.router.navigate(['/plugins', 'fleet']);
+      return;
+    }
+    void this.router.navigate(['/plugins', 'fleet', 'vehicle', vehicleId], {
+      queryParams: {
+        history: this.kind() === 'damage' ? 'damages' : 'inspections',
+      },
+    });
   }
 
   private ensureDraft(): Promise<string | null> {
@@ -677,11 +848,11 @@ export class ReportFormComponent implements OnInit, OnDestroy {
     return 'The request failed. Check that the backend is running.';
   }
 
-  private perimeterLabel(perimeter: string): string {
+  protected perimeterLabel(perimeter: string | null): string {
+    if (!perimeter) {
+      return '—';
+    }
     return this.perimeterOptions.find((option) => option.value === perimeter)?.label ?? perimeter;
   }
 }
 
-function formatKilobytes(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}

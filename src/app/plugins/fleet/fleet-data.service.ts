@@ -44,6 +44,7 @@ export class FleetDataService implements OnDestroy {
   private readonly imageStores = new Map<string, LazyDataStore<string>>();
   private readonly draftImageUrls = signal<ReadonlyMap<string, string>>(new Map());
   private readonly draftImageSizes = signal<ReadonlyMap<string, number>>(new Map());
+  private readonly profileImageSizes = signal<ReadonlyMap<string, number>>(new Map());
   private readonly draftImageRequests = new Map<string, Unsubscribable>();
   private readonly imageObjectUrls = new Map<string, string>();
   private readonly imageIds = signal<readonly string[]>([]);
@@ -158,6 +159,14 @@ export class FleetDataService implements OnDestroy {
 
   draftImageSize(draftId: string, imageId: string): number | null {
     return this.draftImageSizes().get(`${draftId}:${imageId}`) ?? null;
+  }
+
+  profileImageUrl(imageId: string): string | null {
+    return this.imageStores.get(imageId)?.data() ?? null;
+  }
+
+  profileImageSize(imageId: string): number | null {
+    return this.profileImageSizes().get(imageId) ?? null;
   }
 
   ngOnDestroy(): void {
@@ -343,6 +352,9 @@ export class FleetDataService implements OnDestroy {
       .get(`/api/image/profile/raw/${id}`, { responseType: 'blob' })
       .pipe(
         timeout(IMAGE_LOAD_TIMEOUT_MS),
+        tap((blob) =>
+          this.profileImageSizes.update((current) => new Map(current).set(id, blob.size)),
+        ),
         map((blob) => this.toObjectUrl(id, blob)),
       );
   }
