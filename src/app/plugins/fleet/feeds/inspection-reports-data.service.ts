@@ -2,7 +2,7 @@ import {computed, effect, inject, OnDestroy, Service, signal} from '@angular/cor
 import {LazyDataStore} from '../../../plugin-sdk';
 import type {ReportInspection} from '../../../models/models';
 import {HttpClient} from '@angular/common/http';
-import {map, Subscribable, Unsubscribable} from 'rxjs';
+import {map, Subscribable, tap, Unsubscribable} from 'rxjs';
 import {ProcessedInspectionReport} from '../../../models/inspection-feed';
 
 
@@ -79,6 +79,29 @@ export class InspectionReportsDataService implements OnDestroy {
 
   refresh(): Unsubscribable {
     return this.store.refresh();
+  }
+
+  deleteReport(id: string): Subscribable<void> {
+    return this.http.delete<void>(`/api/report/${id}`).pipe(
+      tap(() => {
+        const report = this.reports().find((item) => item.id === id);
+        const removedImages = new Set((report?.images ?? []).map((image) => image.id));
+        if (removedImages.size > 0) {
+          const urls = new Map(this.imageUrls());
+          for (const imageId of removedImages) {
+            const url = this.imageObjectUrls.get(imageId);
+            if (url) {
+              URL.revokeObjectURL(url);
+            }
+            this.imageObjectUrls.delete(imageId);
+            this.requestedImages.delete(imageId);
+            urls.delete(imageId);
+          }
+          this.imageUrls.set(urls);
+        }
+        this.store.set(this.reports().filter((item) => item.id !== id));
+      }),
+    );
   }
 
   private fetchReports(): Subscribable<readonly ReportInspection[]> {

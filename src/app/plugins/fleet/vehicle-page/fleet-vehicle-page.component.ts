@@ -9,7 +9,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import {
   AnimateOnChangeDirective,
   CapabilityRegistryService,
@@ -28,6 +30,8 @@ import {
 } from '../../../plugin-sdk';
 import type { DamageItem } from '../../../plugin-sdk';
 import { FleetDataService } from '../fleet-data.service';
+import { InspectionReportsDataService } from '../feeds/inspection-reports-data.service';
+import { ReportDraftsDataService } from '../report-drafts/report-drafts-data.service';
 import { DamageRowComponent } from '../components/damage-row/damage-row.component';
 import {
   INSPECTION_REPORT_FEED_CAPABILITY,
@@ -62,11 +66,18 @@ export class FleetVehiclePageComponent {
   readonly vehicleId = input.required<string>();
 
   private readonly data = inject(FleetDataService);
+  private readonly drafts = inject(ReportDraftsDataService);
+  private readonly inspectionReports = inject(InspectionReportsDataService);
   private readonly capabilities = inject(CapabilityRegistryService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly deleting = signal(false);
   readonly confirmingDelete = signal(false);
+  readonly creatingInspection = signal(false);
+  readonly actionError = signal<string | null>(null);
+  readonly deletingInspectionId = signal<string | null>(null);
+  readonly pendingInspectionDelete = signal<ProcessedInspectionReport | null>(null);
+  readonly historyError = signal<string | null>(null);
 
   // VEHICLE
   readonly loading = this.data.loadingVanPage;
@@ -212,6 +223,40 @@ export class FleetVehiclePageComponent {
     }
   }
 
+  protected requestDeleteInspection(inspection: ProcessedInspectionReport): void {
+    if (this.deletingInspectionId()) {
+      return;
+    }
+    this.pendingInspectionDelete.set(inspection);
+  }
+
+  protected cancelDeleteInspection(): void {
+    this.pendingInspectionDelete.set(null);
+  }
+
+  protected confirmDeleteInspection(): void {
+    const inspection = this.pendingInspectionDelete();
+    this.pendingInspectionDelete.set(null);
+    if (!inspection) {
+      return;
+    }
+    const id = inspection.report.id;
+    this.deletingInspectionId.set(id);
+    this.historyError.set(null);
+    this.inspectionReports.deleteReport(id).subscribe({
+      next: () => {
+        this.deletingInspectionId.set(null);
+        if (this.inspectionExpendedId() === id) {
+          this.inspectionExpendedId.set(null);
+        }
+      },
+      error: (error) => {
+        this.deletingInspectionId.set(null);
+        this.historyError.set(this.errorText(error));
+      },
+    });
+  }
+
   confirmDelete(): void {
     this.confirmingDelete.set(false);
     this.deleteVehicle();
@@ -219,6 +264,27 @@ export class FleetVehiclePageComponent {
 
   cancelDelete(): void {
     this.confirmingDelete.set(false);
+  }
+
+  protected async addInspection(): Promise<void> {
+    if (this.creatingInspection()) {
+      return;
+    }
+    this.creatingInspection.set(true);
+    this.actionError.set(null);
+    try {
+      const draft = await firstValueFrom(
+        this.drafts.createDraft('inspection', {
+          vehicleId: this.vehicleId(),
+          status: 'InProgress',
+        }),
+      );
+      await this.router.navigate(['/plugins/fleet/inspection-add', draft.id]);
+    } catch (error) {
+      this.actionError.set(this.errorText(error));
+    } finally {
+      this.creatingInspection.set(false);
+    }
   }
 
   protected async showQr(): Promise<void> {
@@ -423,6 +489,20 @@ export class FleetVehiclePageComponent {
       next: () => void this.router.navigate(['/plugins', 'fleet']),
       error: () => this.deleting.set(false),
     });
+  }
+
+  private errorText(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const message = (error.error as { message?: unknown } | null)?.message;
+      if (typeof message === 'string' && message.trim()) {
+        return message;
+      }
+      return error.message;
+    }
+    if (error instanceof Error) {
+      return error.message;
+    }
+    return 'The request failed. Check that the backend is running.';
   }
 
   parseDate(date: number | null): string {

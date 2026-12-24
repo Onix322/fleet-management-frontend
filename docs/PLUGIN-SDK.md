@@ -205,7 +205,9 @@ const flow: FlowDefinition = {
 };
 ```
 
-Render it from a page: `<app-flow-runner [flow]="flow" />`.
+Render it from a page: `<app-flow-runner [flow]="flow" />`. Flow entry points
+and the runner page are phone-only in the fleet plugin; desktop visitors see a
+notice instead of the runner.
 
 Step kinds:
 
@@ -218,9 +220,14 @@ Step kinds:
   `previousImageId`. A target with `multiple: true` accepts several photos
   (bounded by `minPhotos`/`maxPhotos`) on the same target id until the user
   continues to the next step.
-- `review` – optional summary rows, photo grid for `photosFrom`, generic form
+- `review` – optional summary rows, media carousel for `photosFrom`, generic form
   fields (text inputs or selects via `options`) with optional required
   validation, plus finish/cancel actions.
+
+A saved session can be restored through `FlowPersistence.resume()`. It returns
+a generic `FlowResumeState` (`stepId`, `targetIndex`, `context`, `values` and
+ready `photos` with `imageId`/`previewUrl`) or `null` to start fresh. The runner
+shows a restoring state, applies the saved state, then enters the resumed step.
 
 Adding a step is just adding an entry. For example, add a `scan` or `review`
 step for mileage, or a second `photo` step with

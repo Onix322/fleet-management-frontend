@@ -14,6 +14,8 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CapsuleComponent } from '../components/capsule/capsule.component';
 import { ImageComponent } from '../components/image/image.component';
 import { InputFieldComponent } from '../components/input-field/input-field.component';
+import { LoadingComponent } from '../components/loading/loading.component';
+import { MediaCarouselComponent } from '../components/media-carousel/media-carousel.component';
 import { NavButtonComponent } from '../components/nav-button/nav-button.component';
 import { PillComponent } from '../components/pill/pill.component';
 import { SelectFieldComponent } from '../components/select-field/select-field.component';
@@ -25,6 +27,7 @@ import type {
   FlowPhotoStep,
   FlowPhotoTarget,
   FlowReviewStep,
+  FlowResumeState,
   FlowScanStep,
   FlowStep,
   FlowSuccessAction,
@@ -38,6 +41,7 @@ interface ShotState {
   imageId?: string;
   error?: string;
   progress?: number;
+  ownedPreview?: boolean;
 }
 
 interface TargetShot {
@@ -139,6 +143,8 @@ const SHARPNESS_MAX_EDGE = 320;
     CapsuleComponent,
     ImageComponent,
     InputFieldComponent,
+    LoadingComponent,
+    MediaCarouselComponent,
     NavButtonComponent,
     PillComponent,
     ReactiveFormsModule,
@@ -181,6 +187,8 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
   readonly cancelling = signal(false);
   readonly capturing = signal(false);
   readonly completed = signal(false);
+  readonly restoring = signal(false);
+  readonly restoreError = signal<string | null>(null);
   readonly scanStatus = signal('Point the camera at the QR');
   readonly scanSuccess = signal<string | null>(null);
   readonly photoPreview = signal<PhotoPreviewState | null>(null);
@@ -290,6 +298,16 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
     return tiles;
   });
 
+  readonly reviewCarouselTiles = computed<
+    readonly (ReviewTile & { shot: ShotState })[]
+  >(() => this.reviewTiles().filter((tile): tile is ReviewTile & { shot: ShotState } => tile.shot !== null));
+  readonly reviewCarouselItems = computed(() =>
+    this.reviewCarouselTiles().map((tile) => tile.shot.previewUrl),
+  );
+  readonly reviewCarouselLabels = computed(() =>
+    this.reviewCarouselTiles().map((tile) => tile.label),
+  );
+
   private mediaStream: MediaStream | null = null;
   private cameraRequest: Promise<void> | null = null;
   private qrTimer: ReturnType<typeof setInterval> | null = null;
@@ -343,17 +361,27 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    this.requestFullscreen();
+    const resume = this.flow().persistence.resume;
+    if (resume) {
+      this.restoring.set(true);
+      void this.restoreAndEnter(resume);
+      return;
+    }
     this.enterStep(0);
   }
 
   ngOnDestroy(): void {
     document.body.style.overflow = this.previousBodyOverflow;
+    this.exitFullscreen();
     this.stopCamera();
     this.clearTimer(this.nextStepTimer);
     this.clearTimer(this.scanConfirmTimer);
     this.clearTimer(this.redirectTimer);
     for (const shot of this.shots().values()) {
-      URL.revokeObjectURL(shot.previewUrl);
+      if (shot.ownedPreview !== false) {
+        URL.revokeObjectURL(shot.previewUrl);
+      }
     }
     const preview = this.photoPreview();
     if (preview?.owned) {
@@ -461,30 +489,34 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
     if (!step || !target?.multiple || !this.currentCanContinue()) {
       return;
     }
-    const position = step.targets.findIndex((item) => item.id === target.id);
     this.retakeShotIndex = null;
     this.error.set(null);
-    if (position >= 0 && position < step.targets.length - 1) {
-      this.targetIndex.set(position + 1);
+    const nextTarget = this.nextIncompleteTargetIndex(step);
+    if (nextTarget != null) {
+      this.targetIndex.set(nextTarget);
       return;
     }
     this.enterStep(this.stepIndex() + 1);
   }
 
   protected chooseFile(): void {
+    this.requestFullscreen();
     this.fileInputRef()?.nativeElement.click();
   }
 
   protected submitManual(event: Event): void {
     event.preventDefault();
+    this.requestFullscreen();
     void this.useCode(this.scanControl.value);
   }
 
   protected submitCode(): void {
+    this.requestFullscreen();
     void this.useCode(this.scanControl.value);
   }
 
   protected async capture(): Promise<void> {
+    this.requestFullscreen();
     const step = this.currentPhotoStep();
     const target = this.currentTarget();
     const video = this.videoRef()?.nativeElement;
@@ -603,6 +635,14 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
     }
   }
 
+  protected requestReviewRetake(index: number): void {
+    const step = this.currentReviewStep();
+    const tile = this.reviewCarouselTiles()[index];
+    if (step?.photosFrom && tile) {
+      this.requestRetake(step.photosFrom, tile.targetIndex, tile.shotIndex);
+    }
+  }
+
   protected requestRetake(stepId: string, targetIndex: number, shotIndex = 0): void {
     const step = this.photoStepById(stepId);
     const target = step?.targets[targetIndex];
@@ -712,6 +752,7 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
       this.captureReviewFields(step);
       await this.flow().persistence.complete(this.values(), this.context());
       this.completed.set(true);
+      this.exitFullscreen();
       this.scheduleSuccessAction();
     } catch (error) {
       this.error.set(this.errorText(error));
@@ -743,10 +784,54 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
 
   protected exit(): void {
     this.clearTimer(this.redirectTimer);
+    this.exitFullscreen();
     const onExit = this.flow().onExit;
     if (onExit) {
       onExit();
     }
+  }
+
+  private requestFullscreen(): void {
+    if (typeof document === 'undefined' || document.fullscreenElement) {
+      return;
+    }
+    const root = document.documentElement;
+    if (typeof root.requestFullscreen !== 'function') {
+      return;
+    }
+    try {
+      const result = root.requestFullscreen({ navigationUI: 'hide' });
+      if (result && typeof result.catch === 'function') {
+        void result.catch(() => this.requestPlainFullscreen(root));
+      }
+    } catch {
+      this.requestPlainFullscreen(root);
+    }
+  }
+
+  private requestPlainFullscreen(root: HTMLElement): void {
+    if (document.fullscreenElement || typeof root.requestFullscreen !== 'function') {
+      return;
+    }
+    try {
+      const result = root.requestFullscreen();
+      if (result && typeof result.catch === 'function') {
+        void result.catch(() => undefined);
+      }
+    } catch {
+      // Fullscreen is best-effort; the flow still works without it.
+    }
+  }
+
+  private exitFullscreen(): void {
+    if (
+      typeof document === 'undefined' ||
+      !document.fullscreenElement ||
+      typeof document.exitFullscreen !== 'function'
+    ) {
+      return;
+    }
+    void document.exitFullscreen().catch(() => undefined);
   }
 
   protected successMessage(): string {
@@ -925,6 +1010,57 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
     }
   }
 
+  private async restoreAndEnter(
+    resume: () => Promise<FlowResumeState | null>,
+  ): Promise<void> {
+    try {
+      const state = await resume();
+      if (!state) {
+        this.enterStep(0);
+        return;
+      }
+      this.applyResumeState(state);
+      const startIndex = state.stepId
+        ? this.flow().steps.findIndex((step) => step.id === state.stepId)
+        : 0;
+      this.enterStep(startIndex >= 0 ? startIndex : 0);
+      if (state.targetIndex != null && this.currentStep()?.kind === 'photo') {
+        this.targetIndex.set(state.targetIndex);
+      }
+    } catch (error) {
+      this.restoreError.set(this.errorText(error));
+    } finally {
+      this.restoring.set(false);
+    }
+  }
+
+  private applyResumeState(state: FlowResumeState): void {
+    if (state.context) {
+      this.context.update((current) => ({ ...current, ...state.context }));
+    }
+    if (state.values) {
+      this.values.update((current) => ({ ...current, ...state.values }));
+    }
+    const photos = state.photos ?? [];
+    if (photos.length === 0) {
+      return;
+    }
+    this.shots.update((current) => {
+      const next = new Map(current);
+      for (const photo of photos) {
+        const key = this.shotKey(photo.stepId, photo.targetId, photo.shotIndex ?? 0);
+        next.set(key, {
+          status: 'ready',
+          previewUrl: photo.previewUrl,
+          imageId: photo.imageId,
+          progress: 100,
+          ownedPreview: false,
+        });
+      }
+      return next;
+    });
+  }
+
   private enterScan(step: FlowScanStep): void {
     this.scanSuccess.set(null);
     this.scanControl.setValue('');
@@ -1045,7 +1181,7 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
 
   private acceptPhoto(stepId: string, targetId: string, shotIndex: number, file: File): void {
     const previous = this.shotFor(stepId, targetId, shotIndex);
-    if (previous?.previewUrl) {
+    if (previous?.previewUrl && previous.ownedPreview !== false) {
       URL.revokeObjectURL(previous.previewUrl);
     }
     const previewUrl = URL.createObjectURL(file);
@@ -1055,6 +1191,7 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
         previewUrl,
         imageId: previous?.imageId,
         progress: 0,
+        ownedPreview: true,
       }),
     );
     this.error.set(null);
@@ -1099,6 +1236,7 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
           previewUrl,
           imageId: image.id,
           progress: 100,
+          ownedPreview: true,
         });
         this.afterUploadReady(stepId, targetId);
       } catch (error) {
@@ -1136,19 +1274,24 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
     if (position < 0 || position !== this.targetIndex()) {
       return;
     }
-    const target = step.targets[position];
-    if (target?.multiple) {
+    if (step.targets[position]?.multiple) {
       return;
     }
-    if (position < step.targets.length - 1) {
-      this.targetIndex.set(position + 1);
+    const nextTarget = this.nextIncompleteTargetIndex(step);
+    if (nextTarget != null) {
+      this.targetIndex.set(nextTarget);
       return;
     }
     const stepIndex = this.stepIndex();
     this.clearTimer(this.nextStepTimer);
     this.nextStepTimer = setTimeout(() => {
       this.nextStepTimer = null;
-      if (this.stepIndex() === stepIndex && !this.photoPreview() && !this.completed()) {
+      if (
+        this.stepIndex() === stepIndex &&
+        !this.photoPreview() &&
+        !this.completed() &&
+        this.nextIncompleteTargetIndex(step) == null
+      ) {
         this.enterStep(stepIndex + 1);
       }
     }, 450);
@@ -1216,6 +1359,28 @@ export class FlowRunnerComponent implements OnInit, OnDestroy {
       }
     }
     return entries.sort((first, second) => first.index - second.index);
+  }
+
+  private nextIncompleteTargetIndex(step: FlowPhotoStep): number | null {
+    for (let index = 0; index < step.targets.length; index++) {
+      const target = step.targets[index];
+      if (!target) {
+        continue;
+      }
+      if (target.multiple) {
+        const ready = this.targetShots(step.id, target.id).filter(
+          (entry) => entry.shot.status === 'ready',
+        ).length;
+        if (ready < (target.minPhotos ?? 1)) {
+          return index;
+        }
+        continue;
+      }
+      if (this.shots().get(this.shotKey(step.id, target.id, 0))?.status !== 'ready') {
+        return index;
+      }
+    }
+    return null;
   }
 
   private nextShotIndex(

@@ -1,4 +1,18 @@
-@if (completed()) {
+@if (restoring()) {
+  <section class="restore-shell">
+    <app-loading message="Restoring session…" />
+  </section>
+} @else if (restoreError(); as message) {
+  <section class="success-shell">
+    <h1>Could not resume session</h1>
+    <p>{{ message }}</p>
+    <div class="success-actions">
+      <app-pill class="secondary-pill">
+        <app-nav-button icon="assets/img/close.png" label="Back to Fleet" (pressed)="exit()" />
+      </app-pill>
+    </div>
+  </section>
+} @else if (completed()) {
   @if (flow().success; as success) {
     <section class="success-shell">
       <span class="success-mark">✓</span>
@@ -346,29 +360,16 @@
             </div>
           }
         }
-        @if (step.photosFrom) {
-          <div class="photo-grid">
-            @for (tile of reviewTiles(); track tile.key) {
-              <button
-                type="button"
-                class="photo-tile"
-                [disabled]="tile.shot?.status === 'uploading'"
-                (click)="requestRetake(step.photosFrom, tile.targetIndex, tile.shotIndex)"
-              >
-                @if (tile.shot) {
-                  <app-image
-                    class="thumb-image"
-                    [src]="tile.shot.previewUrl"
-                    [alt]="tile.label"
-                    [preview]="false"
-                    [fit]="'cover'"
-                    [loading]="'eager'"
-                  />
-                }
-                <span>{{ tile.label }}</span>
-              </button>
-            }
-          </div>
+        @if (step.photosFrom && reviewCarouselItems().length) {
+          <app-media-carousel
+            [items]="reviewCarouselItems()"
+            [labels]="reviewCarouselLabels()"
+            [interactive]="true"
+            [preview]="false"
+            [compact]="true"
+            label="Inspection photos"
+            (itemPressed)="requestReviewRetake($event)"
+          />
         }
       </app-capsule>
 

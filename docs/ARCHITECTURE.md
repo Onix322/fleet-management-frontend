@@ -416,7 +416,8 @@ app.
   `AnimatedNumberComponent`, `AnimateOnChangeDirective`, `ImageComponent`,
   `MediaCarouselComponent`, `ConfirmDialogComponent`
 - **Flows**: `FlowRunnerComponent` — generic camera-first multi-step sessions
-  (scan, photo, review) driven by `FlowDefinition` and `FlowPersistence`
+  (scan, photo, review) driven by `FlowDefinition`, `FlowPersistence` and
+  optional `FlowResumeState` restoration
 - **Rows/theme**: `CapsuleComponent`, `RowComponent`, `ExpandableRowComponent`,
   `StatItemComponent`, `HeroComponent`, `PillComponent`
 - **Forms**: `InputFieldComponent`, `SelectFieldComponent`, `FileFieldComponent`

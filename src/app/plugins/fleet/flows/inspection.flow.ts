@@ -1,7 +1,14 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import type { FlowDefinition, FlowReviewStep, FlowValues } from '../../../plugin-sdk';
+import type {
+  FlowDefinition,
+  FlowInitialPhoto,
+  FlowReviewStep,
+  FlowResumeState,
+  FlowValues,
+} from '../../../plugin-sdk';
 import type { InspectionPerimeter, VanPageDto } from '../../../models/models';
 import type { FleetDataService } from '../fleet-data.service';
 import type { ReportDraftsDataService } from '../report-drafts/report-drafts-data.service';
@@ -27,13 +34,22 @@ export interface InspectionFlowDeps {
   fleet: FleetDataService;
   drafts: ReportDraftsDataService;
   router: Router;
+  location: Location;
+  initialDraftId?: string;
 }
 
 /** Reusable flow definition for a camera-first vehicle inspection. */
-export function createInspectionFlow({ fleet, drafts, router }: InspectionFlowDeps): FlowDefinition {
+export function createInspectionFlow({
+  fleet,
+  drafts,
+  router,
+  location,
+  initialDraftId,
+}: InspectionFlowDeps): FlowDefinition {
   let draftId: string | null = null;
   let title = '';
   let vehicle: VanPageDto | null = null;
+  let cancelled = false;
 
   const openVehicle = (): void => {
     if (!vehicle) {
@@ -66,6 +82,41 @@ export function createInspectionFlow({ fleet, drafts, router }: InspectionFlowDe
       subtitle: vehicle?.vin,
       statusLabel: 'Completed',
     }),
+  };
+
+  const resumeDraft = async (id: string): Promise<FlowResumeState | null> => {
+    const draft = await firstValueFrom(drafts.getDraft('inspection', id));
+    if (!draft.vehicleId) {
+      return null;
+    }
+    const found = await firstValueFrom(fleet.getVanPage(draft.vehicleId));
+    vehicle = found;
+    draftId = draft.id;
+    title = draft.title?.trim() || `Inspection ${found.licensePlate} ${currentDate()}`;
+
+    const photos: FlowInitialPhoto[] = [];
+    for (const image of draft.images ?? []) {
+      const previewUrl = await drafts.loadDraftImageUrl('inspection', draft.id, image.id);
+      if (previewUrl) {
+        photos.push({
+          stepId: 'photos',
+          targetId: image.inspectionPerimeter,
+          imageId: image.id,
+          previewUrl,
+        });
+      }
+    }
+
+    const captured = new Set(photos.map((photo) => photo.targetId));
+    const missingIndex = PERIMETERS.findIndex((perimeter) => !captured.has(perimeter.id));
+    const context = { vehicle: found, draftId: draft.id, title } satisfies InspectionContext;
+    const values: FlowValues = {
+      [reviewStep.id]: { notes: draft.description ?? '' },
+    };
+    if (missingIndex < 0) {
+      return { stepId: reviewStep.id, context, values, photos };
+    }
+    return { stepId: 'photos', targetIndex: missingIndex, context, values, photos };
   };
 
   return {
@@ -112,6 +163,7 @@ export function createInspectionFlow({ fleet, drafts, router }: InspectionFlowDe
       reviewStep,
     ],
     persistence: {
+      resume: initialDraftId ? () => resumeDraft(initialDraftId) : undefined,
       uploadPhoto: async (stepId, targetId, file, previousImageId, onProgress) => {
         if (!draftId) {
           throw new Error('The inspection draft is not ready.');
@@ -152,9 +204,11 @@ export function createInspectionFlow({ fleet, drafts, router }: InspectionFlowDe
       },
       cancel: async () => {
         if (!draftId) {
+          cancelled = true;
           return;
         }
         await firstValueFrom(drafts.deleteDraft('inspection', draftId));
+        cancelled = true;
       },
     },
     success: {
@@ -182,7 +236,11 @@ export function createInspectionFlow({ fleet, drafts, router }: InspectionFlowDe
       autoAction: openVehicle,
     },
     onExit: () => {
-      void router.navigate(['/plugins', 'fleet']);
+      if (cancelled) {
+        void router.navigate(['/plugins', 'fleet']);
+        return;
+      }
+      location.back();
     },
   };
 }

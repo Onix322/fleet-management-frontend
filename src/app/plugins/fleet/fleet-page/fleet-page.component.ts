@@ -11,6 +11,7 @@ import {
 import type {VanGetAllDto} from '../../../models/models';
 import {VehicleRowComponent} from '../components/vehicle-row/vehicle-row.component';
 import {FleetDataService} from '../fleet-data.service';
+import {injectIsPhone} from '../phone-viewport';
 
 @Component({
   selector: 'app-fleet-page',
@@ -33,6 +34,7 @@ export class FleetPageComponent {
   private readonly router = inject(Router);
 
   readonly addLink: string = "/plugins/fleet/vehicle-add";
+  protected readonly isPhone = injectIsPhone();
 
   readonly loading = this.data.loadingVans;
   readonly dataVersion = this.data.version;
