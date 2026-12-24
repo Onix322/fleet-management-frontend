@@ -63,6 +63,10 @@
   border-radius: var(--radius-thumb);
 }
 
+.photo-row--readonly {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .photo-remove {
   --pill-padding: 0;
   --pill-radius: var(--radius-circle);

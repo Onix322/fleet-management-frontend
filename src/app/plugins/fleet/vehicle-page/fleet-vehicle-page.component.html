@@ -154,7 +154,7 @@
         <app-nav-button
           icon="assets/img/edit.png"
           label="Edit vehicle"
-          [link]="'/plugins/fleet/vehicle-edit/' + vehicle.id"
+          [link]="'/plugins/fleet/vehicle-add/' + vehicle.id"
         />
         <app-nav-button
           icon="assets/img/delete.png"
@@ -247,11 +247,28 @@
                 [damage]="damage"
                 [expanded]="damageExpendedId() === damage.id"
                 (rowClick)="toggleDamage($event)"
-              />
+              >
+                <app-pill class="report-actions">
+                  <app-nav-button
+                    icon="assets/img/edit.png"
+                    label="Edit damage report"
+                    [link]="'/plugins/fleet/damage-add/' + damage.id"
+                  />
+                  <app-nav-button
+                    icon="assets/img/delete.png"
+                    label="Delete damage report"
+                    [disabled]="deletingDamageId() === damage.id"
+                    (pressed)="requestDeleteDamage(damage)"
+                  />
+                </app-pill>
+              </app-damage-row>
             }
           </div>
         } @else {
           <p class="empty-state">No damages reported for this vehicle.</p>
+        }
+        @if (historyError(); as message) {
+          <p class="history-error" role="alert">{{ message }}</p>
         }
       }
     </div>

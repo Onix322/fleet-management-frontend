@@ -1,6 +1,6 @@
 import {computed, effect, inject, OnDestroy, Service, signal} from '@angular/core';
 import {LazyDataStore} from '../../../plugin-sdk';
-import type {ReportInspection} from '../../../models/models';
+import type {ReportInspection, ReportUpdateDto} from '../../../models/models';
 import {HttpClient} from '@angular/common/http';
 import {map, Subscribable, tap, Unsubscribable} from 'rxjs';
 import {ProcessedInspectionReport} from '../../../models/inspection-feed';
@@ -26,6 +26,7 @@ export class InspectionReportsDataService implements OnDestroy {
 
   /** Object URLs of the raw report photos, keyed by image id. */
   private readonly imageUrls = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly imageSizes = signal<ReadonlyMap<string, number>>(new Map());
   private readonly requestedImages = new Set<string>();
   private readonly imageObjectUrls = new Map<string, string>();
 
@@ -108,6 +109,12 @@ export class InspectionReportsDataService implements OnDestroy {
     return this.http.get<ReportInspection[]>('/api/report/all')
   }
 
+  private loadReportImages(report: ReportInspection): void {
+    for (const image of report.images ?? []) {
+      this.ensureImageLoaded(image.id);
+    }
+  }
+
   private ensureImageLoaded(id: string): void {
     if (!id || this.requestedImages.has(id)) {
       return;
@@ -115,13 +122,14 @@ export class InspectionReportsDataService implements OnDestroy {
 
     this.requestedImages.add(id);
     this.getImageUrl(id).subscribe({
-      next: (url) => {
+      next: ({ url, size }) => {
         const previous = this.imageObjectUrls.get(id);
         if (previous) {
           URL.revokeObjectURL(previous);
         }
         this.imageObjectUrls.set(id, url);
         this.imageUrls.update((urls) => new Map(urls).set(id, url));
+        this.imageSizes.update((sizes) => new Map(sizes).set(id, size));
       },
       error: () => {
         // Let a later render retry a photo that failed to load once.
@@ -130,8 +138,9 @@ export class InspectionReportsDataService implements OnDestroy {
     });
   }
 
-  private getImageUrl(id: string): Subscribable<string> {
-    return this.http.get(`/api/image/report/raw/${id}`, {responseType: 'blob'})
-      .pipe(map(blob => URL.createObjectURL(blob)));
+  private getImageUrl(id: string): Subscribable<{ url: string; size: number }> {
+    return this.http
+      .get(`/api/image/report/raw/${id}`, { responseType: 'blob' })
+      .pipe(map((blob) => ({ url: URL.createObjectURL(blob), size: blob.size })));
   }
 }

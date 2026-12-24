@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { PageHeaderComponent } from '../../../plugin-sdk';
 import { ReportFormComponent } from '../components/report-form/report-form.component';
 import type { ReportDraftKind } from '../report-drafts/report-drafts-data.service';
@@ -10,13 +10,18 @@ import type { ReportDraftKind } from '../report-drafts/report-drafts-data.servic
 })
 export class ReportAddPage {
   readonly kind = input<ReportDraftKind>('damage');
-  readonly draftId = input<string>('');
+  readonly entryId = input<string>('');
+  readonly mode = signal<'add' | 'draft' | 'report'>('add');
 
-  readonly pageTitle = computed(() =>
-    this.kind() === 'damage' ? 'Add damage report' : 'Add inspection report',
-  );
-  readonly pageSubtitle = computed(
-    () =>
-      'Complete the report and finish it to attach it to the vehicle. Fields marked * are required.',
+  readonly pageTitle = computed(() => {
+    if (this.mode() === 'report') {
+      return this.kind() === 'damage' ? 'Edit damage report' : 'Edit inspection report';
+    }
+    return this.kind() === 'damage' ? 'Add damage report' : 'Add inspection report';
+  });
+  readonly pageSubtitle = computed(() =>
+    this.mode() === 'report'
+      ? 'Update the report details and save the changes.'
+      : 'Complete the report and finish it to attach it to the vehicle. Fields marked * are required.',
   );
 }

@@ -1,5 +1,5 @@
 @if (loading()) {
-  <app-loading [message]="'Loading ' + kindLabel() + ' draft...'" />
+  <app-loading [message]="'Loading ' + kindLabel() + (mode() === 'report' ? ' report...' : ' draft...')" />
 } @else {
 <form class="vehicle-form" [formGroup]="form" (ngSubmit)="save()">
   <app-capsule class="form-card">
@@ -10,9 +10,9 @@
       <app-pill orientation="horizontal" class="actions-pill">
         <app-nav-button
           icon="assets/img/delete.png"
-          label="Delete draft"
+          [label]="mode() === 'report' ? 'Delete report' : 'Delete draft'"
           [disabled]="deletingDraft() || saving()"
-          (pressed)="requestDeleteDraft()"
+          (pressed)="requestDelete()"
         />
         @if (kind() === 'inspection' && isPhone()) {
           <app-nav-button
@@ -24,7 +24,7 @@
         }
         <app-nav-button
           icon="assets/img/done.png"
-          [label]="saving() ? 'Saving' : 'Finish'"
+          [label]="saving() ? 'Saving' : (mode() === 'report' ? 'Save' : 'Finish')"
           [disabled]="!canSave() || saving() || deletingDraft()"
           (pressed)="save()"
         />
@@ -40,13 +40,19 @@
         [required]="true"
       />
 
-      <app-select-field
-        label="Vehicle"
-        formControlName="vehicleId"
-        [options]="vehicleOptions()"
-        placeholder="Select vehicle"
-        [required]="true"
-      />
+      @if (mode() === 'report') {
+        <div class="field--wide">
+          <p class="section-hint">Vehicle: {{ reportVehicleLabel() }}</p>
+        </div>
+      } @else {
+        <app-select-field
+          label="Vehicle"
+          formControlName="vehicleId"
+          [options]="vehicleOptions()"
+          placeholder="Select vehicle"
+          [required]="true"
+        />
+      }
 
       <app-select-field
         label="Status"
@@ -64,55 +70,80 @@
     </div>
   </app-capsule>
 
-  <app-capsule class="form-card">
-    <app-section-header title="Photos" [actionButtons]="true">
-      <app-pill class="add-photo-pill">
-        <app-nav-button icon="assets/img/add.png" label="Add image" (pressed)="addPhoto()"/>
-      </app-pill>
-    </app-section-header>
+  @if (mode() === 'report') {
+    <app-capsule class="form-card">
+      <app-section-header title="Photos" />
 
-    <p class="section-hint">
-      Optional photos, one per inspection perimeter.
-    </p>
+      <p class="section-hint">Report photos are kept as submitted.</p>
 
-    <div class="photo-list" [attr.data-revision]="photoRevision()">
-      @for (photo of photos.controls; track photo; let index = $index) {
-        <div class="photo-row" [formGroup]="photo">
-          <app-file-field
-            label="Photo"
-            formControlName="file"
-            accept="image/jpeg,image/png,image/webp"
-            [required]="true"
-            [preview]="photoPreviewVisible(photo)"
-            [previewSrc]="photoPreviewUrl(photo)"
-            [previewAlt]="photoPreviewName(photo)"
-            [previewName]="photoPreviewName(photo)"
-            [previewMeta]="photoPreviewMeta(photo)"
-            [previewUploading]="photoPreviewUploading(photo)"
-          />
-
-          <app-select-field
-            label="Perimeter"
-            formControlName="inspectionPerimeter"
-            [options]="perimeterOptions"
-            placeholder="Select perimeter"
-            [required]="true"
-          />
-
-          <app-pill class="photo-remove">
-            <app-nav-button
-              icon="assets/img/delete.png"
-              label="Remove photo"
-              [disabled]="!canRemovePhoto(photo)"
-              (pressed)="requestRemovePhoto(photo)"
+      <div class="photo-list">
+        @for (photo of reportPhotos(); track $index) {
+          <div class="photo-row photo-row--readonly">
+            <app-file-field
+              label="Photo"
+              [preview]="true"
+              [previewSrc]="photo.src"
+              [previewAlt]="perimeterLabel(photo.perimeter) + ' photo'"
+              [previewName]="perimeterLabel(photo.perimeter)"
+              [previewMeta]="photo.meta"
             />
-          </app-pill>
-        </div>
-      } @empty {
-        <p class="section-hint">No photos yet. Use “Add image” to upload one.</p>
-      }
-    </div>
-  </app-capsule>
+          </div>
+        } @empty {
+          <p class="section-hint">No photos on this report.</p>
+        }
+      </div>
+    </app-capsule>
+  } @else {
+    <app-capsule class="form-card">
+      <app-section-header title="Photos" [actionButtons]="true">
+        <app-pill class="add-photo-pill">
+          <app-nav-button icon="assets/img/add.png" label="Add image" (pressed)="addPhoto()"/>
+        </app-pill>
+      </app-section-header>
+
+      <p class="section-hint">
+        Optional photos, one per inspection perimeter.
+      </p>
+
+      <div class="photo-list" [attr.data-revision]="photoRevision()">
+        @for (photo of photos.controls; track photo; let index = $index) {
+          <div class="photo-row" [formGroup]="photo">
+            <app-file-field
+              label="Photo"
+              formControlName="file"
+              accept="image/jpeg,image/png,image/webp"
+              [required]="true"
+              [preview]="photoPreviewVisible(photo)"
+              [previewSrc]="photoPreviewUrl(photo)"
+              [previewAlt]="photoPreviewName(photo)"
+              [previewName]="photoPreviewName(photo)"
+              [previewMeta]="photoPreviewMeta(photo)"
+              [previewUploading]="photoPreviewUploading(photo)"
+            />
+
+            <app-select-field
+              label="Perimeter"
+              formControlName="inspectionPerimeter"
+              [options]="perimeterOptions"
+              placeholder="Select perimeter"
+              [required]="true"
+            />
+
+            <app-pill class="photo-remove">
+              <app-nav-button
+                icon="assets/img/delete.png"
+                label="Remove photo"
+                [disabled]="!canRemovePhoto(photo)"
+                (pressed)="requestRemovePhoto(photo)"
+              />
+            </app-pill>
+          </div>
+        } @empty {
+          <p class="section-hint">No photos yet. Use “Add image” to upload one.</p>
+        }
+      </div>
+    </app-capsule>
+  }
 
   @if (errorMessage(); as error) {
     <p class="form-error" role="alert">{{ error }}</p>
@@ -120,7 +151,13 @@
 
   <footer class="form-actions">
     <span class="autosave-state" aria-live="polite">
-      @if (creatingDraft()) {
+      @if (mode() === 'report') {
+        @switch (saveState()) {
+          @case ('saving') { Saving… }
+          @case ('saved') { Changes saved }
+          @case ('error') { Could not save }
+        }
+      } @else if (creatingDraft()) {
         Creating draft…
       } @else if (!hasDraft()) {
         Select a vehicle to start saving
@@ -138,7 +175,9 @@
 
 <app-confirm-dialog
   [open]="pendingDelete() !== null"
+  [title]="pendingDelete()?.title ?? 'Delete'"
   [item]="pendingDelete()?.item ?? null"
+  [confirmLabel]="pendingDelete()?.confirmLabel ?? 'Delete'"
   (confirmed)="confirmPendingDelete()"
   (cancelled)="cancelPendingDelete()"
 />

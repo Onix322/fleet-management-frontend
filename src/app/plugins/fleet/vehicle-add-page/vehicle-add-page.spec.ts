@@ -30,7 +30,7 @@ describe('VehicleAddPage', () => {
 
   it('resumes an existing draft when a draft id is provided', async () => {
     const resumeFixture = TestBed.createComponent(VehicleAddPage);
-    resumeFixture.componentRef.setInput('draftId', 'draft-2');
+    resumeFixture.componentRef.setInput('entryId', 'draft-2');
     resumeFixture.detectChanges();
 
     TestBed.inject(HttpTestingController)
@@ -43,5 +43,34 @@ describe('VehicleAddPage', () => {
       });
     await resumeFixture.whenStable();
     expect(resumeFixture.componentInstance).toBeTruthy();
+  });
+
+  it('loads a vehicle for edit when the entry id is not a draft', async () => {
+    const editFixture = TestBed.createComponent(VehicleAddPage);
+    editFixture.componentRef.setInput('entryId', 'vehicle-1');
+    editFixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/draft/vehicle-1').flush(null, { status: 404, statusText: 'Not Found' });
+    await Promise.resolve();
+    await Promise.resolve();
+    http.expectOne('/api/vehicle/van/vehicle-1').flush({
+      id: 'vehicle-1',
+      licensePlate: 'B-102-FLT',
+      vin: 'VIN123',
+      status: 'ACTIVE',
+      brand: 'Ford',
+      model: 'Transit',
+      constructionYear: null,
+      ownType: 'OWNED',
+      registrationDate: null,
+      totalMileage: null,
+      lastPTI: null,
+      profileImages: [],
+    });
+    await editFixture.whenStable();
+
+    expect(editFixture.componentInstance.mode()).toBe('edit');
+    expect(editFixture.componentInstance.pageTitle()).toBe('Edit vehicle');
   });
 });
